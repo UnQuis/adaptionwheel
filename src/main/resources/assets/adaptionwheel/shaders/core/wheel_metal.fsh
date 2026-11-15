@@ -159,24 +159,26 @@ void main() {
     #else
     vec3 lm = vec3(1.0);
     #endif
-    float skyAmount = clamp(lm.r * 0.85 + lm.g * 0.15, 0.0, 1.0);
-    float blockAmount = clamp(max(lm.r, lm.g) * 0.6 + lm.b * 0.0, 0.0, 1.0);
+    float lmLum = dot(lm, vec3(0.2126, 0.7152, 0.0722));
+    float skyAmount = clamp(lmLum, 0.0, 1.0);
+    float blockAmount = clamp(lmLum * 0.7, 0.0, 1.0);
 
-    // Derive environment colors from lightmap (approximate sky/ground in view-space context).
-    vec3 skyCol = mix(vec3(0.12, 0.14, 0.18), vec3(0.62, 0.72, 0.88), skyAmount);
-    vec3 groundCol = vec3(0.16, 0.14, 0.12) * (0.35 + 0.65 * max(skyAmount, blockAmount));
+    // Environment/ambient derived from lightmap brightness (view-space approximation).
+    vec3 skyCol = mix(vec3(0.10, 0.12, 0.16), vec3(0.50, 0.58, 0.72), skyAmount);
+    vec3 groundCol = vec3(0.12, 0.11, 0.10) * (0.30 + 0.70 * skyAmount);
 
-    vec3 F0 = albedo; // metal: base color is reflectance
+    vec3 F0 = albedo; // metal reflectance
     float fres = pow(1.0 - NoV, 3.0);
     vec3 env = environment(R, rough, skyCol, groundCol, skyAmount);
-    vec3 envSpec = env * fresnelSchlick(F0, NoV) * mix(1.15, 0.85, fres);
+    vec3 envF = fresnelSchlick(F0, NoV);
+    vec3 envSpec = env * envF * (0.55 + 0.25 * (1.0 - rough));
 
-    // Use Minecraft's entity light directions (view space) for the primary specular highlight.
+    // Entity light directions (view space) for specular highlights.
     vec3 L0 = normalize(Light0_Direction);
     vec3 L1 = normalize(Light1_Direction);
 
     vec3 direct = vec3(0.0);
-    // Primary light
+    // Primary key light
     {
         vec3 L = L0;
         vec3 H = normalize(V + L);
@@ -187,10 +189,10 @@ void main() {
         float D = distributionGGX(NoH, a);
         float G = geometrySmithSchlickGGX(NoV, NoL, rough);
         vec3 specular = (D * G * F) / max(4.0 * NoV * NoL, 0.001);
-        vec3 lightCol = vec3(1.00, 0.97, 0.92) * (0.45 + 0.55 * skyAmount);
-        direct += specular * NoL * lightCol * 2.2;
+        vec3 lightCol = vec3(1.00, 0.97, 0.92) * (0.35 + 0.65 * skyAmount);
+        direct += specular * NoL * lightCol * 1.4;
     }
-    // Secondary/fill light (softer)
+    // Secondary fill light
     {
         vec3 L = L1;
         vec3 H = normalize(V + L);
@@ -201,23 +203,25 @@ void main() {
         float D = distributionGGX(NoH, a);
         float G = geometrySmithSchlickGGX(NoV, NoL, rough);
         vec3 specular = (D * G * F) / max(4.0 * NoV * NoL, 0.001);
-        vec3 lightCol = vec3(0.75, 0.82, 0.95) * (0.20 + 0.35 * skyAmount);
-        direct += specular * NoL * lightCol * 0.9;
+        vec3 lightCol = vec3(0.70, 0.78, 0.95) * (0.15 + 0.35 * skyAmount);
+        direct += specular * NoL * lightCol * 0.6;
     }
 
-    // Metals have no diffuse lobe; keep a small readable base response from lightmap.
-    vec3 baseLit = albedo * mix(vec3(0.22, 0.21, 0.20), vec3(0.85, 0.84, 0.82), lm);
+    // Metal base response: keep albedo/texture visible (avoid white washout).
+    vec3 baseLit = albedo * mix(vec3(0.28), vec3(0.95), lm);
 
-    // Warm torch/block contribution (indirect-ish), kept modest.
+    // Warm torch/block contribution, modest.
     vec3 blockWarm = vec3(1.00, 0.62, 0.30);
-    vec3 torch = albedo * blockWarm * (0.10 * blockAmount);
+    vec3 torch = albedo * blockWarm * (0.08 * blockAmount);
 
-    // Subtle rim to keep silhouette/material separation without whitening.
+    // Subtle rim for separation.
     float rim = pow(1.0 - NoV, 3.0);
-    vec3 rimCol = mix(albedo, vec3(1.0, 0.88, 0.55), 0.25) * rim * 0.10;
+    vec3 rimCol = mix(albedo, vec3(1.0, 0.88, 0.55), 0.20) * rim * 0.08;
 
-    vec3 shaded = baseLit * 0.55 + envSpec * 0.45 + direct + torch + rimCol;
-    shaded = aces(shaded * 0.98);
+    vec3 shaded = baseLit * 0.70 + envSpec * 0.30 + direct + torch + rimCol;
+    // Prevent blowout to white while preserving color
+    shaded = min(shaded, vec3(1.15));
+    shaded = aces(shaded);
 
     #ifdef OIT_ACCUMULATE
     vec4 outColor = sampleColorForAccumulation(vec4(shaded, color.a));
