@@ -11,10 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import ru.adaptionwheel.config.AdaptionConfig;
 import ru.adaptionwheel.network.SlashCutPayload;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,14 +30,14 @@ public final class SlashCut {
     /**
      * Where the cut plane falls inside the target's AABB, projected onto {@code normal}, 0..1.
      */
-    public static float fraction(LivingEntity target, Vec3 eye, Vec3 normal) {
+    public static float fraction(LivingEntity target, Vec3 point, Vec3 normal) {
         AABB box = target.getBoundingBox();
         double dmin = Double.POSITIVE_INFINITY;
         double dmax = Double.NEGATIVE_INFINITY;
         for (double x : new double[]{box.minX, box.maxX}) {
             for (double y : new double[]{box.minY, box.maxY}) {
                 for (double z : new double[]{box.minZ, box.maxZ}) {
-                    double d = new Vec3(x, y, z).subtract(eye).dot(normal);
+                    double d = new Vec3(x, y, z).subtract(point).dot(normal);
                     dmin = Math.min(dmin, d);
                     dmax = Math.max(dmax, d);
                 }
@@ -61,33 +59,29 @@ public final class SlashCut {
             return false;
         }
 
-        Vec3 eye = owner.getEyePosition();
         Vec3 dir = to.subtract(from);
-        Vec3 normal = from.subtract(eye).cross(to.subtract(eye));
-        if (from.distanceToSqr(to) < 0.0064 || normal.lengthSqr() < 1e-6) {
-            // A slash that did not move still needs a plane. Use sweep x up, or a fixed axis if the
-            // sweep is straight up/down.
-            normal = dir.cross(new Vec3(0, 1, 0));
-            if (normal.lengthSqr() < 1e-6) {
-                normal = new Vec3(1, 0, 0);
-            }
+        if (dir.lengthSqr() < 1e-6) {
+            return false;
+        }
+        // The blade sweeps a vertical plane; keep the eye-relative band for where a cut may land,
+        // but put the plane sent to the client through the body so both halves exist. The old
+        // eye/sweep triangle gate rejected mobs the inflated sweep really did hit.
+        Vec3 normal = dir.cross(new Vec3(0, 1, 0));
+        if (normal.lengthSqr() < 1e-6) {
+            normal = dir.cross(new Vec3(1, 0, 0));
+        }
+        if (normal.lengthSqr() < 1e-6) {
+            return false;
         }
         normal = normal.normalize();
 
-        // The swept triangle (eye, from, to) has to cross the target box.
-        if (!intersectsBox(eye, from, to, target.getBoundingBox())) {
-            return false;
-        }
-
-        float frac = fraction(target, eye, normal);
+        Vec3 point = target.getBoundingBox().getCenter();
+        float frac = fraction(target, owner.getEyePosition(), normal);
         if (frac < (float) (double) AdaptionConfig.SLASH_CUT_FRAC_MIN.get()
                 || frac > (float) (double) AdaptionConfig.SLASH_CUT_FRAC_MAX.get()) {
             scratch(level, target, owner);
             return false;
         }
-
-        Vec3 center = target.getBoundingBox().getCenter();
-        Vec3 point = center.subtract(normal.scale(center.subtract(eye).dot(normal)));
         SlashCutPayload.sendNear(level, target.position(),
                 new SlashCutPayload(target.getId(), point, normal, dir, owner.getId()));
 
@@ -116,54 +110,4 @@ public final class SlashCut {
                 Math.max(0, AdaptionConfig.SLASH_CUT_SCRATCH_FIRE_SECONDS.get()) * 20);
     }
 
-    /** Sutherland-Hodgman clip of the sweep triangle against all six AABB planes. */
-    private static boolean intersectsBox(Vec3 eye, Vec3 a, Vec3 b, AABB box) {
-        List<Vec3> polygon = new ArrayList<>(3);
-        polygon.add(eye);
-        polygon.add(a);
-        polygon.add(b);
-        for (int axis = 0; axis < 3 && !polygon.isEmpty(); axis++) {
-            polygon = clip(polygon, axis, coord(box, axis, false), true);
-            polygon = clip(polygon, axis, coord(box, axis, true), false);
-        }
-        return !polygon.isEmpty();
-    }
-
-    private static double coord(AABB box, int axis, boolean max) {
-        if (axis == 0) return max ? box.maxX : box.minX;
-        if (axis == 1) return max ? box.maxY : box.minY;
-        return max ? box.maxZ : box.minZ;
-    }
-
-    private static double coord(Vec3 v, int axis) {
-        if (axis == 0) return v.x;
-        if (axis == 1) return v.y;
-        return v.z;
-    }
-
-    private static List<Vec3> clip(List<Vec3> polygon, int axis, double limit, boolean keepAbove) {
-        List<Vec3> out = new ArrayList<>();
-        for (int i = 0; i < polygon.size(); i++) {
-            Vec3 current = polygon.get(i);
-            Vec3 previous = polygon.get((i + polygon.size() - 1) % polygon.size());
-            double cv = coord(current, axis);
-            double pv = coord(previous, axis);
-            boolean insideCurrent = keepAbove ? cv >= limit : cv <= limit;
-            boolean insidePrevious = keepAbove ? pv >= limit : pv <= limit;
-            if (insideCurrent) {
-                if (!insidePrevious) {
-                    out.add(intersect(previous, current, pv, cv, limit));
-                }
-                out.add(current);
-            } else if (insidePrevious) {
-                out.add(intersect(previous, current, pv, cv, limit));
-            }
-        }
-        return out;
-    }
-
-    private static Vec3 intersect(Vec3 a, Vec3 b, double av, double bv, double limit) {
-        double t = (limit - av) / (bv - av);
-        return new Vec3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
-    }
 }

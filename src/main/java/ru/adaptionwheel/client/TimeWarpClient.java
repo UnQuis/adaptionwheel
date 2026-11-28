@@ -98,6 +98,11 @@ public final class TimeWarpClient {
         return Mth.clamp(phase + partialTick * speed, 0f, 1f);
     }
 
+    /** True when {@code player} is the caster whose zone is running. */
+    public static boolean isOwner(Player player) {
+        return active && player != null && owner != null && owner.equals(player.getUUID());
+    }
+
     /** True when the entity is inside an active zone but is not the owner or a player. */
     public static boolean afeta(Entity entity) {
         if (!active || entity == null || centre == null) {

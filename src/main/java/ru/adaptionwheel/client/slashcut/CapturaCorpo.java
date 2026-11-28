@@ -141,7 +141,9 @@ public final class CapturaCorpo {
         // crouch/scale and all renderer transforms. Visiting with that same pose stores the body
         // exactly where the frame drew it, relative to the camera.
         part.visit(pose, (partPose, name, index, cube) -> {
-            Matrix4f transform = new Matrix4f(camera).mul(partPose.pose());
+            // The pose stack already carries the camera rotation; undo it before adding the
+            // camera translation, or the copy is rotated twice when it is drawn.
+            Matrix4f transform = new Matrix4f(camera).rotate(viewInverse).mul(partPose.pose());
             if (POLYGON_VERTICES == null) {
                 addFallbackCube(vertices, quads, transform, partPose, viewInverse, cube, color,
                         packedLight);

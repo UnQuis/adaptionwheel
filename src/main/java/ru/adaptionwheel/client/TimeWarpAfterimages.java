@@ -3,11 +3,9 @@ package ru.adaptionwheel.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Frozen-time residue: while a Time Warp zone is active, every slowed mob leaves a short trail of
- * translucent copies of its captured model. The copies are display-only and are never sent back.
+ * Frozen-time residue: while a Time Warp zone is active, its caster leaves a short trail of
+ * translucent copies of their captured model. The copies are display-only and are never sent back.
  */
 @EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class TimeWarpAfterimages {
@@ -66,18 +64,15 @@ public final class TimeWarpAfterimages {
         if (++sample % SAMPLE_TICKS != 0) {
             return;
         }
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || !TimeWarpClient.isOwner(player)) {
+            GHOSTS.clear();
             return;
         }
-        for (Entity entity : level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity) || !TimeWarpClient.afeta(entity)) {
-                continue;
-            }
-            Corpo corpo = CapturaCorpo.cached(entity.getId());
-            if (corpo != null && corpo.quadCount() > 0) {
-                GHOSTS.add(new Ghost(corpo));
-            }
+        Corpo corpo = CapturaCorpo.cached(player.getId());
+        if (corpo != null && corpo.quadCount() > 0) {
+            GHOSTS.add(new Ghost(corpo));
         }
         while (GHOSTS.size() > MAX_GHOSTS) {
             GHOSTS.remove(0);
