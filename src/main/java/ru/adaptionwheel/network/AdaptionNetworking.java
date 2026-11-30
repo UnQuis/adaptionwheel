@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class AdaptionNetworking {
 
     @SubscribeEvent

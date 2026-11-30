@@ -18,11 +18,12 @@ authors="${mod_authors}"
     ordering="NONE"
     type="required"
 
+# Curios has no 1.21.2 release; the mod degrades to a wheel that cannot be equipped.
 [[dependencies.${mod_id}]]
     modId="curios"
     versionRange="[9.5.0,)"
     ordering="NONE"
-    type="required"
+    type="optional"
 
 # Soft integration: dedicated Chaos Guardian adaptation (existence + all attacks).
 # Everything degrades gracefully when the mod is absent.

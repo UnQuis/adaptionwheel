@@ -20,7 +20,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.minecraft.client.player.Input;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.world.entity.player.Input;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
@@ -263,15 +264,15 @@ public final class ExistenceCinematicFX {
     }
 
     @SubscribeEvent
-    public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
+    public static void onRenderLiving(RenderLivingEvent.Post<?, ?, ?> event) {
         int elapsed = elapsedMs();
-        if (elapsed < 0 || sprites.isEmpty() || !(event.getEntity() instanceof Player player)) {
+        if (elapsed < 0 || sprites.isEmpty() || !(((RenderStateEntityAccess) event.getRenderState()).adaptionwheel$entity() instanceof Player player)) {
             return;
         }
         if (player != Minecraft.getInstance().player) {
             return;
         }
-        EntityRenderer<?> renderer = event.getRenderer();
+        EntityRenderer<?, ?> renderer = event.getRenderer();
         if (renderer == null) {
             return;
         }
@@ -398,13 +399,8 @@ public final class ExistenceCinematicFX {
         if (!active) {
             return;
         }
-        Input input = event.getInput();
-        input.up = false;
-        input.down = false;
-        input.left = false;
-        input.right = false;
-        input.jumping = false;
-        input.shiftKeyDown = false;
+        ClientInput input = event.getInput();
+        input.keyPresses = Input.EMPTY;
         input.forwardImpulse = 0f;
         input.leftImpulse = 0f;
     }

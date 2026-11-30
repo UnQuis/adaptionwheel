@@ -1,12 +1,6 @@
 {
-    "vertex": "adaptionwheel:wheel_metal",
-    "fragment": "adaptionwheel:wheel_metal",
-    "attributes": [
-        "Position",
-        "UV0",
-        "Color",
-        "Normal"
-    ],
+    "vertex": "adaptionwheel:core/wheel_metal",
+    "fragment": "adaptionwheel:core/wheel_metal",
     "samplers": [
         {
             "name": "Sampler0"

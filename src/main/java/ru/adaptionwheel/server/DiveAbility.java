@@ -193,7 +193,8 @@ public final class DiveAbility {
                 if (target.isRemoved() || !target.isAlive()) {
                     continue;
                 }
-                if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                if (target.level() instanceof net.minecraft.server.level.ServerLevel hurtLevel
+                    && target.hurtServer(hurtLevel, player.damageSources().playerAttack(player), damage)) {
                     Vec3 away = target.position().subtract(player.position());
                     double horizontal = Math.max(0.25, Math.sqrt(away.x * away.x + away.z * away.z));
                     target.push(away.x / horizontal * 1.4, 0.55, away.z / horizontal * 1.4);

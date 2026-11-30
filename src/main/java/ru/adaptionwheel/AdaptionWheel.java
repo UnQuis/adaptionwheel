@@ -71,7 +71,9 @@ public class AdaptionWheel {
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             Item item = ModItems.MAHORAGA_WHEEL.get();
-            CuriosApi.registerCurio(item, (ICurioItem) item);
+            if (ru.adaptionwheel.server.CuriosPresence.loaded()) {
+                CuriosApi.registerCurio(item, (ICurioItem) item);
+            }
 
             ru.adaptionwheel.ability.ActiveAbilities.register(
                     ru.adaptionwheel.server.DiveAbility.definition());
@@ -91,7 +93,7 @@ public class AdaptionWheel {
         });
     }
 
-    @EventBusSubscriber(modid = MODID)
+    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
 
         private static boolean isTab(ResourceKey<CreativeModeTab> key, String id) {
@@ -113,6 +115,17 @@ public class AdaptionWheel {
                 net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
 
             ru.adaptionwheel.client.DimensionImpactFX.register(event);
+        }
+
+        @SubscribeEvent
+        public static void onSpawnPlacements(
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+            event.register(ru.adaptionwheel.entity.ModEntities.DISCIPLE.get(),
+                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> net.minecraft.world.entity.Mob.checkMobSpawnRules(
+                            type, level, reason, pos, random),
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
 
         @SubscribeEvent

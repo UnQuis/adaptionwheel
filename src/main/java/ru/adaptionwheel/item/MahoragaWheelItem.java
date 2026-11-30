@@ -34,7 +34,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
      */
     @Nullable
     public static ItemStack equippedWheel(LivingEntity entity) {
-        if (entity == null) {
+        if (entity == null || !ru.adaptionwheel.server.CuriosPresence.loaded()) {
             return null;
         }
         var handler = CuriosApi.getCuriosInventory(entity)

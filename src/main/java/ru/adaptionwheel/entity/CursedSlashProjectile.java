@@ -134,8 +134,6 @@ public class CursedSlashProjectile extends Projectile {
                 continue;
             }
             DamageSource source = damageSources().mobProjectile(this, getOwner() instanceof LivingEntity living ? living : null);
-            // This branch still has LivingEntity.hurt(DamageSource, float); hurtServer is 26.3's
-            // replacement and does not exist here.
             if (!level().isClientSide()) {
                 // Every slash from this projectile is cursed energy. Try the cut first; a cut
                 // removes the target (loot/XP before discard), so do not also hurt the corpse.
@@ -143,7 +141,7 @@ public class CursedSlashProjectile extends Projectile {
                 LivingEntity owner = getOwner() instanceof LivingEntity living ? living : null;
                 boolean cut = owner != null && SlashCut.cut((ServerLevel) level(), target, owner, from, to);
                 if (!cut) {
-                    target.hurt(source, damage);
+                    target.hurtServer((ServerLevel) level(), source, damage);
                 }
             }
             level().playSound(null, target.blockPosition(), ModSounds.SOE_HIT_2.get(), SoundSource.PLAYERS, 0.8f,

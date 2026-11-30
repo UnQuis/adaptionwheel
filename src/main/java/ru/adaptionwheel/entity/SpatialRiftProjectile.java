@@ -156,11 +156,6 @@ public class SpatialRiftProjectile extends Projectile {
     }
 
     @Override
-    public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(8.0);
-    }
-
-    @Override
     public boolean isAttackable() {
         return false;
     }

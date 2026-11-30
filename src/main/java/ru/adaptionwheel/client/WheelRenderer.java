@@ -13,7 +13,10 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
@@ -51,8 +54,8 @@ import ru.adaptionwheel.item.MahoragaWheelItem;
 import ru.adaptionwheel.item.ModItems;
 import top.theillusivec4.curios.api.CuriosApi;
 
-import java.io.IOException;
 import java.io.InputStream;
+import java.io.IOException;
 import java.util.Optional;
 
 @EventBusSubscriber(modid = AdaptionWheel.MODID,
@@ -192,7 +195,7 @@ public class WheelRenderer {
      * they follow the level's own sky colour and sun angle.
      */
     private static final ResourceLocation WHEEL_SHADER = ResourceLocation.fromNamespaceAndPath(
-            AdaptionWheel.MODID, "wheel_metal");
+            AdaptionWheel.MODID, "core/wheel_metal");
 
     /**
      * The reflected light sources, as individual uniforms.
@@ -214,30 +217,18 @@ public class WheelRenderer {
         }
     }
 
-    /** Null until {@link #registerShaders} has compiled it; the old CPU-lit path covers that. */
-    private static volatile ShaderInstance wheelShader;
+    private static final ShaderProgram PROGRAM =
+            new ShaderProgram(WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, ShaderDefines.EMPTY);
 
     /** One-shot, because a shader that failed to compile is otherwise silent. */
     private static boolean shaderMissingLogged;
 
-    @SubscribeEvent
     public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new WheelMeshReloadListener());
     }
 
-    @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
-                    instance -> wheelShader = instance);
-        } catch (IOException e) {
-            // A wheel drawn with the old lighting model is worse than a reflecting one and much
-            // better than none: the fallback below is what keeps a broken driver from deleting the
-            // wheel from the game entirely.
-            LOGGER.error("[{}] Could not compile the wheel metal shader {}; the wheel will use the "
-                    + "old per-vertex lighting", AdaptionWheel.MODID, WHEEL_SHADER, e);
-        }
+        event.registerShader(PROGRAM);
     }
 
     /**
@@ -270,8 +261,11 @@ public class WheelRenderer {
     }
 
     @SubscribeEvent
-    public static void render(RenderLivingEvent.Post<?, ?> event) {
-        LivingEntity entity = event.getEntity();
+    public static void render(RenderLivingEvent.Post<?, ?, ?> event) {
+        LivingEntity entity = ((RenderStateEntityAccess) event.getRenderState()).adaptionwheel$entity();
+        if (entity == null) {
+            return;
+        }
 
         if (!AdaptionConfig.WHEEL_ABOVE_HEAD.get() || !isWearingWheel(entity)) {
             return;
@@ -341,10 +335,10 @@ public class WheelRenderer {
         poseStack.scale(scale, scale, scale);
 
         if (mesh != null) {
-            if (wheelShader != null && AdaptionConfig.WHEEL_SHADER_ENABLED.get()) {
+            if (Minecraft.getInstance().getShaderManager().getProgram(PROGRAM) != null && AdaptionConfig.WHEEL_SHADER_ENABLED.get()) {
                 drawMeshShader(mesh, poseStack, tint, packedLight, entity, partialTick, skin);
             } else {
-                if (wheelShader == null && !shaderMissingLogged) {
+                if (Minecraft.getInstance().getShaderManager().getProgram(PROGRAM) == null && !shaderMissingLogged) {
                     shaderMissingLogged = true;
                     LOGGER.warn("[{}] The wheel metal shader {} is not loaded; drawing the wheel with "
                             + "the old per-vertex lighting", AdaptionWheel.MODID, WHEEL_SHADER);
@@ -462,7 +456,7 @@ public class WheelRenderer {
      */
     private static void drawMeshShader(ObjMesh mesh, PoseStack poseStack, int tint, int packedLight,
                                        LivingEntity entity, float partialTick, String skin) {
-        ShaderInstance shader = wheelShader;
+        CompiledShaderProgram shader = Minecraft.getInstance().getShaderManager().getProgram(PROGRAM);
         if (shader == null) {
             return;
         }
@@ -486,7 +480,7 @@ public class WheelRenderer {
 
         float blockAmount = LightTexture.block(packedLight) / 15.0f;
         float skyAmount = LightTexture.sky(packedLight) / 15.0f;
-        Vec3 skyColor = level.getSkyColor(eye, partialTick);
+        Vec3 skyColor = Vec3.fromRGB24(level.getSkyColor(eye, partialTick));
 
         Matrix4f viewProj = new Matrix4f(RenderSystem.getProjectionMatrix())
                 .mul(RenderSystem.getModelViewMatrix());
@@ -553,9 +547,10 @@ public class WheelRenderer {
         RenderSystem.disableBlend();
         try {
             var textures = Minecraft.getInstance().getTextureManager();
-            shader.setSampler("Sampler0", textures.getTexture(
+            shader.bindSampler("Sampler0", textures.getTexture(
                     orbital ? ORBITAL_FABRIC : DharmaChakraModel.TEXTURE).getId());
-            shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
+            shader.bindSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
+            RenderSystem.setShader(shader);
             shader.apply();
 
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
@@ -814,6 +809,9 @@ public class WheelRenderer {
      * everyone else on screen — no client-only mirror that could disagree with a trade or the anvil.
      */
     private static ItemStack equippedWheel(LivingEntity entity) {
+        if (!ru.adaptionwheel.server.CuriosPresence.loaded()) {
+            return ItemStack.EMPTY;
+        }
         var handler = CuriosApi.getCuriosInventory(entity)
                 .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
                 .orElse(null);

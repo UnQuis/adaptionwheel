@@ -395,7 +395,7 @@ public class AdaptionEvents {
             double x = player.getX() + (random.nextDouble() - 0.5D) * 32.0D;
             double z = player.getZ() + (random.nextDouble() - 0.5D) * 32.0D;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-            if (y <= level.getMinBuildHeight() + 1) {
+            if (y <= level.getMinY() + 1) {
                 continue;
             }
             BlockPos pos = BlockPos.containing(x, y, z);
@@ -414,13 +414,13 @@ public class AdaptionEvents {
         // position the game guarantees to be usable (the End's obsidian platform included).
         BlockPos spawn = level.getSharedSpawnPos();
         int y = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()),
-                level.getMinBuildHeight() + 1);
+                level.getMinY() + 1);
         teleportRescue(player, level, spawn.getX() + 0.5D, y, spawn.getZ() + 0.5D);
         data.lastVoidRescueTick = now;
     }
 
     private static void teleportRescue(ServerPlayer player, ServerLevel level, double x, double y, double z) {
-        player.teleportTo(level, x, y, z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, x, y, z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         player.setAirSupply(player.getMaxAirSupply());
@@ -885,7 +885,9 @@ public class AdaptionEvents {
 
         REFLECTING.add(living.getUUID());
         try {
-            living.hurt(reflected, damage * multiplier);
+            if (living.level() instanceof ServerLevel hurtLevel) {
+                living.hurtServer(hurtLevel, reflected, damage * multiplier);
+            }
         } finally {
             REFLECTING.remove(living.getUUID());
         }
@@ -998,7 +1000,7 @@ public class AdaptionEvents {
                 ServerLevel attackerLevel = (ServerLevel) attacker.level();
                 attackerLevel.getServer().execute(() -> {
                     if (target.isAlive() && !target.isRemoved()) {
-                        target.hurt(slashSource, slashDamage);
+                        target.hurtServer((ServerLevel) target.level(), slashSource, slashDamage);
                     }
                 });
                 if (player != null) {
@@ -1160,7 +1162,7 @@ public class AdaptionEvents {
         boolean usedFallback = false;
         for (int i = 0; i < extraRolls; i++) {
             java.util.List<ItemStack> lootRoll = serverLevel.getServer().reloadableRegistries()
-                    .getLootTable(dead.getLootTable()).getRandomItems(params);
+                    .getLootTable(dead.getLootTable().orElseThrow()).getRandomItems(params);
             if (lootRoll.isEmpty()) {
                 if (!usedFallback && !baseDrops.isEmpty()) {
                     for (ItemStack fallbackStack : baseDrops) {
@@ -1971,7 +1973,8 @@ public class AdaptionEvents {
             if (target == player || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
-            if (!target.hurt(source, damage) || target.isRemoved() || !target.isAlive()) {
+            if (!(target.level() instanceof ServerLevel hurtLevel)
+                    || !target.hurtServer(hurtLevel, source, damage) || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
             Vec3 away = target.position().subtract(player.position());
@@ -2332,7 +2335,7 @@ public class AdaptionEvents {
             return true;
         }
         try {
-            return type.create(level) instanceof LivingEntity;
+            return type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND) instanceof LivingEntity;
         } catch (RuntimeException e) {
             // A modded entity whose constructor throws must not take the whole grant down with it:
             // skipping one type is better than granting none.

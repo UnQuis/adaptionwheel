@@ -1,6 +1,7 @@
 package ru.adaptionwheel.client;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import ru.adaptionwheel.server.CacheService;
 
@@ -70,7 +71,7 @@ public final class CachePanel {
         for (int index = 0; index < CacheService.SLOTS; index++) {
             // The sprite is one pixel taller and wider than the cell and carries the slot's own
             // dark top/left edge, so the item sits inside it rather than on its corner.
-            graphics.blitSprite(SLOT_SPRITE,
+            graphics.blitSprite(RenderType::guiTextured, SLOT_SPRITE,
                     x + CacheService.slotX(index % CacheService.COLUMNS) - 1,
                     y + CacheService.CACHE_TOP_PAD
                             + (index / CacheService.COLUMNS) * CacheService.SLOT - 1,

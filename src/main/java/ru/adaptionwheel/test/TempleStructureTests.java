@@ -80,7 +80,7 @@ public class TempleStructureTests {
         StructureTemplate template = load(helper);
 
         helper.assertTrue(count(template, BuiltInRegistries.BLOCK.get(
-                        ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar"))) > 0,
+                        ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar")).orElseThrow().value()) > 0,
                 "the temple's altar is missing, so the mod's own block id did not resolve");
         helper.assertTrue(count(template, Blocks.LIGHTNING_ROD) > 0,
                 "the temple's lightning rod is missing. It must be named for this branch: 1.21.1 has "

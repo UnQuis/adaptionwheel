@@ -191,7 +191,7 @@ public final class SynergyEffects {
             if (chained >= limit) {
                 break;
             }
-            other.hurt(attacker.damageSources().indirectMagic(attacker, first),
+            other.hurtServer((net.minecraft.server.level.ServerLevel) other.level(), attacker.damageSources().indirectMagic(attacker, first),
                     Math.max(1.0F, (float) (first.getHealth() * 0.08 * power)));
             chained++;
         }
@@ -227,7 +227,7 @@ public final class SynergyEffects {
 
         GRAVEBLOOM_RETALIATION.set(true);
         try {
-            attacker.hurt(player.damageSources().playerAttack(player),
+            attacker.hurtServer((net.minecraft.server.level.ServerLevel) attacker.level(), player.damageSources().playerAttack(player),
                     (float) (amount * 0.12 * strength(player, Synergies.GRAVEBLOOM)));
         } finally {
             // hurt() is synchronous and can throw from another damage listener; never leave

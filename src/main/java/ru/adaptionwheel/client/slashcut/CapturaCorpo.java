@@ -190,9 +190,12 @@ public final class CapturaCorpo {
 
     @SuppressWarnings("unchecked")
     private static ResourceLocation textureOf(LivingEntity entity) {
-        EntityRenderer<LivingEntity> renderer = (EntityRenderer<LivingEntity>)
-                Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-        return renderer == null ? null : renderer.getTextureLocation(entity);
+        var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+        if (!(renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer living)) {
+            return null;
+        }
+        var state = living.createRenderState(entity, 1.0F);
+        return living.getTextureLocation((net.minecraft.client.renderer.entity.state.LivingEntityRenderState) state);
     }
 
     private static int[] range(int base, int length) {

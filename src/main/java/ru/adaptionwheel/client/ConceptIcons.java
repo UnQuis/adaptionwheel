@@ -223,7 +223,7 @@ public final class ConceptIcons {
         if (id == null) {
             return null;
         }
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id).orElseThrow().value();
         if (type == null) {
             return null;
         }

@@ -10,8 +10,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
@@ -51,7 +52,7 @@ import java.util.Optional;
  * attachment is not a {@code Container}. It is written back on every broadcast and on close, which
  * is what makes a stack survive a crash or a logout while the screen is open.
  */
-public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+public class CacheMenu extends AbstractCraftingMenu {
 
     public static final int COLUMNS = CacheService.COLUMNS;
 
@@ -75,15 +76,13 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
             EquipmentSlot.CHEST, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
             EquipmentSlot.HEAD, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_HELMET);
 
-    private final CraftingContainer craftSlots = new TransientCraftingContainer(this, 2, 2);
-    private final ResultContainer resultSlots = new ResultContainer();
     private final SimpleContainer cache = new SimpleContainer(CacheService.SLOTS);
     private final PlayerAdaption data;
     private final Player owner;
     public final boolean active;
 
     public CacheMenu(int windowId, Inventory inventory, Player player) {
-        super(ModMenus.CACHE.get(), windowId);
+        super(ModMenus.CACHE.get(), windowId, 2, 2);
         this.owner = player;
         this.active = !player.level().isClientSide;
         this.data = CacheService.data(player);
@@ -195,7 +194,8 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
                 .getRecipeFor(RecipeType.CRAFTING, input, level);
         if (recipe.isPresent()) {
             RecipeHolder<CraftingRecipe> holder = recipe.get();
-            if (resultSlots.setRecipeUsed(level, serverPlayer, holder)) {
+            resultSlots.setRecipeUsed(holder);
+            {
                 ItemStack assembled = holder.value().assemble(input, level.registryAccess());
                 if (assembled.isItemEnabled(level.enabledFeatures())) {
                     result = assembled;
@@ -306,22 +306,19 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
      */
 
     @Override
-    public void fillCraftSlotsStackedContents(StackedContents contents) {
+    public void fillCraftSlotsStackedContents(StackedItemContents contents) {
         craftSlots.fillStackedContents(contents);
     }
 
-    @Override
     public void clearCraftingContent() {
         resultSlots.clearContent();
         craftSlots.clearContent();
     }
 
-    @Override
     public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
         return recipe.value().matches(craftSlots.asCraftInput(), owner.level());
     }
 
-    @Override
     public int getResultSlotIndex() {
         return RESULT_SLOT;
     }
@@ -336,7 +333,6 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         return craftSlots.getHeight();
     }
 
-    @Override
     public int getSize() {
         return 5;
     }
@@ -350,9 +346,24 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         return RecipeBookType.CRAFTING;
     }
 
-    @Override
     public boolean shouldMoveToInventory(int slot) {
         return slot != getResultSlotIndex();
+    }
+
+    @Override
+    public Slot getResultSlot() {
+        return slots.get(RESULT_SLOT);
+    }
+
+    @Override
+    public java.util.List<Slot> getInputGridSlots() {
+        return java.util.List.of(slots.get(CRAFT_START), slots.get(CRAFT_START + 1),
+                slots.get(CRAFT_START + 2), slots.get(CRAFT_START + 3));
+    }
+
+    @Override
+    protected Player owner() {
+        return owner;
     }
 
     @Override

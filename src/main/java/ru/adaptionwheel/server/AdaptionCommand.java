@@ -1156,7 +1156,7 @@ public final class AdaptionCommand {
             source.sendSuccess(() -> Component.literal("no such item: " + itemId), false);
             return 0;
         }
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id).orElseThrow().value());
         List<String> mobs = AltarOfferings.mobsFor(stack, server);
         source.sendSuccess(() -> Component.literal(itemId + " opens: "
                 + (mobs.isEmpty() ? "(nothing - not an offering)"
@@ -1183,6 +1183,10 @@ public final class AdaptionCommand {
             source.sendFailure(Component.literal("mobwheel equip: target must be a living entity"));
             return 0;
         }
+        if (!CuriosPresence.loaded()) {
+            source.sendFailure(Component.literal("mobwheel: Curios is not installed"));
+            return 0;
+        }
         var inv = CuriosApi.getCuriosInventory(mob);
         if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
             source.sendFailure(Component.literal("mobwheel equip: " + mob.getName().getString()
@@ -1202,6 +1206,10 @@ public final class AdaptionCommand {
         CommandSourceStack source = ctx.getSource();
         if (!(target instanceof LivingEntity mob)) {
             source.sendFailure(Component.literal("mobwheel unequip: target must be a living entity"));
+            return 0;
+        }
+        if (!CuriosPresence.loaded()) {
+            source.sendFailure(Component.literal("mobwheel: Curios is not installed"));
             return 0;
         }
         var inv = CuriosApi.getCuriosInventory(mob);

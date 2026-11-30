@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -192,7 +193,7 @@ public class AllAdaptationTests {
                 expected = true;
             } else {
                 try {
-                    expected = type.create(helper.getLevel()) instanceof LivingEntity;
+                    expected = type.create(helper.getLevel(), EntitySpawnReason.COMMAND) instanceof LivingEntity;
                 } catch (RuntimeException e) {
                     // A modded type whose constructor throws cannot be classified either way; the
                     // predicate must not throw for it, but there is nothing to compare against.

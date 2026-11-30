@@ -25,7 +25,7 @@ public abstract class SlimeBlockMixin {
         }
     }
 
-    @Inject(method = "updateEntityAfterFallOn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "updateEntityMovementAfterFallOn", at = @At("HEAD"), cancellable = true)
     private void adaptionwheel$noBounce(BlockGetter level, Entity entity, CallbackInfo ci) {
         if (entity instanceof LivingEntity living && SurfaceAdaptations.ignoresSlimePenalty(living)) {
             ci.cancel();

@@ -20,6 +20,18 @@ base {
     archivesName = mod_id
 }
 
+// No Curios build exists for 1.21.2: embed only its API classes, not the incompatible mod.
+def curiosApi = configurations.detachedConfiguration(
+        dependencies.create("top.theillusivec4.curios:curios-neoforge:${curios_version}:api"))
+
+tasks.register('unpackCuriosApi', Copy) {
+    dependsOn tasks.named('compileJava')
+    from { curiosApi.files.collect { zipTree(it) } }
+    exclude 'META-INF/**'
+    into layout.buildDirectory.dir('classes/java/main')
+}
+tasks.named('classes') { dependsOn 'unpackCuriosApi' }
+
 tasks.named('jar') {
     // То же самое машинно-читаемо, без распаковки: unzip -p <jar> META-INF/MANIFEST.MF
     manifest {
@@ -88,7 +100,7 @@ dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
 
     // Mixin annotations + MixinExtras (both provided at runtime by NeoForge)
     compileOnly 'org.spongepowered:mixin:0.8.5'

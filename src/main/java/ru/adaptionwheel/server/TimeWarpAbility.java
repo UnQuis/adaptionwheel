@@ -257,7 +257,8 @@ public final class TimeWarpAbility {
                     Entity target = state.level.getEntity(hit.getKey());
                     if (target instanceof LivingEntity living && living.isAlive()) {
                         PendingHit pending = hit.getValue();
-                        if (living.hurt(source.damageSources().playerAttack(source), pending.damage())) {
+                        if (living.hurtServer((net.minecraft.server.level.ServerLevel) state.level,
+                                source.damageSources().playerAttack(source), pending.damage())) {
                             // Damage is authoritative; this only carries the impact sound to clients.
                             PacketDistributor.sendToPlayersNear(state.level, null,
                                     living.getX(), living.getY(), living.getZ(), 64.0,
@@ -294,7 +295,8 @@ public final class TimeWarpAbility {
         PENDING_EXPLOSIONS.computeIfAbsent(owner, key -> new ArrayList<>()).add(new PendingExplosion(
                 new Vec3(centre.x(), centre.y(), centre.z()), explosion.radius(),
                 explosion.getDirectSourceEntity(),
-                explosion.interactsWithBlocks() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
+                explosion.getBlockInteraction().shouldAffectBlocklikeEntities()
+                            ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
     }
 
     public static void onServerTick(ServerTickEvent.Pre event) {

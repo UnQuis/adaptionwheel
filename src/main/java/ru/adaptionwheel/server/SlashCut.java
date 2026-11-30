@@ -104,7 +104,7 @@ public final class SlashCut {
             return;
         }
         LAST_SCRATCH.put(target.getUUID(), now);
-        target.hurt(Wearers.damageSource(owner),
+        target.hurtServer((net.minecraft.server.level.ServerLevel) target.level(), Wearers.damageSource(owner),
                 (float) (double) AdaptionConfig.SLASH_CUT_SCRATCH_DAMAGE.get());
         target.setRemainingFireTicks(
                 Math.max(0, AdaptionConfig.SLASH_CUT_SCRATCH_FIRE_SECONDS.get()) * 20);

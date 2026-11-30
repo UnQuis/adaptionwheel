@@ -11,7 +11,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
@@ -25,7 +28,6 @@ import org.slf4j.Logger;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.config.AdaptionConfig;
 
-import java.io.IOException;
 
 /**
  * The Dimension Destroy impact frame: a manga two-tone pass laid over the composited frame when
@@ -51,7 +53,7 @@ public final class DimensionImpactFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "post/dimension_impact");
+            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "core/post/dimension_impact");
 
     private static final float HOLD = 0.06f;
     private static final float FADE = 0.39f;
@@ -104,8 +106,8 @@ public final class DimensionImpactFX {
     private static final float BURST_SCREENTONE_CRAWL = 2.5f;
     private static final float BURST_INK_DARKNESS = 1.0f;
 
-    @Nullable
-    private static ShaderInstance shader;
+    private static final ShaderProgram PROGRAM =
+            new ShaderProgram(SHADER, DefaultVertexFormat.POSITION_TEX, ShaderDefines.EMPTY);
     @Nullable
     private static TextureTarget scratch;
 
@@ -123,14 +125,7 @@ public final class DimensionImpactFX {
     }
 
     public static void register(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), SHADER, DefaultVertexFormat.POSITION_TEX),
-                    instance -> shader = instance);
-        } catch (IOException e) {
-            LOGGER.error("[{}] Could not load the Dimension Destroy impact shader; the frame will not play",
-                    AdaptionWheel.MODID, e);
-        }
+        event.registerShader(PROGRAM);
     }
 
     public static void trigger() {
@@ -142,7 +137,7 @@ public final class DimensionImpactFX {
     public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
         elapsed += step();
 
-        if (shader != null && elapsed < HOLD + FADE
+        if (elapsed < HOLD + FADE
                 && AdaptionConfig.DIMENSION_IMPACT_FRAME_ENABLED.get()) {
             renderPanel();
         }
@@ -253,7 +248,7 @@ public final class DimensionImpactFX {
      */
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        if (shader == null || elapsed >= HOLD + FADE
+        if (elapsed >= HOLD + FADE
                 || !AdaptionConfig.DIMENSION_IMPACT_FRAME_ENABLED.get()) {
             return;
         }
@@ -290,7 +285,7 @@ public final class DimensionImpactFX {
      */
     @SubscribeEvent
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        if (shader == null || elapsed >= HOLD + FADE
+        if (elapsed >= HOLD + FADE
                 || !AdaptionConfig.DIMENSION_IMPACT_FRAME_ENABLED.get()
                 || !AdaptionConfig.DIMENSION_IMPACT_FOV_PUNCH_ENABLED.get()) {
             return;
@@ -330,11 +325,11 @@ public final class DimensionImpactFX {
     private static TextureTarget scratchFor(int width, int height) {
         TextureTarget target = scratch;
         if (target == null) {
-            target = new TextureTarget(width, height, false, false);
+            target = new TextureTarget(width, height, false);
             target.setFilterMode(9729);
             scratch = target;
         } else if (target.width != width || target.height != height) {
-            target.resize(width, height, false);
+            target.resize(width, height);
             target.setFilterMode(9729);
         }
         return target;
@@ -349,7 +344,7 @@ public final class DimensionImpactFX {
     private static void pass(int sourceTexture, int width, int height,
                              float passStrength, float aberration, float flashAmount, float edgeGain,
                              float progress, float zoom, float burstGain, boolean copyPass) {
-        ShaderInstance active = shader;
+        CompiledShaderProgram active = Minecraft.getInstance().getShaderManager().getProgram(PROGRAM);
         if (active == null) {
             return;
         }
@@ -365,12 +360,12 @@ public final class DimensionImpactFX {
         // actually means.
         ImpactMaskResolver.Mask mask = copyPass ? null : currentMask();
 
-        active.setSampler("Sampler0", sourceTexture);
+        active.bindSampler("Sampler0", sourceTexture);
         // ImpactSampler is declared in the program, so it must always be bound: ShaderInstance
         // skips binding a sampler it has no mapping for, which would leave the mask sampling
         // whatever unit 1 last held. When there is no mask the scene texture stands in and the
         // shader's options.x gate keeps it out of the maths entirely.
-        active.setSampler("ImpactSampler", mask != null ? mask.texture() : sourceTexture);
+        active.bindSampler("ImpactSampler", mask != null ? mask.texture().getId() : sourceTexture);
 
         Palette palette = palette();
         active.safeGetUniform("ImpactSize").set((float) width, (float) height);
@@ -397,6 +392,7 @@ public final class DimensionImpactFX {
         active.safeGetUniform("ImpactMaskSize").set(
                 mask != null ? (float) mask.width() : 1f,
                 mask != null ? (float) mask.height() : 1f);
+        RenderSystem.setShader(active);
         active.apply();
 
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);

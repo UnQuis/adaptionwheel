@@ -10,8 +10,8 @@ public class AdaptationBrazierBlock extends Block {
 
     public static final double RANGE = 5.0D;
 
-    public AdaptationBrazierBlock() {
-        super(ModBlocks.base(MapColor.COLOR_PURPLE, 3.0F, 6.0F).lightLevel(state -> 9));
+    public AdaptationBrazierBlock(net.minecraft.resources.ResourceLocation id) {
+        super(ModBlocks.base(id, MapColor.COLOR_PURPLE, 3.0F, 6.0F).lightLevel(state -> 9));
     }
 
     public static boolean isBrazier(BlockState state) {

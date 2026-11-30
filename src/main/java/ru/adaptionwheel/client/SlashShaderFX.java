@@ -9,7 +9,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +22,6 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import ru.adaptionwheel.AdaptionWheel;
 
-import java.io.IOException;
 
 /**
  * Draws the cursed slash as a real swept volume rather than a camera-facing quad.
@@ -39,14 +41,15 @@ import java.io.IOException;
  * the caller hands in the frame's view-projection, because this draw is deferred out of the entity
  * pass. See {@link SlashWorldRenderer}.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class SlashShaderFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash");
+            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "core/slash");
 
-    private static ShaderInstance shader;
+    private static final ShaderProgram PROGRAM =
+            new ShaderProgram(SHADER, DefaultVertexFormat.POSITION_TEX, ShaderDefines.EMPTY);
 
     private SlashShaderFX() {
     }
@@ -68,18 +71,11 @@ public final class SlashShaderFX {
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), SHADER, DefaultVertexFormat.POSITION_TEX),
-                    instance -> shader = instance);
-        } catch (IOException e) {
-            LOGGER.error("[{}] Could not load the slash shader; slashes will not draw",
-                    AdaptionWheel.MODID, e);
-        }
+        event.registerShader(PROGRAM);
     }
 
     public static boolean ready() {
-        return shader != null;
+        return Minecraft.getInstance().getShaderManager().getProgram(PROGRAM) != null;
     }
 
     /**
@@ -98,7 +94,7 @@ public final class SlashShaderFX {
                             int[] tint, float alpha, int[] glow, float glowAlpha,
                             Matrix4f viewProjection, boolean depthTest,
                             float age, int seed) {
-        ShaderInstance active = shader;
+        CompiledShaderProgram active = Minecraft.getInstance().getShaderManager().getProgram(PROGRAM);
         if (active == null || alpha <= 0.01f) {
             return;
         }
@@ -128,6 +124,7 @@ public final class SlashShaderFX {
                     ((tint[0] & 0xFF) / 255f), ((tint[1] & 0xFF) / 255f), ((tint[2] & 0xFF) / 255f), alpha);
             active.safeGetUniform("SlashGlow").set(
                     ((glow[0] & 0xFF) / 255f), ((glow[1] & 0xFF) / 255f), ((glow[2] & 0xFF) / 255f), glowAlpha);
+            RenderSystem.setShader(active);
             active.apply();
 
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,

@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -573,7 +574,7 @@ public final class AdaptationWheelScreen extends Screen {
         graphics.pose().translate(centerX - size / 2f, centerY - size / 2f, 0f);
         float scale = size / 16f;
         graphics.pose().scale(scale, scale, 1f);
-        graphics.blit(texture, 0, 0, 0, 0, 16, 16, face.width(), face.height());
+        graphics.blit(RenderType::guiTextured, texture, 0, 0, 0, 0, 16, 16, face.width(), face.height());
         graphics.pose().popPose();
     }
 
@@ -1340,6 +1341,9 @@ public final class AdaptationWheelScreen extends Screen {
      * the synced wearing mirror by a tick. The slot is the only legal place to wear one anyway.
      */
     private static ItemStack equippedWheel() {
+        if (!ru.adaptionwheel.server.CuriosPresence.loaded()) {
+            return ItemStack.EMPTY;
+        }
         if (Minecraft.getInstance().player == null) {
             return null;
         }
