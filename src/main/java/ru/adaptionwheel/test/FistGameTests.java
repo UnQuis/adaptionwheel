@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -50,7 +50,7 @@ public final class FistGameTests {
         BlockState reference = Blocks.STONE.defaultBlockState();
         float previous = 0f;
         for (int tier = 0; tier < FistTiers.TIER_COUNT; tier++) {
-            Item tool = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(FistTiers.toolId(tier)))
+            Item tool = BuiltInRegistries.ITEM.getOptional(Identifier.parse(FistTiers.toolId(tier)))
                     .orElse(null);
             float actual = FistTiers.vanillaMiningSpeed(tier);
             if (tool != null) {
@@ -288,7 +288,7 @@ public final class FistGameTests {
                     {"axe", "oak_planks"}, {"hoe", "wheat"}, {"pickaxe", "stone"},
                     {"pickaxe", "deepslate"}, {"pickaxe", "coal_ore"}}) {
                 var block = BuiltInRegistries.BLOCK.getOptional(
-                                ResourceLocation.parse("minecraft:" + pair[1]))
+                                Identifier.parse("minecraft:" + pair[1]))
                         .orElse(null);
                 helper.assertTrue(block != null, Component.literal(pair[1] + " must exist in this version"));
                 BlockState state = block.defaultBlockState();

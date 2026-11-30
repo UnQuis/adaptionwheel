@@ -55,7 +55,7 @@ public final class SlashWorldRenderer {
         }
 
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vec3 cameraPos = camera.getPosition();
+        Vec3 cameraPos = camera.position();
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Matrix4f viewProjection = new Matrix4f(Minecraft.getInstance().gameRenderer.getProjectionMatrix(70f))
                 .mul(event.getModelViewMatrix());

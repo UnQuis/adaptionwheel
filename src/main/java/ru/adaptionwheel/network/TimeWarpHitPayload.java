@@ -5,7 +5,7 @@ import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -18,7 +18,7 @@ public record TimeWarpHitPayload(UUID owner, int targetId, float x, float y, flo
                                  boolean critical, int hits, float damage) implements CustomPacketPayload {
 
     public static final Type<TimeWarpHitPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_hit"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_hit"));
 
     public static final StreamCodec<FriendlyByteBuf, TimeWarpHitPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {

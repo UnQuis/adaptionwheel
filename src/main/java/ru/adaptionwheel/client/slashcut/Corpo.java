@@ -1,6 +1,6 @@
 package ru.adaptionwheel.client.slashcut;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -19,10 +19,10 @@ public final class Corpo {
     private final int[] colors;
     private final int[] lights;
     private final int[][] quads;
-    private final ResourceLocation texture;
+    private final Identifier texture;
 
     private Corpo(Vector3f[] positions, float[] uvs, Vector3f[] normals,
-                  int[] colors, int[] lights, int[][] quads, ResourceLocation texture) {
+                  int[] colors, int[] lights, int[][] quads, Identifier texture) {
         this.positions = positions;
         this.uvs = uvs;
         this.normals = normals;
@@ -32,7 +32,7 @@ public final class Corpo {
         this.texture = texture;
     }
 
-    public static Corpo of(List<Fonte> vertices, List<int[]> quads, ResourceLocation texture) {
+    public static Corpo of(List<Fonte> vertices, List<int[]> quads, Identifier texture) {
         int n = vertices.size();
         Vector3f[] positions = new Vector3f[n];
         float[] uvs = new float[n * 2];
@@ -64,7 +64,7 @@ public final class Corpo {
         return quads[index];
     }
 
-    public ResourceLocation texture() {
+    public Identifier texture() {
         return texture;
     }
 

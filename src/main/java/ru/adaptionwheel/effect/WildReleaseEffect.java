@@ -1,6 +1,6 @@
 package ru.adaptionwheel.effect;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -9,8 +9,8 @@ import ru.adaptionwheel.AdaptionWheel;
 
 public class WildReleaseEffect extends MobEffect {
 
-    private static final ResourceLocation ID =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release");
+    private static final Identifier ID =
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release");
 
     public static final int MAX_AMPLIFIER = 3;
 
@@ -30,7 +30,7 @@ public class WildReleaseEffect extends MobEffect {
                 2.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release_" + suffix);
+    private static Identifier id(String suffix) {
+        return Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release_" + suffix);
     }
 }

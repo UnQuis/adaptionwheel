@@ -23,7 +23,7 @@ public final class ModRenderers {
 
     @SubscribeEvent
     public static void onRegisterReloadListeners(AddClientReloadListenersEvent event) {
-        event.addListener(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "sword_mesh"),
+        event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "sword_mesh"),
                 new SwordOfExterminationRenderer.MeshReloadListener());
     }
 }

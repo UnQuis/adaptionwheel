@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -48,7 +48,7 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
     public static final int PUSH_EVERY_TICKS = 4;
 
     public static final Type<TaskProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "task_progress"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "task_progress"));
 
     public static final StreamCodec<FriendlyByteBuf, TaskProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

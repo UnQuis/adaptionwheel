@@ -3,7 +3,7 @@ package ru.adaptionwheel.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -38,10 +38,10 @@ public final class CuriosCompat {
     private static final String CONFIG_CLASS = "top.theillusivec4.curios.client.CuriosClientConfig";
 
     /** Curios' own button sprites, resolved through the GUI atlas like every other sprite. */
-    public static final ResourceLocation BUTTON_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("curios", "button");
-    public static final ResourceLocation BUTTON_SPRITE_HIGHLIGHTED =
-            ResourceLocation.fromNamespaceAndPath("curios", "button_highlighted");
+    public static final Identifier BUTTON_SPRITE =
+            Identifier.fromNamespaceAndPath("curios", "button");
+    public static final Identifier BUTTON_SPRITE_HIGHLIGHTED =
+            Identifier.fromNamespaceAndPath("curios", "button_highlighted");
 
     /** The narrowest panel Curios can draw: one column, 14 + 18 * 1. */
     private static final int NARROWEST_CURIO_PANEL = 14 + 18;

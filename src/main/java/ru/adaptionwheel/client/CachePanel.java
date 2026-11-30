@@ -1,7 +1,7 @@
 package ru.adaptionwheel.client;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import ru.adaptionwheel.server.CacheService;
 
 /**
@@ -19,8 +19,8 @@ import ru.adaptionwheel.server.CacheService;
  */
 public final class CachePanel {
 
-    private static final ResourceLocation SLOT_SPRITE =
-            ResourceLocation.withDefaultNamespace("container/slot");
+    private static final Identifier SLOT_SPRITE =
+            Identifier.withDefaultNamespace("container/slot");
 
     private static final int BODY = 0xFFC6C6C6;
     private static final int BEVEL = 0xFFFFFFFF;

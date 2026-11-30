@@ -1,7 +1,7 @@
 package ru.adaptionwheel.server;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -121,8 +121,8 @@ public final class SynergyEffects {
         return active == null ? Set.of() : active;
     }
 
-    private static final ResourceLocation WALTZ_SWIM_SPEED =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "synergy_waltz_swim");
+    private static final Identifier WALTZ_SWIM_SPEED =
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "synergy_waltz_swim");
 
     public static void tickPassive(ServerPlayer player) {
         double swim = 0.0;
@@ -288,13 +288,13 @@ public final class SynergyEffects {
     );
 
     private static ItemStack smeltedResult(ItemStack stack) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries
+        net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries
                 .ITEM.getKey(stack.getItem());
         ItemStack result = id == null ? null : SMELTING.get(id.toString());
         return result == null ? null : result.copy();
     }
 
-    private static void applyStat(AttributeInstance attribute, ResourceLocation id, double amount) {
+    private static void applyStat(AttributeInstance attribute, Identifier id, double amount) {
         if (attribute == null) {
             return;
         }

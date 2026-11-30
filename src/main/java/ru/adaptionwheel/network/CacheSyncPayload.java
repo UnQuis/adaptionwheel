@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -23,7 +23,7 @@ import java.util.List;
 public record CacheSyncPayload(List<ItemStack> stacks) implements CustomPacketPayload {
 
     public static final Type<CacheSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_sync"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_sync"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CacheSyncPayload> STREAM_CODEC =
             ItemStack.OPTIONAL_LIST_STREAM_CODEC.map(CacheSyncPayload::new, CacheSyncPayload::stacks);

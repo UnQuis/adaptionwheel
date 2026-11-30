@@ -5,9 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -40,13 +41,13 @@ public final class Metades {
     private static final class Metade {
         final List<Fonte[]> faces;
         final Vec3 origin;
-        final ResourceLocation texture;
+        final Identifier texture;
         Vec3 pos;
         Vec3 vel;
         final int tint;
         int age;
 
-        Metade(List<Fonte[]> faces, Vec3 origin, Vec3 vel, int tint, ResourceLocation texture) {
+        Metade(List<Fonte[]> faces, Vec3 origin, Vec3 vel, int tint, Identifier texture) {
             this.faces = faces;
             this.origin = origin;
             this.pos = origin;
@@ -351,14 +352,14 @@ public final class Metades {
         if (mc.level == null) {
             return;
         }
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         PoseStack.Pose view = pose.last();
         for (Metade m : ATIVAS) {
             float fade = Mth.clamp(1f - Math.max(0, m.age - 55) / (float) (LIFE_TICKS - 55), 0f, 1f);
             int alpha = (int) (0xFF * fade);
             Vec3 offset = m.pos.subtract(m.origin);
-            RenderType type = RenderType.entityTranslucent(m.texture);
+            RenderType type = RenderTypes.entityTranslucent(m.texture);
             VertexConsumer buffer = buffers.getBuffer(type);
             for (Fonte[] face : m.faces) {
                 for (int i = 1; i + 1 < face.length; i++) {

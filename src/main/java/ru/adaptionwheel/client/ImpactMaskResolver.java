@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.AdaptionWheel;
@@ -49,16 +49,16 @@ public final class ImpactMaskResolver {
 
         String path = TEXTURE_PATH_PREFIX + frame + ".png";
         for (String namespace : EXTERNAL_NAMESPACES) {
-            Mask mask = load(minecraft, ResourceLocation.fromNamespaceAndPath(namespace, path));
+            Mask mask = load(minecraft, Identifier.fromNamespaceAndPath(namespace, path));
             if (mask != null) {
                 return mask;
             }
         }
-        return load(minecraft, ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, path));
+        return load(minecraft, Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, path));
     }
 
     @Nullable
-    private static Mask load(Minecraft minecraft, ResourceLocation id) {
+    private static Mask load(Minecraft minecraft, Identifier id) {
         Optional<Resource> resource = minecraft.getResourceManager().getResource(id);
         if (resource.isEmpty()) {
             return null;

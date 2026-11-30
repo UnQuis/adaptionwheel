@@ -3,7 +3,7 @@ package ru.adaptionwheel.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import ru.adaptionwheel.data.PlayerAdaption;
 
 import java.util.Optional;
@@ -107,7 +107,7 @@ public class AdaptationTrigger extends SimpleCriterionTrigger<AdaptationTrigger.
         }
 
         @Override
-        public Optional<net.minecraft.advancements.critereon.ContextAwarePredicate> player() {
+        public Optional<net.minecraft.advancements.criterion.ContextAwarePredicate> player() {
 
             return Optional.empty();
         }

@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -22,7 +22,7 @@ import ru.adaptionwheel.client.DimensionImpactFX;
 public record RiftImpactPayload() implements CustomPacketPayload {
 
     public static final Type<RiftImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "rift_impact"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "rift_impact"));
 
     public static final StreamCodec<FriendlyByteBuf, RiftImpactPayload> STREAM_CODEC =
             StreamCodec.unit(new RiftImpactPayload());

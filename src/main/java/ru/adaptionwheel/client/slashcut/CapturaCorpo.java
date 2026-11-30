@@ -1,11 +1,11 @@
 package ru.adaptionwheel.client.slashcut;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix4f;
@@ -121,7 +121,7 @@ public final class CapturaCorpo {
         }
         rootSeen = true;
         LivingEntity entity = current;
-        ResourceLocation texture = textureOf(entity);
+        Identifier texture = textureOf(entity);
         if (texture == null) {
             return;
         }
@@ -130,9 +130,9 @@ public final class CapturaCorpo {
         List<int[]> quads = new ArrayList<>();
         var cameraView = Minecraft.getInstance().gameRenderer.getMainCamera();
         Matrix4f camera = new Matrix4f().translation(
-                (float) cameraView.getPosition().x,
-                (float) cameraView.getPosition().y,
-                (float) cameraView.getPosition().z);
+                (float) cameraView.position().x,
+                (float) cameraView.position().y,
+                (float) cameraView.position().z);
         // ModelPart poses are camera-relative, so their normals are too. Undo the camera rotation
         // once here; the renderer applies the current view rotation again when the copy is drawn.
         Quaternionf viewInverse = new Quaternionf(cameraView.rotation()).conjugate();
@@ -189,7 +189,7 @@ public final class CapturaCorpo {
     }
 
     @SuppressWarnings("unchecked")
-    private static ResourceLocation textureOf(LivingEntity entity) {
+    private static Identifier textureOf(LivingEntity entity) {
         return net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
     }
 

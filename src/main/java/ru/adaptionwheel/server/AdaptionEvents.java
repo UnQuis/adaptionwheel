@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -87,20 +87,20 @@ public class AdaptionEvents {
     private static final String FLIGHT_MOB = "minecraft:phantom";
     private static final String FLIGHT_LEVITATION = "minecraft:levitation";
 
-    private static final ResourceLocation HP_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "hp");
-    private static final ResourceLocation ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "armor");
-    private static final ResourceLocation ADAPTATION_COUNT_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_speed");
-    private static final ResourceLocation ADAPTATION_COUNT_JUMP_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_jump");
-    private static final ResourceLocation SWIM_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "swim");
-    private static final ResourceLocation LIQUID_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "liquid_speed");
-    private static final ResourceLocation SUBMERGED_MINING_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "submerged_mining");
-    private static final ResourceLocation AQUATIC_SWIM_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_speed");
-    private static final ResourceLocation AQUATIC_SWIM_EFFICIENCY_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_efficiency");
+    private static final Identifier HP_MODIFIER = Identifier.fromNamespaceAndPath("adaptionwheel", "hp");
+    private static final Identifier ARMOR_MODIFIER = Identifier.fromNamespaceAndPath("adaptionwheel", "armor");
+    private static final Identifier ADAPTATION_COUNT_SPEED_MODIFIER =
+            Identifier.fromNamespaceAndPath("adaptionwheel", "adaptation_count_speed");
+    private static final Identifier ADAPTATION_COUNT_JUMP_MODIFIER =
+            Identifier.fromNamespaceAndPath("adaptionwheel", "adaptation_count_jump");
+    private static final Identifier SWIM_MODIFIER = Identifier.fromNamespaceAndPath("adaptionwheel", "swim");
+    private static final Identifier LIQUID_SPEED_MODIFIER = Identifier.fromNamespaceAndPath("adaptionwheel", "liquid_speed");
+    private static final Identifier SUBMERGED_MINING_MODIFIER =
+            Identifier.fromNamespaceAndPath("adaptionwheel", "submerged_mining");
+    private static final Identifier AQUATIC_SWIM_SPEED_MODIFIER =
+            Identifier.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_speed");
+    private static final Identifier AQUATIC_SWIM_EFFICIENCY_MODIFIER =
+            Identifier.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_efficiency");
 
     private static final Map<UUID, Float> PENDING_RESPAWN_HEALTH = new HashMap<>();
 
@@ -472,7 +472,7 @@ public class AdaptionEvents {
     }
 
     private static String entityPath(EntityType<?> type) {
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         return key != null ? key.toString() : type.toShortString();
     }
 
@@ -2099,7 +2099,7 @@ public class AdaptionEvents {
     }
 
     private static String effectKey(MobEffectInstance effect) {
-        ResourceLocation key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
+        Identifier key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
         return key != null ? key.toString() : "minecraft:unknown";
     }
 
@@ -2395,7 +2395,7 @@ public class AdaptionEvents {
         }
 
         for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
-            ResourceLocation key = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+            Identifier key = BuiltInRegistries.MOB_EFFECT.getKey(effect);
             if (key == null || effect.isBeneficial()) {
                 continue;
             }
@@ -2405,7 +2405,7 @@ public class AdaptionEvents {
         }
 
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (key == null || !isLivingType(type, level)) {
                 continue;
             }
@@ -2755,7 +2755,7 @@ public class AdaptionEvents {
                 liquid ? 0.8 : 0.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static void applyStat(AttributeInstance attribute, ResourceLocation id,
+    private static void applyStat(AttributeInstance attribute, Identifier id,
                                   double amount, AttributeModifier.Operation operation) {
         if (attribute == null) {
             return;

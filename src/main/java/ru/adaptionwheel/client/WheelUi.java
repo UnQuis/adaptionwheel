@@ -3,7 +3,7 @@ package ru.adaptionwheel.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import ru.adaptionwheel.AdaptionWheel;
@@ -25,13 +25,13 @@ import java.util.Locale;
  */
 final class WheelUi {
 
-    static final ResourceLocation MONO_8 = font("mono_8");
-    static final ResourceLocation MONO_9 = font("mono_9");
-    static final ResourceLocation MONO_11 = font("mono_11");
-    static final ResourceLocation MONO_14 = font("mono_14");
-    static final ResourceLocation MONO_20 = font("mono_20");
-    static final ResourceLocation MONO_24 = font("mono_24");
-    static final ResourceLocation MONO_30 = font("mono_30");
+    static final Identifier MONO_8 = font("mono_8");
+    static final Identifier MONO_9 = font("mono_9");
+    static final Identifier MONO_11 = font("mono_11");
+    static final Identifier MONO_14 = font("mono_14");
+    static final Identifier MONO_20 = font("mono_20");
+    static final Identifier MONO_24 = font("mono_24");
+    static final Identifier MONO_30 = font("mono_30");
 
     static final int INK = 0xFFF2EFE7;
     static final int INK_SOFT = 0xFFCEC9BE;
@@ -51,41 +51,41 @@ final class WheelUi {
     private WheelUi() {
     }
 
-    static ResourceLocation font(String name) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, name);
+    static Identifier font(String name) {
+        return Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, name);
     }
 
-    static Component mono(ResourceLocation font, String text) {
+    static Component mono(Identifier font, String text) {
         return Component.literal(text).withStyle(style -> style.withFont(new net.minecraft.network.chat.FontDescription.Resource(font)));
     }
 
-    static Component mono(ResourceLocation font, Component text) {
+    static Component mono(Identifier font, Component text) {
         return text.copy().withStyle(style -> style.withFont(new net.minecraft.network.chat.FontDescription.Resource(font)));
     }
 
-    static void text(GuiGraphics graphics, Font font, ResourceLocation fontId, String text,
+    static void text(GuiGraphics graphics, Font font, Identifier fontId, String text,
                      int x, int y, int color, boolean shadow) {
         graphics.drawString(font, mono(fontId, text), x, y, color, shadow);
     }
 
-    static void text(GuiGraphics graphics, Font font, ResourceLocation fontId, Component text,
+    static void text(GuiGraphics graphics, Font font, Identifier fontId, Component text,
                      int x, int y, int color, boolean shadow) {
         graphics.drawString(font, mono(fontId, text), x, y, color, shadow);
     }
 
-    static void centered(GuiGraphics graphics, Font font, ResourceLocation fontId, String text,
+    static void centered(GuiGraphics graphics, Font font, Identifier fontId, String text,
                          int centerX, int y, int color, boolean shadow) {
         Component component = mono(fontId, text);
         graphics.drawString(font, component, centerX - font.width(component) / 2, y, color, shadow);
     }
 
-    static void centered(GuiGraphics graphics, Font font, ResourceLocation fontId, Component text,
+    static void centered(GuiGraphics graphics, Font font, Identifier fontId, Component text,
                          int centerX, int y, int color, boolean shadow) {
         Component component = mono(fontId, text);
         graphics.drawString(font, component, centerX - font.width(component) / 2, y, color, shadow);
     }
 
-    static int trackedWidth(Font font, ResourceLocation fontId, String text, float tracking) {
+    static int trackedWidth(Font font, Identifier fontId, String text, float tracking) {
         if (text == null || text.isEmpty()) {
             return 0;
         }
@@ -100,7 +100,7 @@ final class WheelUi {
         return width + Math.round(tracking * Math.max(0, count - 1));
     }
 
-    static void trackedLeft(GuiGraphics graphics, Font font, ResourceLocation fontId, String text,
+    static void trackedLeft(GuiGraphics graphics, Font font, Identifier fontId, String text,
                             int x, int y, int color, float tracking) {
         float cursor = x;
         for (int i = 0; i < text.length(); ) {
@@ -112,7 +112,7 @@ final class WheelUi {
         }
     }
 
-    static void trackedCentered(GuiGraphics graphics, Font font, ResourceLocation fontId, String text,
+    static void trackedCentered(GuiGraphics graphics, Font font, Identifier fontId, String text,
                                 int centerX, int y, int color, float tracking) {
         int width = trackedWidth(font, fontId, text, tracking);
         trackedLeft(graphics, font, fontId, text, centerX - width / 2, y, color, tracking);
@@ -123,7 +123,7 @@ final class WheelUi {
      * though its advances are uniform, so this walks widths instead of dividing by a character
      * count; a translated string can contain any glyph, including one the fallback font draws.
      */
-    static String fit(Font font, ResourceLocation fontId, String text, int maxWidth) {
+    static String fit(Font font, Identifier fontId, String text, int maxWidth) {
         if (text == null || text.isEmpty() || maxWidth <= 0) {
             return "";
         }
@@ -155,7 +155,7 @@ final class WheelUi {
      * has a taller natural line box than the editorial layout wants, and letting the font decide
      * made a three-line description collide with the toggle below it.
      */
-    static int wrapped(GuiGraphics graphics, Font font, ResourceLocation fontId, Component text,
+    static int wrapped(GuiGraphics graphics, Font font, Identifier fontId, Component text,
                        int x, int y, int maxWidth, int lineGap, int maxLines, int color) {
         List<FormattedCharSequence> lines = font.split(mono(fontId, text), maxWidth);
         int count = Math.min(maxLines, lines.size());

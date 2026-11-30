@@ -17,7 +17,7 @@ public abstract class PowderSnowBlockMixin {
     private void adaptionwheel$noSwallow(net.minecraft.world.level.block.state.BlockState state,
                                          net.minecraft.world.level.Level level,
                                          net.minecraft.core.BlockPos pos,
-                                         Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, CallbackInfo ci) {
+                                         Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean extra, CallbackInfo ci) {
         if (entity instanceof LivingEntity living && SurfaceAdaptations.walksOnPowderSnow(living)) {
             ci.cancel();
         }

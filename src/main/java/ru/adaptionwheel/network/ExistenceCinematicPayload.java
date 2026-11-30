@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -22,7 +22,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public record ExistenceCinematicPayload(int bossEntityId, String bossName) implements CustomPacketPayload {
 
     public static final Type<ExistenceCinematicPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "existence_cinematic"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "existence_cinematic"));
 
     /**
      * The codec limit, in characters. {@code FriendlyByteBuf.writeUtf(String, int)} does not

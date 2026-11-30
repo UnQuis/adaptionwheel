@@ -2,7 +2,7 @@ package ru.adaptionwheel.menu;
 
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -71,7 +71,7 @@ public class CacheMenu extends AbstractCraftingMenu {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
-    private static final Map<EquipmentSlot, ResourceLocation> EMPTY_ARMOR_ICONS = Map.of(
+    private static final Map<EquipmentSlot, Identifier> EMPTY_ARMOR_ICONS = Map.of(
             EquipmentSlot.FEET, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS,
             EquipmentSlot.LEGS, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS,
             EquipmentSlot.CHEST, net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
@@ -123,7 +123,7 @@ public class CacheMenu extends AbstractCraftingMenu {
             }
 
             @Override
-            public ResourceLocation getNoItemIcon() {
+            public Identifier getNoItemIcon() {
                 return net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
@@ -370,10 +370,10 @@ public class CacheMenu extends AbstractCraftingMenu {
         private final LivingEntity owner;
         private final EquipmentSlot equipment;
         @Nullable
-        private final ResourceLocation emptyIcon;
+        private final Identifier emptyIcon;
 
         private CacheArmorSlot(Container container, LivingEntity owner, EquipmentSlot equipment,
-                               int slotIndex, int x, int y, @Nullable ResourceLocation emptyIcon) {
+                               int slotIndex, int x, int y, @Nullable Identifier emptyIcon) {
             super(container, slotIndex, x, y);
             this.owner = owner;
             this.equipment = equipment;
@@ -406,7 +406,7 @@ public class CacheMenu extends AbstractCraftingMenu {
         }
 
         @Override
-        public ResourceLocation getNoItemIcon() {
+        public Identifier getNoItemIcon() {
             return emptyIcon != null ? emptyIcon : super.getNoItemIcon();
         }
     }

@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -167,7 +167,7 @@ public class AllAdaptationTests {
         int living = 0;
 
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (key == null) {
                 continue;
             }
@@ -213,7 +213,7 @@ public class AllAdaptationTests {
         int living = 0;
 
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (key == null || !AdaptionEvents.isLivingType(type, helper.getLevel())) {
                 continue;
             }
@@ -228,7 +228,7 @@ public class AllAdaptationTests {
 
         String disciple = "adaptionwheel:disciple";
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(
-                        ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple")), Component.literal("the mod's own mob is not registered, so this test would not prove anything about"
+                        Identifier.fromNamespaceAndPath("adaptionwheel", "disciple")), Component.literal("the mod's own mob is not registered, so this test would not prove anything about"
                         + " modded types"));
 
         for (String path : new String[]{"minecraft:zombie", disciple}) {

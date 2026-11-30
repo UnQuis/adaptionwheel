@@ -3,7 +3,7 @@ package ru.adaptionwheel.server;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.minecraft.server.MinecraftServer;
@@ -89,7 +89,7 @@ public final class AltarOfferings {
                 BY_MOB.size(), built.size());
     }
 
-    private static void readOne(MinecraftServer server, ResourceLocation location,
+    private static void readOne(MinecraftServer server, Identifier location,
                                  Resource resource, Map<Item, List<String>> built) {
         String mob;
         List<String> items;
@@ -113,7 +113,7 @@ public final class AltarOfferings {
         BY_MOB.put(mob, List.copyOf(items));
         for (String itemId : items) {
 
-            ResourceLocation key = ResourceLocation.parse(itemId);
+            Identifier key = Identifier.parse(itemId);
             Item item = BuiltInRegistries.ITEM.get(key).map(h -> h.value()).orElse(null);
             if (item != null) {
                 built.computeIfAbsent(item, k -> new ArrayList<>()).add(mob);

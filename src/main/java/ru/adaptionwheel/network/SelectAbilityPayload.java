@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -19,7 +19,7 @@ import ru.adaptionwheel.server.AbilityDispatch;
 public record SelectAbilityPayload(String id) implements CustomPacketPayload {
 
     public static final Type<SelectAbilityPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "select_ability"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "select_ability"));
 
     public static final StreamCodec<FriendlyByteBuf, SelectAbilityPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> buf.writeUtf(payload.id() == null ? "" : payload.id()),

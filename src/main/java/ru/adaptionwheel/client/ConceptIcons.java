@@ -1,7 +1,7 @@
 package ru.adaptionwheel.client;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -176,7 +176,7 @@ public final class ConceptIcons {
     }
 
     private static Item debuff(String effectId) {
-        ResourceLocation id = ResourceLocation.tryParse(effectId);
+        Identifier id = Identifier.tryParse(effectId);
         String path = id == null ? effectId : id.getPath();
         return switch (path) {
             case "poison" -> Items.SPIDER_EYE;
@@ -219,7 +219,7 @@ public final class ConceptIcons {
     }
 
     private static Item egg(String entityId) {
-        ResourceLocation id = ResourceLocation.tryParse(entityId);
+        Identifier id = Identifier.tryParse(entityId);
         if (id == null) {
             return null;
         }

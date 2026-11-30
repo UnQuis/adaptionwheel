@@ -20,7 +20,7 @@ public class ModEntities {
                     .updateInterval(20)
                     .build(net.minecraft.resources.ResourceKey.create(
                             net.minecraft.core.registries.Registries.ENTITY_TYPE,
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("adaptionwheel", "cursed_slash"))));
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("adaptionwheel", "cursed_slash"))));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DiscipleEntity>> DISCIPLE =
             ENTITIES.register("disciple", () -> EntityType.Builder.<DiscipleEntity>of(
@@ -30,7 +30,7 @@ public class ModEntities {
                     .fireImmune()
                     .build(net.minecraft.resources.ResourceKey.create(
                             net.minecraft.core.registries.Registries.ENTITY_TYPE,
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple"))));
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("adaptionwheel", "disciple"))));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpatialRiftProjectile>> SPATIAL_RIFT =
             ENTITIES.register("spatial_rift", () -> EntityType.Builder.<SpatialRiftProjectile>of(
@@ -41,5 +41,5 @@ public class ModEntities {
                     .updateInterval(10)
                     .build(net.minecraft.resources.ResourceKey.create(
                             net.minecraft.core.registries.Registries.ENTITY_TYPE,
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("adaptionwheel", "spatial_rift"))));
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("adaptionwheel", "spatial_rift"))));
 }

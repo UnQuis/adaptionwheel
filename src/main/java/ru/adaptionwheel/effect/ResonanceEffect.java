@@ -1,6 +1,6 @@
 package ru.adaptionwheel.effect;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -23,7 +23,7 @@ public class ResonanceEffect extends MobEffect {
                 1.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_" + suffix);
+    private static Identifier id(String suffix) {
+        return Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_" + suffix);
     }
 }

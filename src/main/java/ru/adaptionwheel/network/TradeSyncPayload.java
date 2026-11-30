@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -17,7 +17,7 @@ public record TradeSyncPayload(List<String> candidates, List<TradePrice> prices,
                                 boolean offeringAccepted) implements CustomPacketPayload {
 
     public static final Type<TradeSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "trade_sync"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "trade_sync"));
 
     private static final int MAX_ROWS = 256;
 

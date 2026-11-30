@@ -3,7 +3,7 @@ package ru.adaptionwheel.category;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 
 import java.util.Set;
@@ -133,7 +133,7 @@ public final class Concepts {
      * holding either form get the same key. Namespacing is not cosmetic: {@code getPath()} drops the
      * namespace, so {@code othermod:poison} and {@code minecraft:poison} both used to mint
      * {@code Debuff_poison} — two different effects silently sharing one adaptation — and the display
-     * name only resolves for the namespaced form, because {@link ResourceLocation#tryParse} rejects a
+     * name only resolves for the namespaced form, because {@link Identifier#tryParse} rejects a
      * string with no colon and the bare key fell through to a raw lowercase literal.
      *
      * <p>This is the single place the shape of the key is decided. Two forms used to coexist: the
@@ -160,7 +160,7 @@ public final class Concepts {
     private static String resolveEffectPath(String path) {
         String fallback = null;
         for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
-            ResourceLocation key = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+            Identifier key = BuiltInRegistries.MOB_EFFECT.getKey(effect);
             if (key == null || !path.equals(key.getPath())) {
                 continue;
             }
@@ -171,12 +171,12 @@ public final class Concepts {
                 fallback = key.toString();
             }
         }
-        return fallback != null ? fallback : ResourceLocation.fromNamespaceAndPath("minecraft", path).toString();
+        return fallback != null ? fallback : Identifier.fromNamespaceAndPath("minecraft", path).toString();
     }
 
     /** The namespaced effect id for a live effect, the form every debuff concept key is built from. */
     public static String debuffId(Holder<MobEffect> effect) {
-        ResourceLocation key = effect.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier key = effect.unwrapKey().map(k -> k.identifier()).orElse(null);
         return key != null ? key.toString() : "minecraft:unknown";
     }
 
@@ -367,7 +367,7 @@ public final class Concepts {
     }
 
     private static Component debuffName(String effectPath) {
-        ResourceLocation id = ResourceLocation.tryParse(effectPath);
+        Identifier id = Identifier.tryParse(effectPath);
         if (id != null && BuiltInRegistries.MOB_EFFECT.containsKey(id)) {
             return Component.translatableWithFallback(id.toLanguageKey("effect"), id.getPath());
         }
@@ -375,7 +375,7 @@ public final class Concepts {
     }
 
     private static Component entityName(String entityPart, String suffix) {
-        ResourceLocation id = ResourceLocation.tryParse(entityPart);
+        Identifier id = Identifier.tryParse(entityPart);
         if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
             return Component.translatableWithFallback(id.toLanguageKey("entity"), id.getPath()).append(suffix);
         }

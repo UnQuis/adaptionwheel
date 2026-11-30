@@ -5,7 +5,7 @@ import ru.adaptionwheel.data.PlayerAdaption;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,8 +28,8 @@ import java.util.Set;
 @EventBusSubscriber(modid = AdaptionWheel.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public class AdaptionHud {
 
-    public static final ResourceLocation WHEEL_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/wheel.png");
+    public static final Identifier WHEEL_TEXTURE =
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/wheel.png");
 
     private static final int RED = 0xFFE5484D;
     private static final int RED_LIGHT = 0xFFFF7B7B;

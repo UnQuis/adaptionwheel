@@ -4,7 +4,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,7 +15,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public final class ModModelLayers {
 
     public static final ModelLayerLocation DISCIPLE = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "disciple"), "main");
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "disciple"), "main");
 
     private ModModelLayers() {
     }

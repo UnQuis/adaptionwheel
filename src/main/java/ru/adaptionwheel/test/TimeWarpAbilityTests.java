@@ -7,7 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbilities;
@@ -145,7 +145,7 @@ public class TimeWarpAbilityTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void daylightIsCompensatedFractionally(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
+        level.getGameRules().get(GameRules.ADVANCE_TIME);
         level.setDayTime(0L);
 
         UUID owner = UUID.randomUUID();
@@ -154,7 +154,7 @@ public class TimeWarpAbilityTests {
         for (int i = 0; i < 10; i++) {
             TimeWarpAbility.onServerTick(new ServerTickEvent.Pre(() -> true, level.getServer()));
             // Vanilla's own dayTime increment for this tick.
-            if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            if (level.getGameRules().get(GameRules.ADVANCE_TIME)) {
                 level.setDayTime(level.getDayTime() + 1L);
             }
         }

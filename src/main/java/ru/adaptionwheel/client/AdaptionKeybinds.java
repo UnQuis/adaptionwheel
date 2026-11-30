@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,7 +14,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public final class AdaptionKeybinds {
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "adaptionwheel"));
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "adaptionwheel"));
 
     public static final KeyMapping OPEN_SCREEN_KEY = new KeyMapping(
             "key.adaptionwheel.open_screen",

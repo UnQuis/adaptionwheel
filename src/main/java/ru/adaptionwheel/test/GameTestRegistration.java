@@ -10,7 +10,7 @@ import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -41,7 +41,7 @@ public final class GameTestRegistration {
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
-                ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "default"),
+                Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "default"),
                 new TestEnvironmentDefinition.AllOf());
         for (String name : CLASSES) {
             Class<?> type;
@@ -60,9 +60,9 @@ public final class GameTestRegistration {
                         + method.getName().toLowerCase(java.util.Locale.ROOT);
                 TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(
                         environment,
-                        ResourceLocation.fromNamespaceAndPath(annotation.templateNamespace(), annotation.template()),
+                        Identifier.fromNamespaceAndPath(annotation.templateNamespace(), annotation.template()),
                         annotation.timeoutTicks(), 0, true, Rotation.NONE);
-                event.registerTest(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, path),
+                event.registerTest(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, path),
                         new MethodGameTest(method, data));
             }
         }

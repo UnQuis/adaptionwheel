@@ -4,7 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -88,13 +89,13 @@ public final class TimeWarpAfterimages {
         if (mc.level == null) {
             return;
         }
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         PoseStack.Pose view = event.getPoseStack().last();
         for (Ghost ghost : GHOSTS) {
             float fade = 1f - ghost.age / (float) LIFE_TICKS;
             int alpha = (int) (0.45f * fade * 255f);
-            VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(ghost.corpo.texture()));
+            VertexConsumer buffer = buffers.getBuffer(RenderTypes.entityTranslucent(ghost.corpo.texture()));
             Metades.desenharCorpo(buffer, view, ghost.corpo, camera, Vec3.ZERO, TINT, alpha);
         }
         buffers.endBatch();

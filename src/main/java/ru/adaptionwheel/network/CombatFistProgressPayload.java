@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
@@ -19,7 +19,7 @@ import ru.adaptionwheel.client.ClientAdaption;
 public record CombatFistProgressPayload(int done, int total, int tier) implements CustomPacketPayload {
 
     public static final Type<CombatFistProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "combat_fist_progress"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "combat_fist_progress"));
 
     public static final StreamCodec<FriendlyByteBuf, CombatFistProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

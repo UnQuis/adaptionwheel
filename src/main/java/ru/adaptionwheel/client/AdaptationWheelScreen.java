@@ -1,6 +1,6 @@
 package ru.adaptionwheel.client;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
@@ -10,7 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -204,7 +204,7 @@ public final class AdaptationWheelScreen extends Screen {
      * correctly. The size matters: GuiGraphics normalises UVs against these numbers, and a wrong
      * one silently shows a different part of the sheet instead of failing.
      */
-    private record MobFace(ResourceLocation texture, int width, int height) {
+    private record MobFace(Identifier texture, int width, int height) {
     }
 
     private record MobHit(String mobKey, Rect rect) {
@@ -255,7 +255,7 @@ public final class AdaptationWheelScreen extends Screen {
     private int titleY;
     private int titleSize = 30;
     private float titleTracking = 7f;
-    private ResourceLocation titleFont = WheelUi.MONO_30;
+    private Identifier titleFont = WheelUi.MONO_30;
     private String titleText = "";
     private int titleWidth;
     private int ruleY;
@@ -524,7 +524,7 @@ public final class AdaptationWheelScreen extends Screen {
      * back to the wheel icon it used before, so a modded mob or a moved vanilla texture never makes
      * the panel throw or draw a missing-texture checkerboard.
      */
-    private static ResourceLocation mobFaceTexture(LivingEntity entity) {
+    private static Identifier mobFaceTexture(LivingEntity entity) {
         MobFace face = mobFace(entity);
         return face == null ? null : face.texture();
     }
@@ -557,7 +557,7 @@ public final class AdaptationWheelScreen extends Screen {
     }
 
     private static MobFace face(String path, int width, int height) {
-        return new MobFace(ResourceLocation.fromNamespaceAndPath("minecraft", path), width, height);
+        return new MobFace(Identifier.fromNamespaceAndPath("minecraft", path), width, height);
     }
 
     /**
@@ -567,7 +567,7 @@ public final class AdaptationWheelScreen extends Screen {
      */
     private static void drawMobFace(GuiGraphics graphics, LivingEntity entity, int centerX,
                                     int centerY, int size) {
-        ResourceLocation texture = mobFaceTexture(entity);
+        Identifier texture = mobFaceTexture(entity);
         MobFace face = mobFace(entity);
         if (texture == null || face == null) {
             return;
@@ -824,7 +824,7 @@ public final class AdaptationWheelScreen extends Screen {
         return Component.translatable(key, args).getString();
     }
 
-    private String wheelLabel(ResourceLocation fontId, int maxWidth) {
+    private String wheelLabel(Identifier fontId, int maxWidth) {
         String full = WheelUi.upper(tr("adaptionwheel.gui.menu_wheel_name"));
         if (font.width(WheelUi.mono(fontId, full)) <= maxWidth) {
             return full;
@@ -1221,7 +1221,7 @@ public final class AdaptationWheelScreen extends Screen {
         int w = leftW;
         int h = leftH;
         boolean mini = h < 190;
-        ResourceLocation fontId = mini ? WheelUi.MONO_9 : WheelUi.MONO_11;
+        Identifier fontId = mini ? WheelUi.MONO_9 : WheelUi.MONO_11;
 
         WheelUi.card(graphics, x, y, w, h, mini ? 10 : 12, CARD, WheelUi.BORDER);
         int lineX = x + (mini ? 12 : 18);
@@ -1292,7 +1292,7 @@ public final class AdaptationWheelScreen extends Screen {
         // Derived only from the selected companion's wheel: zero when nobody is selected.
         int statsY = mini ? y + 92 : y + 174;
         int halfGap = mini ? 32 : 40;
-        ResourceLocation countFont = mini ? WheelUi.MONO_14 : WheelUi.MONO_20;
+        Identifier countFont = mini ? WheelUi.MONO_14 : WheelUi.MONO_20;
         WheelUi.centered(graphics, font, countFont, String.valueOf(acquiredCount()),
                 cx - halfGap, statsY, INK, false);
         WheelUi.centered(graphics, font, WheelUi.MONO_8,

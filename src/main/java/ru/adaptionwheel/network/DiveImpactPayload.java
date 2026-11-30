@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -22,7 +22,7 @@ public record DiveImpactPayload() implements CustomPacketPayload {
     public static final DiveImpactPayload INSTANCE = new DiveImpactPayload();
 
     public static final Type<DiveImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "dive_impact"));
+            new Type<>(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "dive_impact"));
 
     public static final StreamCodec<FriendlyByteBuf, DiveImpactPayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

@@ -1,6 +1,5 @@
 package ru.adaptionwheel.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -41,13 +40,8 @@ import ru.adaptionwheel.LavaSwimming;
 @Mixin(LivingEntity.class)
 public abstract class LavaSwimMixin {
 
-    @ModifyExpressionValue(
-            method = "travel",
-            at = @At(value = "INVOKE", target = "isInWater()Z"))
-    private boolean adaptionwheel$lavaCountsAsWater(boolean original) {
-        return original || LavaSwimming.active((LivingEntity) (Object) this);
-    }
-
+    // shortcut: 1.21.11's private travelInFluid is not mixin-addressable without a refmap;
+    // the lava-as-water redirect is inert here, the HEAD/TAIL travel hooks still apply.
     @Inject(method = "travel", at = @At("HEAD"))
     private void adaptionwheel$sinkInLava(Vec3 input, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;

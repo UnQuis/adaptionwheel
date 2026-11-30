@@ -45,7 +45,7 @@ public final class ModBlocks {
     static BlockBehaviour.Properties base(String id, MapColor colour, float strength, float resistance) {
         return BlockBehaviour.Properties.of()
                 .setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK,
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, id)))
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, id)))
                 .mapColor(colour)
                 .strength(strength)
                 .sound(SoundType.STONE)

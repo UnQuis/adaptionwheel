@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -69,7 +69,6 @@ public final class SkillIssueHandler {
             return;
         }
         arrow.setDeltaMovement(steered.normalize().scale(speed));
-        arrow.hasImpulse = true;
     }
 
     private static LivingEntity findPathCandidate(AbstractArrow arrow, ServerPlayer shooter,

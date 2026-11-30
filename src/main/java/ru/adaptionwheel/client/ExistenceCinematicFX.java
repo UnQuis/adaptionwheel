@@ -6,11 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -57,8 +57,8 @@ import java.util.Random;
 @EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class ExistenceCinematicFX {
 
-    private static final ResourceLocation GAKON =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/gakon.png");
+    private static final Identifier GAKON =
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/gakon.png");
     /** Half a texel-free 64px sprite at this scale is roughly the original's footprint. */
     private static final float GAKON_SCALE = 0.5f;
     /** How far above the player's feet the sprites sit, in blocks. */

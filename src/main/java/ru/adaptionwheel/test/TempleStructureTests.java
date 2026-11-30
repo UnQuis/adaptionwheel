@@ -7,7 +7,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -36,8 +36,8 @@ import ru.adaptionwheel.AdaptionWheel;
 @PrefixGameTestTemplate(false)
 public class TempleStructureTests {
 
-    private static final ResourceLocation TEMPLATE =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "adaptation_temple");
+    private static final Identifier TEMPLATE =
+            Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "adaptation_temple");
 
     private static StructureTemplate load(GameTestHelper helper) {
         return helper.getLevel().getServer().getStructureManager().get(TEMPLATE)
@@ -77,7 +77,7 @@ public class TempleStructureTests {
         StructureTemplate template = load(helper);
 
         helper.assertTrue(count(template, BuiltInRegistries.BLOCK.get(
-                        ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar")).map(h -> h.value()).orElse(null)) > 0, Component.literal("the temple's altar is missing, so the mod's own block id did not resolve"));
+                        Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar")).map(h -> h.value()).orElse(null)) > 0, Component.literal("the temple's altar is missing, so the mod's own block id did not resolve"));
         helper.assertTrue(count(template, Blocks.LIGHTNING_ROD) > 0, Component.literal("the temple's lightning rod is missing. It must be named for this branch: 1.21.1 has "
                         + "minecraft:lightning_rod and no copper family around it."));
         helper.succeed();

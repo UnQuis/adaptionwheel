@@ -12,14 +12,15 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -89,11 +90,11 @@ import java.util.Set;
  * {@code analyze}) now shares one selector set, wired once by {@link #addConceptSelectors}: the raw
  * quoted {@code <concept>}, {@code type <category>}, {@code env <name>},
  * {@code contact|offense|drop|existence <mob>} and {@code debuff <effect>}. The structured forms are
- * not sugar -- a concept key embeds a {@link ResourceLocation} ({@code Contact_minecraft:zombie}) and
+ * not sugar -- a concept key embeds a {@link Identifier} ({@code Contact_minecraft:zombie}) and
  * a colon is not allowed in an unquoted Brigadier string, so the raw form has to be quoted. A player
  * who forgets the quote gets the key truncated at the colon, which used to look like a successful
  * grant of a concept that cannot exist. Handing the mob/effect half to a
- * {@link ResourceLocationArgument} keeps the id intact and lets the client receive registry-aware
+ * {@link IdentifierArgument} keeps the id intact and lets the client receive registry-aware
  * suggestions.
  *
  * <p>The whole tree is registered twice, under {@code /adaptionwheel} and {@code /aw}, from the same
@@ -242,11 +243,11 @@ public final class AdaptionCommand {
      */
     public static List<String> entitySuggestionIds(String remaining) {
         String rem = remaining == null ? "" : remaining.toLowerCase(Locale.ROOT);
-        List<ResourceLocation> keys = new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.keySet());
-        keys.sort(Comparator.comparing(ResourceLocation::toString));
+        List<Identifier> keys = new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.keySet());
+        keys.sort(Comparator.comparing(Identifier::toString));
 
         List<String> out = new ArrayList<>();
-        for (ResourceLocation id : keys) {
+        for (Identifier id : keys) {
             String full = id.toString();
             if (!rem.isEmpty() && !full.startsWith(rem) && !id.getPath().startsWith(rem)) {
                 continue;
@@ -254,7 +255,7 @@ public final class AdaptionCommand {
             out.add(full);
         }
         if (out.isEmpty() && rem.length() >= 2) {
-            for (ResourceLocation id : keys) {
+            for (Identifier id : keys) {
                 String full = id.toString();
                 if (full.contains(rem) || id.getPath().contains(rem)) {
                     out.add(full);
@@ -267,11 +268,11 @@ public final class AdaptionCommand {
     /** Effect ids for the {@code <effect>} argument of {@code debuff}, with the same matching. */
     public static List<String> effectSuggestionIds(String remaining) {
         String rem = remaining == null ? "" : remaining.toLowerCase(Locale.ROOT);
-        List<ResourceLocation> keys = new ArrayList<>(BuiltInRegistries.MOB_EFFECT.keySet());
-        keys.sort(Comparator.comparing(ResourceLocation::toString));
+        List<Identifier> keys = new ArrayList<>(BuiltInRegistries.MOB_EFFECT.keySet());
+        keys.sort(Comparator.comparing(Identifier::toString));
 
         List<String> out = new ArrayList<>();
-        for (ResourceLocation id : keys) {
+        for (Identifier id : keys) {
             String full = id.toString();
             if (!rem.isEmpty() && !full.startsWith(rem) && !id.getPath().startsWith(rem)) {
                 continue;
@@ -279,7 +280,7 @@ public final class AdaptionCommand {
             out.add(full);
         }
         if (out.isEmpty() && rem.length() >= 2) {
-            for (ResourceLocation id : keys) {
+            for (Identifier id : keys) {
                 String full = id.toString();
                 if (full.contains(rem) || id.getPath().contains(rem)) {
                     out.add(full);
@@ -348,7 +349,7 @@ public final class AdaptionCommand {
                 break;
             }
 
-            for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            for (Identifier id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
                 if (body.isEmpty() || id.getPath().contains(body) || id.toString().contains(body)) {
                     if (family != null) {
                         out.add(family + id);
@@ -362,7 +363,7 @@ public final class AdaptionCommand {
                     break;
                 }
             }
-            for (ResourceLocation id : BuiltInRegistries.MOB_EFFECT.keySet()) {
+            for (Identifier id : BuiltInRegistries.MOB_EFFECT.keySet()) {
                 if (id.getPath().contains(body) || id.toString().contains(body)) {
                     out.add(Concepts.debuff(id.toString()));
                 }
@@ -439,12 +440,12 @@ public final class AdaptionCommand {
         return message;
     }
 
-    private static ResourceLocation requireEntity(ResourceLocation id) throws CommandSyntaxException {
+    private static Identifier requireEntity(Identifier id) throws CommandSyntaxException {
         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
             return id;
         }
         List<String> near = new ArrayList<>();
-        for (ResourceLocation key : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+        for (Identifier key : BuiltInRegistries.ENTITY_TYPE.keySet()) {
             if (!key.getPath().contains(id.getPath()) || near.size() >= 8) {
                 continue;
             }
@@ -458,12 +459,12 @@ public final class AdaptionCommand {
         throw new CommandSyntaxException(DYNAMIC_ERROR, message);
     }
 
-    private static ResourceLocation requireEffect(ResourceLocation id) throws CommandSyntaxException {
+    private static Identifier requireEffect(Identifier id) throws CommandSyntaxException {
         if (BuiltInRegistries.MOB_EFFECT.containsKey(id)) {
             return id;
         }
         List<String> near = new ArrayList<>();
-        for (ResourceLocation key : BuiltInRegistries.MOB_EFFECT.keySet()) {
+        for (Identifier key : BuiltInRegistries.MOB_EFFECT.keySet()) {
             if (!key.getPath().contains(id.getPath()) || near.size() >= 8) {
                 continue;
             }
@@ -522,15 +523,15 @@ public final class AdaptionCommand {
         for (Map.Entry<String, String> family : ENTITY_FAMILIES.entrySet()) {
             String prefix = family.getValue();
             parent.then(Commands.literal(family.getKey()).then(withTail(
-                    Commands.argument("mob", ResourceLocationArgument.id()).suggests(MOB_SUGGESTIONS),
+                    Commands.argument("mob", IdentifierArgument.id()).suggests(MOB_SUGGESTIONS),
                     tail, targetNeedsPermission, runner,
-                    ctx -> prefix + requireEntity(ResourceLocationArgument.getId(ctx, "mob")))));
+                    ctx -> prefix + requireEntity(IdentifierArgument.getId(ctx, "mob")))));
         }
 
         parent.then(Commands.literal("debuff").then(withTail(
-                Commands.argument("effect", ResourceLocationArgument.id()).suggests(EFFECT_SUGGESTIONS),
+                Commands.argument("effect", IdentifierArgument.id()).suggests(EFFECT_SUGGESTIONS),
                 tail, targetNeedsPermission, runner,
-                ctx -> Concepts.debuff(requireEffect(ResourceLocationArgument.getId(ctx, "effect")).toString()))));
+                ctx -> Concepts.debuff(requireEffect(IdentifierArgument.getId(ctx, "effect")).toString()))));
     }
 
     /**
@@ -549,7 +550,7 @@ public final class AdaptionCommand {
                 RequiredArgumentBuilder<CommandSourceStack, ?> target =
                         Commands.argument("target", EntityArgument.player());
                 if (targetNeedsPermission) {
-                    target.requires(s -> s.hasPermission(2));
+                    target.requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
                 }
                 node.then(target.executes(ctx -> runner.run(ctx,
                         EntityArgument.getPlayer(ctx, "target"), extractor.extract(ctx), LEVEL_DEFAULT)));
@@ -590,7 +591,7 @@ public final class AdaptionCommand {
         root.then(Commands.literal("status")
                 .executes(ctx -> status(ctx, self(ctx)))
                 .then(Commands.argument("target", EntityArgument.player())
-                        .requires(s -> s.hasPermission(2))
+                        .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .executes(ctx -> status(ctx, EntityArgument.getPlayer(ctx, "target")))));
 
         root.then(Commands.literal("list")
@@ -598,7 +599,7 @@ public final class AdaptionCommand {
                 .then(domainArg("domain")
                         .executes(ctx -> list(ctx, self(ctx), domain(ctx)))
                         .then(Commands.argument("target", EntityArgument.player())
-                                .requires(s -> s.hasPermission(2))
+                                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                                 .executes(ctx -> list(ctx, EntityArgument.getPlayer(ctx, "target"),
                                         domain(ctx))))));
 
@@ -616,7 +617,7 @@ public final class AdaptionCommand {
         // legally be named anything an integer can also look like, so a bare integer argument and
         // a bare player argument must never compete for the same token. See the class javadoc.
         LiteralArgumentBuilder<CommandSourceStack> grantNode = Commands.literal("grant")
-                .requires(s -> s.hasPermission(2));
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
         grantNode.then(Commands.literal("all")
                 .executes(ctx -> grantAll(ctx, self(ctx), null))
                 .then(Commands.argument("target", EntityArgument.player())
@@ -632,7 +633,7 @@ public final class AdaptionCommand {
         root.then(grantNode);
 
         LiteralArgumentBuilder<CommandSourceStack> ungrantNode = Commands.literal("ungrant")
-                .requires(s -> s.hasPermission(2));
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
         addConceptSelectors(ungrantNode, Tail.TARGET, false,
                 (ctx, target, concept, lvl) -> ungrant(ctx, target, concept));
         root.then(ungrantNode);
@@ -643,23 +644,23 @@ public final class AdaptionCommand {
         root.then(shedNode);
 
         LiteralArgumentBuilder<CommandSourceStack> analyzeNode = Commands.literal("analyze")
-                .requires(s -> s.hasPermission(2));
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
         addConceptSelectors(analyzeNode, Tail.TARGET, false,
                 (ctx, target, concept, lvl) -> analyze(ctx, target, concept));
         root.then(analyzeNode);
 
         root.then(Commands.literal("reset")
-                .requires(s -> s.hasPermission(2))
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(ctx -> reset(ctx, self(ctx)))
                 .then(Commands.argument("target", EntityArgument.player())
                         .executes(ctx -> reset(ctx, EntityArgument.getPlayer(ctx, "target")))));
 
         root.then(Commands.literal("registry")
-                .requires(s -> s.hasPermission(2))
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(AdaptionCommand::registry));
 
         root.then(Commands.literal("debug")
-                .requires(s -> s.hasPermission(2))
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.literal("aggro")
                         .executes(ctx -> aggro(ctx, self(ctx))))
                 .then(Commands.literal("altar")
@@ -679,7 +680,7 @@ public final class AdaptionCommand {
         // Mob wheel administration. Any entity is accepted by the selector so a bad target gets an
         // explicit failure message; the handlers themselves require a LivingEntity with a wheel slot.
         root.then(Commands.literal("mobwheel")
-                .requires(s -> s.hasPermission(2))
+                .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.literal("equip")
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .executes(ctx -> mobwheelEquip(ctx,
@@ -1151,7 +1152,7 @@ public final class AdaptionCommand {
                     + " mobs have loot here. /aw debug altar <item> for one item."), false);
             return mobs;
         }
-        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        Identifier id = Identifier.tryParse(itemId);
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
             source.sendSuccess(() -> Component.literal("no such item: " + itemId), false);
             return 0;
