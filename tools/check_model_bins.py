@@ -34,7 +34,7 @@ def main():
                 print("FAIL %s: missing %s or %s" % (name, obj, committed), file=sys.stderr)
                 continue
             try:
-                subprocess.run([sys.executable, CONVERTER, obj, generated],
+                subprocess.run(["python3", CONVERTER, obj, generated],
                                check=True, stdout=subprocess.DEVNULL)
             except subprocess.CalledProcessError:
                 failed = True
