@@ -1,11 +1,9 @@
 package ru.adaptionwheel.item;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.component.Unbreakable;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.adaptionwheel.AdaptionWheel;
@@ -28,9 +26,7 @@ public final class ModItems {
                     new SwordOfExterminationItem(Tiers.NETHERITE, p), new Item.Properties()
                     .stacksTo(1)
                     .rarity(Rarity.EPIC)
-                    .fireResistant()
-                    .attributes(SwordItem.createAttributes(Tiers.NETHERITE, 12, -2.4f))
-                    .component(DataComponents.UNBREAKABLE, new Unbreakable(true)));
+                    .fireResistant());
 
     private ModItems() {
     }

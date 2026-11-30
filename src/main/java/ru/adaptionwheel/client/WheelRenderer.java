@@ -32,9 +32,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.TickEvent.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
@@ -68,20 +69,20 @@ public class WheelRenderer {
      * old one, and a wheel that silently changes shape is worse than both, so both paths are
      * logged.
      */
-    private static final ResourceLocation WHEEL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/dharma_chakra.bin");
 
     /** The second skin's mesh and albedo; both go through {@link ObjMesh}. */
-    private static final ResourceLocation ORBITAL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/orbital_ring.bin");
     // TextureManager.getTexture -> SimpleTexture looks the ResourceLocation up verbatim as
     // assets/<namespace>/<path>: it does not prepend "textures/" or append ".png" the way
     // RenderType's sprite path does. A short id logs "Failed to load texture" and samples black.
-    private static final ResourceLocation ORBITAL_FABRIC = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FABRIC = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fabric.png");
     /** Neutral 1x1 white: the CPU path multiplies texture x vertex colour, so the dark fabric
      * albedo would crush the decoded per-shell tints to black. The shader path keeps the fabric. */
-    private static final ResourceLocation ORBITAL_FALLBACK = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FALLBACK = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fallback.png");
 
     /**
@@ -191,7 +192,7 @@ public class WheelRenderer {
      * bright horizon band and two studio strips are enough to make the metal read as metal, and
      * they follow the level's own sky colour and sun angle.
      */
-    private static final ResourceLocation WHEEL_SHADER = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_SHADER = new ResourceLocation(
             AdaptionWheel.MODID, "wheel_metal");
 
     /**
@@ -259,7 +260,8 @@ public class WheelRenderer {
      * independent of the short {@link #CACHE_TTL_TICKS} lookup TTL and of the full clear on logout.
      */
     @SubscribeEvent
-    public static void pruneCaches(ClientTickEvent.Post event) {
+    public static void pruneCaches(ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -558,7 +560,8 @@ public class WheelRenderer {
             shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
             shader.apply();
 
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
+            BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+            buffer.begin(VertexFormat.Mode.TRIANGLES,
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
             float[] corners = mesh.quadCorners();
             for (int i = 0; i < corners.length; i += ObjMesh.STRIDE * 4) {
@@ -578,13 +581,13 @@ public class WheelRenderer {
                     // The vertex colour carries the orbital shell's material id; the dharma OBJ has
                     // no colours and reads white, so its old output is unchanged. The adaptation
                     // tint moved to WheelTint so it no longer overwrites that id.
-                    buffer.addVertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
-                            .setUv(corners[o + 3], corners[o + 4])
-                            .setColor(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
-                            .setNormal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
+                    buffer.vertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
+                            .uv(corners[o + 3], corners[o + 4])
+                            .color(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
+                            .normal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
                 }
             }
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.draw(buffer.end());
         } finally {
             shader.clear();
             RenderSystem.enableCull();
@@ -750,12 +753,12 @@ public class WheelRenderer {
                 float cg = Math.min(1.0f, baseG + spec * specG + rim * RIM_G);
                 float cb = Math.min(1.0f, baseB + spec * specB + rim * RIM_B);
 
-                consumer.addVertex(pose, corners[o], corners[o + 1], corners[o + 2])
-                        .setColor(cr, cg, cb, alpha)
-                        .setUv(corners[o + 3], corners[o + 4])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
+                consumer.vertex(pose.pose(), corners[o], corners[o + 1], corners[o + 2])
+                        .color(cr, cg, cb, alpha)
+                        .uv(corners[o + 3], corners[o + 4])
+                        .overlayCoords(OverlayTexture.NO_OVERLAY)
+                        .uv2(packedLight)
+                        .normal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
             }
         }
     }
@@ -764,7 +767,7 @@ public class WheelRenderer {
         ModelPart rootPart = DharmaChakraModel.getBakedRoot();
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(DharmaChakraModel.TEXTURE));
         rootPart.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                tintWithAlpha(tint, TINT_ALPHA));
+                1f, 1f, 1f, TINT_ALPHA / 255f);
     }
 
     /**
@@ -826,7 +829,7 @@ public class WheelRenderer {
 
     private static String skinFor(LivingEntity entity) {
         ItemStack wheel = equippedWheel(entity);
-        return WheelSkins.normalize(wheel == null ? null : wheel.get(ModDataComponents.WHEEL_SKIN.get()));
+        return WheelSkins.normalize(wheel == null ? null : ModDataComponents.skin(wheel));
     }
 
     /** Which binary a missing mesh was supposed to come from, for the fallback warning. */
@@ -846,7 +849,7 @@ public class WheelRenderer {
         if (wheel == null) {
             return 0;
         }
-        var data = wheel.get(ModDataComponents.WHEEL_DATA.get());
+        var data = ModDataComponents.getWheel(wheel);
         return data == null ? 0 : data.adaptCount();
     }
 
@@ -870,7 +873,7 @@ public class WheelRenderer {
         if (wheel == null) {
             return 0.0F;
         }
-        var data = wheel.get(ModDataComponents.WHEEL_DATA.get());
+        var data = ModDataComponents.getWheel(wheel);
         return data != null && data.adapted().contains(Concepts.ENV_DARKNESS) ? 1.0F : 0.0F;
     }
 

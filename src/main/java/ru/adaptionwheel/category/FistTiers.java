@@ -1,6 +1,5 @@
 package ru.adaptionwheel.category;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -8,8 +7,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -38,7 +37,7 @@ public final class FistTiers {
             net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
 
     private static final TagKey<Block> LUCK_TAG = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ru.adaptionwheel.AdaptionWheel.MODID, "fist_luck"));
+            new ResourceLocation(ru.adaptionwheel.AdaptionWheel.MODID, "fist_luck"));
 
     public static final int[] COLORS = {
             0xFFA9784A,
@@ -51,7 +50,7 @@ public final class FistTiers {
     static {
         for (int i = 0; i < TIER_COUNT; i++) {
             TAGS[i] = TagKey.create(Registries.BLOCK,
-                    ResourceLocation.fromNamespaceAndPath(ru.adaptionwheel.AdaptionWheel.MODID,
+                    new ResourceLocation(ru.adaptionwheel.AdaptionWheel.MODID,
                             "fist_" + suffix(i)));
         }
     }
@@ -125,15 +124,7 @@ public final class FistTiers {
     }
 
     public static float declaredSpeed(Item tool) {
-        Tool component = tool.getDefaultInstance().get(DataComponents.TOOL);
-        if (component == null) {
-            return 1.0f;
-        }
-        float best = 0f;
-        for (Tool.Rule rule : component.rules()) {
-            best = Math.max(best, rule.speed().orElse(0f));
-        }
-        return best > 0f ? best : component.defaultMiningSpeed();
+        return tool instanceof TieredItem tiered ? tiered.getTier().getSpeed() : 1.0f;
     }
 
     public static float vanillaMiningSpeed(int tier) {
@@ -170,7 +161,7 @@ public final class FistTiers {
 
     private static Item toolOf(int tier, int classIndex) {
         return BuiltInRegistries.ITEM
-                .getOptional(ResourceLocation.parse(toolId(tier, TOOL_CLASSES[classIndex])))
+                .getOptional(new ResourceLocation(toolId(tier, TOOL_CLASSES[classIndex])))
                 .orElse(null);
     }
 
@@ -230,7 +221,7 @@ public final class FistTiers {
         if (stack.isEmpty()) {
             return true;
         }
-        if (stack.get(DataComponents.TOOL) != null) {
+        if (stack.getItem() instanceof TieredItem) {
             return false;
         }
         if (dealsExtraAttackDamage(stack)) {
@@ -241,8 +232,8 @@ public final class FistTiers {
 
     public static boolean dealsExtraAttackDamage(ItemStack stack) {
         boolean[] weapon = {false};
-        stack.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
-            if (attribute.is(Attributes.ATTACK_DAMAGE) && modifier.amount() > 0.0) {
+        stack.getAttributeModifiers(EquipmentSlot.MAINHAND).forEach((attribute, modifier) -> {
+            if (attribute == Attributes.ATTACK_DAMAGE && modifier.getAmount() > 0.0) {
                 weapon[0] = true;
             }
         });

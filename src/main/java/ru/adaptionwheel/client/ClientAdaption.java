@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;

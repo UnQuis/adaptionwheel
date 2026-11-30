@@ -68,7 +68,7 @@ public class AdaptationTrigger extends SimpleCriterionTrigger<AdaptationTrigger.
             }
 
             if (anyResonance.orElse(false)
-                    && player.getEffect(ru.adaptionwheel.effect.ModEffects.RESONANCE) == null) {
+                    && player.getEffect(ru.adaptionwheel.effect.ModEffects.RESONANCE.get()) == null) {
                 return false;
             }
             return true;

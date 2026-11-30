@@ -1,16 +1,19 @@
 package ru.adaptionwheel.server;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import ru.adaptionwheel.AdaptionWheel;
+import ru.adaptionwheel.category.FistTiers;
 
 @EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class SynergyHooks {
+
+    /** Set by the BreakEvent and consumed by the popResource mixin in the same tick and thread. */
+    public static final ThreadLocal<ServerPlayer> BREAKER = new ThreadLocal<>();
 
     private SynergyHooks() {
     }
@@ -20,7 +23,7 @@ public final class SynergyHooks {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) {
             return;
         }
-        if (!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer player)) {
+        if (!(event.getNewTarget() instanceof ServerPlayer player)) {
             return;
         }
         if (SynergyEffects.refuseTarget(player, mob)) {
@@ -28,17 +31,22 @@ public final class SynergyHooks {
         }
     }
 
+    /**
+     * 1.20.4 fires no BlockDropsEvent. The BreakEvent marks the breaker; the mixin rewrites each
+     * popResource stack, which is the same point vanilla uses to spawn block drops.
+     */
     @SubscribeEvent
-    public static void onBlockDrops(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof ServerPlayer player) || player.level().isClientSide()) {
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        BREAKER.remove();
+        if (!(event.getPlayer() instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
         }
-
-        // "Cooks what it breaks" is the bare-hand promise. The old fist-tier gate was true for
-        // every player with any fist stage, so a diamond pickaxe smelted the ore it mined.
-        if (!ru.adaptionwheel.category.FistTiers.usableWith(player.getMainHandItem(), event.getState())) {
+        if (!SynergyEffects.isActive(player, ru.adaptionwheel.category.Synergies.GOLIATH)) {
             return;
         }
-        SynergyEffects.smeltDrops(player, event.getDrops());
+        if (!FistTiers.usableWith(player.getMainHandItem(), event.getState())) {
+            return;
+        }
+        BREAKER.set(player);
     }
 }

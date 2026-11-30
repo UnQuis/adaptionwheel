@@ -8,9 +8,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -35,10 +35,17 @@ public final class SkillIssueHandler {
     }
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)
-                || !(arrow.level() instanceof ServerLevel level)
-                || arrow.tickCount > 400) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (net.minecraft.world.entity.Entity found : level.getEntities().getAll()) {
+                if (found instanceof AbstractArrow arrow) steerArrow(arrow, level);
+            }
+        }
+    }
+
+    private static void steerArrow(AbstractArrow arrow, ServerLevel level) {
+        if (arrow.tickCount > 400) {
             return;
         }
         if (!(arrow.getOwner() instanceof ServerPlayer shooter) || shooter.level().isClientSide) {

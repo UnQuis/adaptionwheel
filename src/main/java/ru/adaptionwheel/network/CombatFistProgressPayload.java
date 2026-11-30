@@ -1,11 +1,10 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
@@ -18,24 +17,29 @@ import ru.adaptionwheel.client.ClientAdaption;
  */
 public record CombatFistProgressPayload(int done, int total, int tier) implements CustomPacketPayload {
 
-    public static final Type<CombatFistProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "combat_fist_progress"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "combat_fist_progress");
 
-    public static final StreamCodec<FriendlyByteBuf, CombatFistProgressPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.done);
-                buf.writeVarInt(payload.total);
-                buf.writeVarInt(payload.tier);
-            },
-            buf -> new CombatFistProgressPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static CombatFistProgressPayload decode(FriendlyByteBuf buf) {
+        return new CombatFistProgressPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(this.done);
+                        buf.writeVarInt(this.total);
+                        buf.writeVarInt(this.tier);
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send(ServerPlayer player, int done, int total, int tier) {
-        PacketDistributor.sendToPlayer(player, new CombatFistProgressPayload(done, total, tier));
+        AWPacket.sendToPlayer(player, new CombatFistProgressPayload(done, total, tier));
     }
 
     public static void apply(CombatFistProgressPayload payload) {

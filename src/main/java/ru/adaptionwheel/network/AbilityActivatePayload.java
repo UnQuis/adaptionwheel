@@ -1,11 +1,10 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.AbilityDispatch;
 
@@ -21,19 +20,27 @@ public record AbilityActivatePayload() implements CustomPacketPayload {
 
     public static final AbilityActivatePayload INSTANCE = new AbilityActivatePayload();
 
-    public static final Type<AbilityActivatePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "ability_activate"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "ability_activate");
 
-    public static final StreamCodec<FriendlyByteBuf, AbilityActivatePayload> STREAM_CODEC =
-            StreamCodec.unit(INSTANCE);
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static AbilityActivatePayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send() {
-        PacketDistributor.sendToServer(INSTANCE);
+        AWPacket.sendToServer(INSTANCE);
     }
 
     public static void handle(AbilityActivatePayload payload, ServerPlayer player) {

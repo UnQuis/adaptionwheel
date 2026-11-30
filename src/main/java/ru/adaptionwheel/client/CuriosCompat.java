@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import top.theillusivec4.curios.api.client.ICuriosScreen;
 
 import java.lang.reflect.Constructor;
@@ -39,9 +39,9 @@ public final class CuriosCompat {
 
     /** Curios' own button sprites, resolved through the GUI atlas like every other sprite. */
     public static final ResourceLocation BUTTON_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("curios", "button");
+            new ResourceLocation("curios", "button");
     public static final ResourceLocation BUTTON_SPRITE_HIGHLIGHTED =
-            ResourceLocation.fromNamespaceAndPath("curios", "button_highlighted");
+            new ResourceLocation("curios", "button_highlighted");
 
     /** The narrowest panel Curios can draw: one column, 14 + 18 * 1. */
     private static final int NARROWEST_CURIO_PANEL = 14 + 18;
@@ -166,7 +166,7 @@ public final class CuriosCompat {
                 player.containerMenu.setCarried(carried);
                 return;
             }
-            PacketDistributor.sendToServer(payload);
+            AWPacket.sendToServer(payload);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[aw-cache] could not open the curio screen: {}", e.toString());
             player.containerMenu.setCarried(carried);

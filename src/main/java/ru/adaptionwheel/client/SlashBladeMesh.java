@@ -244,8 +244,8 @@ public final class SlashBladeMesh {
                                  Vector3f a, float ua, float ca,
                                  Vector3f b, float ub, float cb,
                                  Vector3f c, float uc, float cc) {
-        consumer.addVertex(pose, a.x, a.y, a.z).setUv(ua, ca);
-        consumer.addVertex(pose, b.x, b.y, b.z).setUv(ub, cb);
-        consumer.addVertex(pose, c.x, c.y, c.z).setUv(uc, cc);
+        consumer.vertex(pose.pose(), a.x, a.y, a.z).uv(ua, ca);
+        consumer.vertex(pose.pose(), b.x, b.y, b.z).uv(ub, cb);
+        consumer.vertex(pose.pose(), c.x, c.y, c.z).uv(uc, cc);
     }
 }

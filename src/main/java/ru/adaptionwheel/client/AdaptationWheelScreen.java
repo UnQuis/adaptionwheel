@@ -512,7 +512,7 @@ public final class AdaptationWheelScreen extends Screen {
      */
     private static WheelData readWheel(LivingEntity entity) {
         ItemStack stack = MahoragaWheelItem.equippedWheel(entity);
-        return stack == null ? null : stack.get(ModDataComponents.WHEEL_DATA.get());
+        return stack == null ? null : ModDataComponents.getWheel(stack);
     }
 
     /**
@@ -554,7 +554,7 @@ public final class AdaptationWheelScreen extends Screen {
     }
 
     private static MobFace face(String path, int width, int height) {
-        return new MobFace(ResourceLocation.fromNamespaceAndPath("minecraft", path), width, height);
+        return new MobFace(new ResourceLocation("minecraft", path), width, height);
     }
 
     /**
@@ -1436,7 +1436,7 @@ public final class AdaptationWheelScreen extends Screen {
         ItemStack wornWheel = equippedWheel();
         boolean wheelWorn = wornWheel != null;
         String currentSkin = WheelSkins.normalize(
-                wheelWorn ? wornWheel.get(ModDataComponents.WHEEL_SKIN.get()) : null);
+                wheelWorn ? ModDataComponents.skin(wornWheel) : null);
         int skinY = y + 204;
         int skinH = 11;
         String skinLabel = WheelUi.upper(tr("adaptionwheel.gui.menu_skin"));

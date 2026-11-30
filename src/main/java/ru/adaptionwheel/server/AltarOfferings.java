@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
+@net.neoforged.fml.common.Mod.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
 public final class AltarOfferings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("adaptionwheel/domain_altar");
@@ -113,7 +113,7 @@ public final class AltarOfferings {
         BY_MOB.put(mob, List.copyOf(items));
         for (String itemId : items) {
 
-            ResourceLocation key = ResourceLocation.parse(itemId);
+            ResourceLocation key = new ResourceLocation(itemId);
             Item item = BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.get(key) : null;
             if (item != null) {
                 built.computeIfAbsent(item, k -> new ArrayList<>()).add(mob);

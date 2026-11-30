@@ -51,7 +51,7 @@ public final class FistGameTests {
         BlockState reference = Blocks.STONE.defaultBlockState();
         float previous = 0f;
         for (int tier = 0; tier < FistTiers.TIER_COUNT; tier++) {
-            Item tool = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(FistTiers.toolId(tier)))
+            Item tool = BuiltInRegistries.ITEM.getOptional(new ResourceLocation(FistTiers.toolId(tier)))
                     .orElse(null);
             float actual = FistTiers.vanillaMiningSpeed(tier);
             if (tool != null) {
@@ -310,7 +310,7 @@ public final class FistGameTests {
                     {"axe", "oak_planks"}, {"hoe", "wheat"}, {"pickaxe", "stone"},
                     {"pickaxe", "deepslate"}, {"pickaxe", "coal_ore"}}) {
                 var block = BuiltInRegistries.BLOCK.getOptional(
-                                ResourceLocation.parse("minecraft:" + pair[1]))
+                                new ResourceLocation("minecraft:" + pair[1]))
                         .orElse(null);
                 helper.assertTrue(block != null, pair[1] + " must exist in this version");
                 BlockState state = block.defaultBlockState();

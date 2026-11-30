@@ -20,11 +20,10 @@ import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +50,7 @@ import java.util.Optional;
  * attachment is not a {@code Container}. It is written back on every broadcast and on close, which
  * is what makes a stack survive a crash or a logout while the screen is open.
  */
-public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+public class CacheMenu extends RecipeBookMenu<CraftingContainer> {
 
     public static final int COLUMNS = CacheService.COLUMNS;
 
@@ -188,7 +187,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         if (level.isClientSide) {
             return;
         }
-        CraftingInput input = craftSlots.asCraftInput();
+        CraftingContainer input = craftSlots;
         ServerPlayer serverPlayer = (ServerPlayer) player;
         ItemStack result = ItemStack.EMPTY;
         Optional<RecipeHolder<CraftingRecipe>> recipe = level.getServer().getRecipeManager()
@@ -248,7 +247,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
             if (!moveItemStackTo(stack, INV_START, HOTBAR_END, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (equipment.getType() == EquipmentSlot.Type.HUMANOID_ARMOR
+        } else if (equipment.getType() == EquipmentSlot.Type.ARMOR
                 && !slots.get(8 - equipment.getIndex()).hasItem()) {
             int target = 8 - equipment.getIndex();
             if (!moveItemStackTo(stack, target, target + 1, false)) {
@@ -317,8 +316,8 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
-        return recipe.value().matches(craftSlots.asCraftInput(), owner.level());
+    public boolean recipeMatches(RecipeHolder<? extends net.minecraft.world.item.crafting.Recipe<CraftingContainer>> recipe) {
+        return recipe.value().matches(craftSlots, owner.level());
     }
 
     @Override
@@ -398,7 +397,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         public boolean mayPickup(Player player) {
             ItemStack stack = getItem();
             return !stack.isEmpty() && !player.isCreative()
-                    && EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
+                    && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BINDING_CURSE, stack) > 0
                     ? false
                     : super.mayPickup(player);
         }

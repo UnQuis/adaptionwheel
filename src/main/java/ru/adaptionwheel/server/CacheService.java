@@ -112,7 +112,7 @@ public final class CacheService {
             } else if (slot.isEmpty()) {
                 data.cache.set(index, carried.copy());
                 menu.setCarried(ItemStack.EMPTY);
-            } else if (ItemStack.isSameItemSameComponents(carried, slot)) {
+            } else if (ItemStack.isSameItemSameTags(carried, slot)) {
                 int moved = Math.min(slot.getMaxStackSize() - slot.getCount(), carried.getCount());
                 if (moved > 0) {
                     slot.grow(moved);
@@ -138,7 +138,7 @@ public final class CacheService {
                 data.cache.set(index, carried.copyWithCount(1));
                 carried.shrink(1);
                 menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
-            } else if (ItemStack.isSameItemSameComponents(carried, slot)
+            } else if (ItemStack.isSameItemSameTags(carried, slot)
                     && slot.getCount() < slot.getMaxStackSize()) {
                 slot.grow(1);
                 carried.shrink(1);

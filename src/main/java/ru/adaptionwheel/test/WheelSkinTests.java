@@ -23,12 +23,12 @@ public class WheelSkinTests {
     public static void theSkinComponentRoundTrips(GameTestHelper helper) {
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
 
-        String current = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        String current = WheelSkins.normalize(ModDataComponents.skin(stack));
         helper.assertTrue(WheelSkins.DHARMA.equals(current),
                 "an absent WHEEL_SKIN component must read back as dharma, got " + current);
 
-        stack.set(ModDataComponents.WHEEL_SKIN.get(), WheelSkins.ORBITAL);
-        String readBack = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        ModDataComponents.setSkin(stack, WheelSkins.ORBITAL);
+        String readBack = WheelSkins.normalize(ModDataComponents.skin(stack));
         helper.assertTrue(WheelSkins.ORBITAL.equals(readBack),
                 "a stored WHEEL_SKIN component must round trip as orbital, got " + readBack);
 

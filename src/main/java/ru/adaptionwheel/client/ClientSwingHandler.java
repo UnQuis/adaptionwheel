@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.item.SwordOfExterminationItem;
 import ru.adaptionwheel.network.FireSlashPayload;

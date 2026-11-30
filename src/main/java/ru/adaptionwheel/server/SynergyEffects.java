@@ -70,7 +70,7 @@ public final class SynergyEffects {
         STRENGTH.remove(id);
         CHAINED.remove(id);
         LAST_ON_FIRE.remove(id);
-        player.getAttribute(NeoForgeMod.SWIM_SPEED).removeModifier(WALTZ_SWIM_SPEED);
+        player.getAttribute(NeoForgeMod.SWIM_SPEED.value()).removeModifier(java.util.UUID.nameUUIDFromBytes(WALTZ_SWIM_SPEED.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     public static void refresh(ServerPlayer player, PlayerAdaption data) {
@@ -122,7 +122,7 @@ public final class SynergyEffects {
     }
 
     private static final ResourceLocation WALTZ_SWIM_SPEED =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "synergy_waltz_swim");
+            new ResourceLocation(AdaptionWheel.MODID, "synergy_waltz_swim");
 
     public static void tickPassive(ServerPlayer player) {
         double swim = 0.0;
@@ -137,7 +137,7 @@ public final class SynergyEffects {
             swim = (AdaptionConfig.AQUATIC_SWIM_SPEED_BONUS.get() + 1.5)
                     * strength(player, Synergies.DROWNED_WALTZ);
         }
-        applyStat(player.getAttribute(NeoForgeMod.SWIM_SPEED), WALTZ_SWIM_SPEED, swim);
+        applyStat(player.getAttribute(NeoForgeMod.SWIM_SPEED.value()), WALTZ_SWIM_SPEED, swim);
     }
 
     public static double impactRadius(ServerPlayer player, double configured) {
@@ -266,7 +266,7 @@ public final class SynergyEffects {
             }
             if (result == null) {
                 result = smelted;
-            } else if (!ItemStack.isSameItemSameComponents(result, smelted)) {
+            } else if (!ItemStack.isSameItemSameTags(result, smelted)) {
                 return;
             }
             total += smelted.getCount();
@@ -287,7 +287,7 @@ public final class SynergyEffects {
             "minecraft:ancient_debris", new ItemStack(Items.NETHERITE_SCRAP)
     );
 
-    private static ItemStack smeltedResult(ItemStack stack) {
+    public static ItemStack smeltedResult(ItemStack stack) {
         net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries
                 .ITEM.getKey(stack.getItem());
         ItemStack result = id == null ? null : SMELTING.get(id.toString());
@@ -298,14 +298,15 @@ public final class SynergyEffects {
         if (attribute == null) {
             return;
         }
-        AttributeModifier existing = attribute.getModifier(id);
-        if (existing != null && existing.amount() == amount) {
+        java.util.UUID key = java.util.UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AttributeModifier existing = attribute.getModifier(key);
+        if (existing != null && existing.getAmount() == amount) {
             return;
         }
-        attribute.removeModifier(id);
+        attribute.removeModifier(key);
         if (amount != 0) {
-            attribute.addPermanentModifier(new AttributeModifier(id, amount,
-                    AttributeModifier.Operation.ADD_VALUE));
+            attribute.addPermanentModifier(new AttributeModifier(key.toString(), amount,
+                    AttributeModifier.Operation.ADDITION));
         }
     }
 }

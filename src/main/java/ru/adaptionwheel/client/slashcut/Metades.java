@@ -390,13 +390,13 @@ public final class Metades {
         int r = (tint >> 16) & 0xFF;
         int g = (tint >> 8) & 0xFF;
         int b = tint & 0xFF;
-        Vector3f normal = view.transformNormal(f.normal(), new Vector3f());
-        buffer.addVertex(view.pose(), (float) p.x, (float) p.y, (float) p.z)
-                .setColor((alpha << 24) | (r << 16) | (g << 8) | b)
-                .setUv(f.u(), f.v())
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(f.light())
-                .setNormal(normal.x(), normal.y(), normal.z());
+        Vector3f normal = view.normal().transform(f.normal(), new Vector3f());
+        buffer.vertex(view.pose(), (float) p.x, (float) p.y, (float) p.z)
+                .color((alpha << 24) | (r << 16) | (g << 8) | b)
+                .uv(f.u(), f.v())
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(f.light())
+                .normal(normal.x(), normal.y(), normal.z());
     }
 
     public static void limpar() {

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
@@ -91,8 +91,8 @@ public final class MobWheelEquip {
 
         ItemStack toEquip = held.copy();
         toEquip.setCount(1);
-        if (!toEquip.has(ModDataComponents.WHEEL_DATA.get())) {
-            toEquip.set(ModDataComponents.WHEEL_DATA.get(), WheelData.EMPTY);
+        if (!ModDataComponents.hasWheel(toEquip)) {
+            ModDataComponents.setWheel(toEquip, WheelData.EMPTY);
         }
         handler.getStacks().setStackInSlot(0, toEquip);
         if (!player.getAbilities().instabuild) {

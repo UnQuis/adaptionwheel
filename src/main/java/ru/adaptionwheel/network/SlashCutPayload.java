@@ -1,13 +1,12 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.config.AdaptionConfig;
 
@@ -20,31 +19,36 @@ import ru.adaptionwheel.config.AdaptionConfig;
 public record SlashCutPayload(int entityId, Vec3 point, Vec3 normal, Vec3 sweep, int ownerId)
         implements CustomPacketPayload {
 
-    public static final Type<SlashCutPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash_cut"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "slash_cut");
 
-    public static final StreamCodec<FriendlyByteBuf, SlashCutPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.entityId);
-                buf.writeVec3(payload.point);
-                buf.writeVec3(payload.normal);
-                buf.writeVec3(payload.sweep);
-                buf.writeVarInt(payload.ownerId);
-            },
-            buf -> new SlashCutPayload(buf.readVarInt(), buf.readVec3(), buf.readVec3(), buf.readVec3(),
-                    buf.readVarInt()));
+    
+
+    public static SlashCutPayload decode(FriendlyByteBuf buf) {
+        return new SlashCutPayload(buf.readVarInt(), buf.readVec3(), buf.readVec3(), buf.readVec3(),
+                            buf.readVarInt());
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(this.entityId);
+                        buf.writeVec3(this.point);
+                        buf.writeVec3(this.normal);
+                        buf.writeVec3(this.sweep);
+                        buf.writeVarInt(this.ownerId);
     }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
 
     public static void sendNear(ServerLevel level, Vec3 at, SlashCutPayload payload) {
         double radius = Math.max(0.0, AdaptionConfig.SLASH_CUT_NOTIFY_RADIUS.get());
         double radiusSq = radius * radius;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(at) <= radiusSq) {
-                PacketDistributor.sendToPlayer(player, payload);
+                AWPacket.sendToPlayer(player, payload);
             }
         }
     }

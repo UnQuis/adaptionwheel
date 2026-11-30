@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -131,7 +131,7 @@ public final class SwordOfExterminationHandler {
     }
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onDamage(LivingDamageEvent event) {
         Entity attacker = event.getSource().getEntity();
         if (!(attacker instanceof ServerPlayer player)) return;
         LivingEntity target = event.getEntity();
@@ -148,7 +148,7 @@ public final class SwordOfExterminationHandler {
             return;
         }
 
-        event.setNewDamage(event.getNewDamage() + target.getHealth() * 0.01f);
+        event.setAmount(event.getAmount() + target.getHealth() * 0.01f);
         if (player.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.END_ROD,
                     target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),

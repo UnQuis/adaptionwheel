@@ -1,12 +1,12 @@
 package ru.adaptionwheel.network;
 
+import net.minecraft.network.FriendlyByteBuf;
+
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.CacheService;
 
@@ -20,22 +20,29 @@ import ru.adaptionwheel.server.CacheService;
  */
 public record CacheClickPayload(int index, int button, boolean shift) implements CustomPacketPayload {
 
-    public static final Type<CacheClickPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_click"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "cache_click");
 
-    public static final StreamCodec<ByteBuf, CacheClickPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, CacheClickPayload::index,
-            ByteBufCodecs.VAR_INT, CacheClickPayload::button,
-            ByteBufCodecs.BOOL, CacheClickPayload::shift,
-            CacheClickPayload::new);
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static CacheClickPayload decode(FriendlyByteBuf buf) {
+        return new CacheClickPayload(buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(this.index());
+        buf.writeVarInt(this.button());
+        buf.writeBoolean(this.shift());
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send(int index, int button, boolean shift) {
-        PacketDistributor.sendToServer(new CacheClickPayload(index, button, shift));
+        AWPacket.sendToServer(new CacheClickPayload(index, button, shift));
     }
 
     public static void handle(CacheClickPayload payload, ServerPlayer player) {

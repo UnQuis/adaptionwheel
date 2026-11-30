@@ -62,8 +62,8 @@ public class CursedSlashProjectile extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(ROLL, 0f);
+    protected void defineSynchedData() {
+        this.entityData.define(ROLL, 0f);
     }
 
     public float getRoll() {

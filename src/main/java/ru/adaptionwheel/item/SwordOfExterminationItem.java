@@ -12,24 +12,42 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.sound.ModSounds;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class SwordOfExterminationItem extends SwordItem {
 
     public SwordOfExterminationItem(Tier tier, Properties properties) {
-        super(tier, properties);
+        super(tier, 12, -2.4f, properties);
     }
 
     public static boolean isCursed(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.SWORD_MODE.get(), false);
+        return ModDataComponents.swordCursed(stack);
     }
 
     private static void setMode(ItemStack stack, boolean cursed) {
-        stack.set(ModDataComponents.SWORD_MODE.get(), cursed);
+        ModDataComponents.setSwordCursed(stack, cursed);
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return ru.adaptionwheel.client.SwordOfExterminationRenderer.get();
+            }
+        });
+    }
+
+    @Override
+    public boolean isDamageable(ItemStack stack) {
+        return false;
     }
 
     @Override
@@ -47,14 +65,14 @@ public class SwordOfExterminationItem extends SwordItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable net.minecraft.world.level.Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("adaptionwheel.sword.switch_hint").withStyle(ChatFormatting.GRAY));
         if (isCursed(stack)) {
             tooltip.add(Component.translatable("adaptionwheel.sword.cursed_info").withStyle(ChatFormatting.AQUA));
         } else {
             tooltip.add(Component.translatable("adaptionwheel.sword.positive_info").withStyle(ChatFormatting.WHITE));
         }
-        super.appendHoverText(stack, context, tooltip, flag);
+        super.appendHoverText(stack, level, tooltip, flag);
     }
 
     @Override

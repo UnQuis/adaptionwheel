@@ -1,11 +1,11 @@
 package ru.adaptionwheel.network;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.menu.TradeMenu;
 
@@ -18,33 +18,35 @@ public record TradeActionPayload(Action action, int value) implements CustomPack
         EXCHANGE
     }
 
-    public static final Type<TradeActionPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "trade_action"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "trade_action");
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, TradeActionPayload> STREAM_CODEC =
-            StreamCodec.of((buf, payload) -> {
-                        buf.writeByte(payload.action.ordinal());
-                        buf.writeVarInt(payload.value);
-                    },
-                    buf -> {
+    
 
-                        Action[] actions = Action.values();
-                        int ordinal = buf.readByte() & 0xFF;
-                        Action action = ordinal < actions.length ? actions[ordinal] : Action.EXCHANGE;
-                        return new TradeActionPayload(action, buf.readVarInt());
-                    });
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static TradeActionPayload decode(FriendlyByteBuf buf) {
+        Action[] actions = Action.values();
+                                int ordinal = buf.readByte() & 0xFF;
+                                Action action = ordinal < actions.length ? actions[ordinal] : Action.EXCHANGE;
+                                return new TradeActionPayload(action, buf.readVarInt());
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeByte(this.action.ordinal());
+                                buf.writeVarInt(this.value);
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void select(int index) {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.SELECT, index));
+        AWPacket.sendToServer(new TradeActionPayload(Action.SELECT, index));
     }
 
     public static void exchange() {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
+        AWPacket.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
     }
 
     public static void handle(TradeActionPayload payload, ServerPlayer player) {

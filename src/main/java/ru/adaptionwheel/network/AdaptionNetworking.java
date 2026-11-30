@@ -1,9 +1,9 @@
 package ru.adaptionwheel.network;
 
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
+import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
@@ -11,61 +11,39 @@ import ru.adaptionwheel.client.ClientAdaption;
 public class AdaptionNetworking {
 
     @SubscribeEvent
-    public static void register(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar("1");
-        registrar.playToClient(AdaptionSyncPayload.TYPE, AdaptionSyncPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> ClientAdaption.onSync(payload)));
-        registrar.playToClient(FistProgressPayload.TYPE, FistProgressPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> FistProgressPayload.apply(payload)));
-        registrar.playToClient(CombatFistProgressPayload.TYPE, CombatFistProgressPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> CombatFistProgressPayload.apply(payload)));
-        registrar.playToClient(TaskProgressPayload.TYPE, TaskProgressPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> TaskProgressPayload.apply(payload)));
-        registrar.playToClient(TradeSyncPayload.TYPE, TradeSyncPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> TradeSyncPayload.apply(payload)));
-        registrar.playToClient(RiftImpactPayload.TYPE, RiftImpactPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> RiftImpactPayload.apply(payload)));
-        registrar.playToClient(SlashCutPayload.TYPE, SlashCutPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(
-                        () -> ru.adaptionwheel.client.SlashCutEffectRenderer.onCut(payload)));
-        registrar.playToClient(DiveImpactPayload.TYPE, DiveImpactPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> DiveImpactPayload.apply(payload)));
-        registrar.playToClient(AbilityCooldownPayload.TYPE, AbilityCooldownPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> AbilityCooldownPayload.apply(payload)));
-        registrar.playToClient(CacheSyncPayload.TYPE, CacheSyncPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> CacheSyncPayload.apply(payload)));
-        registrar.playToClient(TimeWarpStatePayload.TYPE, TimeWarpStatePayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> ru.adaptionwheel.client.TimeWarpClient.onState(payload)));
-        registrar.playToClient(TimeWarpHitPayload.TYPE, TimeWarpHitPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> TimeWarpHitPayload.apply(payload)));
-        registrar.playToClient(ExistenceCinematicPayload.TYPE, ExistenceCinematicPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> ru.adaptionwheel.client.ExistenceCinematicFX.start(payload)));
-        registrar.playToServer(TradeActionPayload.TYPE, TradeActionPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        TradeActionPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(FireSlashPayload.TYPE, FireSlashPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        FireSlashPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(FistInstabreakPayload.TYPE, FistInstabreakPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        FistInstabreakPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(OpenCachePayload.TYPE, OpenCachePayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        OpenCachePayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(AbilityActivatePayload.TYPE, AbilityActivatePayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        AbilityActivatePayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(SelectAbilityPayload.TYPE, SelectAbilityPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        SelectAbilityPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(ToggleAdaptationPayload.TYPE, ToggleAdaptationPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        ToggleAdaptationPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(SetSkinPayload.TYPE, SetSkinPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        SetSkinPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
-        registrar.playToServer(CacheClickPayload.TYPE, CacheClickPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        CacheClickPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
+    public static void register(final RegisterPayloadHandlerEvent event) {
+        final IPayloadRegistrar registrar = event.registrar("1");
+        registrar.play(AdaptionSyncPayload.ID, AdaptionSyncPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> ClientAdaption.onSync(payload))));
+        registrar.play(FistProgressPayload.ID, FistProgressPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> FistProgressPayload.apply(payload))));
+        registrar.play(CombatFistProgressPayload.ID, CombatFistProgressPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> CombatFistProgressPayload.apply(payload))));
+        registrar.play(TaskProgressPayload.ID, TaskProgressPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> TaskProgressPayload.apply(payload))));
+        registrar.play(TradeSyncPayload.ID, TradeSyncPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> TradeSyncPayload.apply(payload))));
+        registrar.play(RiftImpactPayload.ID, RiftImpactPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> RiftImpactPayload.apply(payload))));
+        registrar.play(SlashCutPayload.ID, SlashCutPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(
+                        () -> ru.adaptionwheel.client.SlashCutEffectRenderer.onCut(payload))));
+        registrar.play(DiveImpactPayload.ID, DiveImpactPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> DiveImpactPayload.apply(payload))));
+        registrar.play(AbilityCooldownPayload.ID, AbilityCooldownPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> AbilityCooldownPayload.apply(payload))));
+        registrar.play(CacheSyncPayload.ID, CacheSyncPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> CacheSyncPayload.apply(payload))));
+        registrar.play(TimeWarpStatePayload.ID, TimeWarpStatePayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> ru.adaptionwheel.client.TimeWarpClient.onState(payload))));
+        registrar.play(TimeWarpHitPayload.ID, TimeWarpHitPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> TimeWarpHitPayload.apply(payload))));
+        registrar.play(ExistenceCinematicPayload.ID, ExistenceCinematicPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> ru.adaptionwheel.client.ExistenceCinematicFX.start(payload))));
+        registrar.play(TradeActionPayload.ID, TradeActionPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        TradeActionPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(FireSlashPayload.ID, FireSlashPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        FireSlashPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(FistInstabreakPayload.ID, FistInstabreakPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        FistInstabreakPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(OpenCachePayload.ID, OpenCachePayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        OpenCachePayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(AbilityActivatePayload.ID, AbilityActivatePayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        AbilityActivatePayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(SelectAbilityPayload.ID, SelectAbilityPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        SelectAbilityPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(ToggleAdaptationPayload.ID, ToggleAdaptationPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        ToggleAdaptationPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(SetSkinPayload.ID, SetSkinPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        SetSkinPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
+        registrar.play(CacheClickPayload.ID, CacheClickPayload::decode, handler -> handler.server((payload, context) -> context.workHandler().execute(() ->
+                        CacheClickPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player().orElse(null)))));
     }
 }

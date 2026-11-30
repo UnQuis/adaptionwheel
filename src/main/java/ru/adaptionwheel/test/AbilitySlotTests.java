@@ -36,9 +36,9 @@ public class AbilitySlotTests {
         data.selectAbility(DiveAbility.ID);
 
         var encoded = PlayerAdaption.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data)
-                .getOrThrow();
+                .result().orElseThrow();
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded)
-                .getOrThrow();
+                .result().orElseThrow();
 
         helper.assertTrue(DiveAbility.ID.equals(reloaded.selectedAbility()),
                 "the chosen ability was lost on a save/load: the HUD would fall back to a different"
@@ -85,8 +85,8 @@ public class AbilitySlotTests {
                 DiveAbility.ID);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        AdaptionSyncPayload.STREAM_CODEC.encode(buf, original);
-        AdaptionSyncPayload decoded = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
+        original.write(buf);
+        AdaptionSyncPayload decoded = AdaptionSyncPayload.decode(buf);
 
         helper.assertTrue(DiveAbility.ID.equals(decoded.selectedAbility()),
                 "the selected ability did not survive the sync: the HUD would draw Dive's card"

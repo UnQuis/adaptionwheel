@@ -2,7 +2,7 @@ package ru.adaptionwheel.data;
 
 import org.jetbrains.annotations.Nullable;
 
-/** The ids stored in {@link ModDataComponents#WHEEL_SKIN}, and the one place that validates them. */
+/** The ids stored in the wheel skin component, and the one place that validates them. */
 public final class WheelSkins {
 
     public static final String DHARMA = "dharma";

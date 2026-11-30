@@ -58,7 +58,7 @@ public final class DomainExchange {
         }
 
         register(Items.FEATHER, 1, ru.adaptionwheel.category.Concepts
-                .debuff(net.minecraft.world.effect.MobEffects.LEVITATION));
+                .debuff(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(net.minecraft.world.effect.MobEffects.LEVITATION)));
         register(Items.ENDER_EYE, 1, "Env_Void");
         register(Items.ENDER_PEARL, 1, "Env_Void");
 

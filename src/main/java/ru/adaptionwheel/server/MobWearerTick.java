@@ -3,11 +3,11 @@ package ru.adaptionwheel.server;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * Drives {@link AdaptionEvents#tickWearer} for mobs that wear a wheel in a Curios {@code wheel} slot.
  *
- * <p>Players are driven from {@code PlayerTickEvent.Post} in AdaptionEvents; this class deliberately
+ * <p>Players are driven from {@code PlayerTickEvent} in AdaptionEvents; this class deliberately
  * skips them so no player can be ticked twice. Everything a mob needs is already in the shared
  * wearer tick: equip/unequip/swap merging, active analysis timers, environment effects and
  * regeneration. The only extra bookkeeping here is remembering which mobs were seen wearing so
@@ -37,8 +37,9 @@ public final class MobWearerTick {
     private static boolean scanDueThisTick;
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player) {
             return;
         }
         if (entity.level().isClientSide) {
@@ -81,7 +82,8 @@ public final class MobWearerTick {
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         scanDueThisTick = false;
     }
 
@@ -102,7 +104,8 @@ public final class MobWearerTick {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player) {
             return;
         }
         // Curios drops the actual stack object, so write the attachment's latest analyses back onto

@@ -154,7 +154,7 @@ public final class CapturaCorpo {
                 for (Object polygon : polygons) {
                     Object[] polygonVertices = (Object[]) POLYGON_VERTICES.get(polygon);
                     Vector3f normal = new Vector3f((Vector3f) POLYGON_NORMAL.get(polygon));
-                    Vector3f worldNormal = partPose.transformNormal(normal, new Vector3f())
+                    Vector3f worldNormal = partPose.normal().transform(normal, new Vector3f())
                             .rotate(viewInverse);
                     int base = vertices.size();
                     for (Object vertex : polygonVertices) {
@@ -222,7 +222,7 @@ public final class CapturaCorpo {
                 case EAST -> new float[][]{{cube.maxX, cube.minY, cube.minZ}, {cube.maxX, cube.minY, cube.maxZ},
                         {cube.maxX, cube.maxY, cube.maxZ}, {cube.maxX, cube.maxY, cube.minZ}};
             };
-            Vector3f normal = pose.transformNormal(face.step(), new Vector3f()).rotate(viewInverse);
+            Vector3f normal = pose.normal().transform(face.step(), new Vector3f()).rotate(viewInverse);
             int base = vertices.size();
             for (int i = 0; i < 4; i++) {
                 float[] c = corners[i];

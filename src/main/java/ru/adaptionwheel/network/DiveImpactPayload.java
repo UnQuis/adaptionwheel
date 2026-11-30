@@ -1,12 +1,11 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.DimensionImpactFX;
 
@@ -21,16 +20,24 @@ public record DiveImpactPayload() implements CustomPacketPayload {
 
     public static final DiveImpactPayload INSTANCE = new DiveImpactPayload();
 
-    public static final Type<DiveImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "dive_impact"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "dive_impact");
 
-    public static final StreamCodec<FriendlyByteBuf, DiveImpactPayload> STREAM_CODEC =
-            StreamCodec.unit(INSTANCE);
+    
+
+    public static DiveImpactPayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public void write(FriendlyByteBuf buf) {
+
     }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
 
     public static void sendNear(ServerPlayer source) {
         if (!(source.level() instanceof ServerLevel level)) {
@@ -39,7 +46,7 @@ public record DiveImpactPayload() implements CustomPacketPayload {
         double radiusSq = 64.0 * 64.0;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(source) <= radiusSq) {
-                PacketDistributor.sendToPlayer(player, INSTANCE);
+                AWPacket.sendToPlayer(player, INSTANCE);
             }
         }
     }

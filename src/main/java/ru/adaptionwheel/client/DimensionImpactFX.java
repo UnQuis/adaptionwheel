@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -51,7 +51,7 @@ public final class DimensionImpactFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "post/dimension_impact");
+            new ResourceLocation(AdaptionWheel.MODID, "post/dimension_impact");
 
     private static final float HOLD = 0.06f;
     private static final float FADE = 0.39f;
@@ -399,12 +399,13 @@ public final class DimensionImpactFX {
                 mask != null ? (float) mask.height() : 1f);
         active.apply();
 
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(0f, 0f, 0f).setUv(0f, 0f);
-        buffer.addVertex((float) width, 0f, 0f).setUv(1f, 0f);
-        buffer.addVertex((float) width, (float) height, 0f).setUv(1f, 1f);
-        buffer.addVertex(0f, (float) height, 0f).setUv(0f, 1f);
-        BufferUploader.draw(buffer.buildOrThrow());
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+            buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        buffer.vertex(0f, 0f, 0f).uv(0f, 0f);
+        buffer.vertex((float) width, 0f, 0f).uv(1f, 0f);
+        buffer.vertex((float) width, (float) height, 0f).uv(1f, 1f);
+        buffer.vertex(0f, (float) height, 0f).uv(0f, 1f);
+        BufferUploader.draw(buffer.end());
 
         active.clear();
         RenderSystem.depthMask(true);

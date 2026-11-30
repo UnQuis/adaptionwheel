@@ -1,31 +1,37 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.server.AdaptionEvents;
 
 public record ToggleAdaptationPayload(String concept) implements CustomPacketPayload {
 
-    public static final Type<ToggleAdaptationPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "toggle_adaptation"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "toggle_adaptation");
 
-    public static final StreamCodec<FriendlyByteBuf, ToggleAdaptationPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> buf.writeUtf(payload.concept),
-            buf -> new ToggleAdaptationPayload(buf.readUtf()));
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static ToggleAdaptationPayload decode(FriendlyByteBuf buf) {
+        return new ToggleAdaptationPayload(buf.readUtf());
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(this.concept);
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send(String concept) {
-        PacketDistributor.sendToServer(new ToggleAdaptationPayload(concept));
+        AWPacket.sendToServer(new ToggleAdaptationPayload(concept));
     }
 
     public static void handle(ToggleAdaptationPayload payload, ServerPlayer player) {

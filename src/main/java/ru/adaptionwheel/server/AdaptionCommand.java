@@ -30,7 +30,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.AdaptionWheel;
@@ -983,7 +983,7 @@ public final class AdaptionCommand {
                     + "Creative, spectator, dead, or explicitly invulnerable."), false);
         }
         String effects = target.getActiveEffects().stream()
-                .map(effect -> effect.getEffect().getRegisteredName() + " " + (effect.getAmplifier() + 1))
+                .map(effect -> net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect()).toString() + " " + (effect.getAmplifier() + 1))
                 .reduce((a, b) -> a + ", " + b).orElse("(none)");
         source.sendSuccess(() -> Component.literal("effects: " + effects), false);
 
@@ -1023,7 +1023,7 @@ public final class AdaptionCommand {
                 + " equippedStack=" + (data.equippedStack == null ? "null" : "tracked")), false);
 
         WheelData onItem = AdaptionEvents.getWheelStack(target)
-                .map(s -> s.get(ModDataComponents.WHEEL_DATA))
+                .map(s -> ModDataComponents.getWheel(s))
                 .orElse(null);
         source.sendSuccess(() -> Component.literal("attachment: adapted=" + data.adapted.size()
                 + " levels=" + data.levels.size()
@@ -1081,7 +1081,7 @@ public final class AdaptionCommand {
                 + ": adapted=" + data.isAdapted(concept) + " enabled=" + data.isEnabled(concept)), false);
 
         WheelData onItem = AdaptionEvents.getWheelStack(target)
-                .map(s -> s.get(ModDataComponents.WHEEL_DATA))
+                .map(s -> ModDataComponents.getWheel(s))
                 .orElse(null);
         int itemCount = onItem == null ? -1 : onItem.adaptCount();
         source.sendSuccess(() -> Component.literal("attachment adaptCount=" + data.getAdaptCount()
@@ -1190,7 +1190,7 @@ public final class AdaptionCommand {
             return 0;
         }
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
-        stack.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
+        ModDataComponents.setWheel(stack, WheelData.EMPTY);
         inv.get().setEquippedCurio("wheel", 0, stack);
         source.sendSuccess(() -> Component.literal("Equipped an empty Mahoraga Wheel on "
                 + mob.getName().getString()), false);
@@ -1224,7 +1224,7 @@ public final class AdaptionCommand {
             return 0;
         }
         ItemStack stack = Wearers.wheelStack(mob);
-        WheelData data = stack == null ? null : stack.get(ModDataComponents.WHEEL_DATA);
+        WheelData data = stack == null ? null : ModDataComponents.getWheel(stack);
         source.sendSuccess(() -> Component.literal("mobwheel " + mob.getName().getString()
                 + ": wearer=" + Wearers.isWearer(mob)
                 + " wheel=" + (stack == null ? "none" : "present")

@@ -1,11 +1,10 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.AbilityDispatch;
 
@@ -16,25 +15,32 @@ import ru.adaptionwheel.server.AbilityDispatch;
  * for it, then writes the choice into the attachment and syncs it back. The client also updates its
  * local selection optimistically so the highlight moves on the same frame.
  */
-public record SelectAbilityPayload(String id) implements CustomPacketPayload {
+public record SelectAbilityPayload(String abilityId) implements CustomPacketPayload {
 
-    public static final Type<SelectAbilityPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "select_ability"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "select_ability");
 
-    public static final StreamCodec<FriendlyByteBuf, SelectAbilityPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> buf.writeUtf(payload.id() == null ? "" : payload.id()),
-            buf -> new SelectAbilityPayload(buf.readUtf()));
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static SelectAbilityPayload decode(FriendlyByteBuf buf) {
+        return new SelectAbilityPayload(buf.readUtf());
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(this.abilityId() == null ? "" : this.abilityId());
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send(String id) {
-        PacketDistributor.sendToServer(new SelectAbilityPayload(id));
+        AWPacket.sendToServer(new SelectAbilityPayload(id));
     }
 
     public static void handle(SelectAbilityPayload payload, ServerPlayer player) {
-        AbilityDispatch.select(player, payload.id());
+        AbilityDispatch.select(player, payload.abilityId());
     }
 }

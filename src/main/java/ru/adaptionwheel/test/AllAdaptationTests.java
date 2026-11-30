@@ -134,7 +134,7 @@ public class AllAdaptationTests {
 
         // The concrete failure: the item granted Debuff_levitation, flight asked for
         // Debuff_minecraft:levitation, and neither one nor the other was wrong on its own.
-        String levitation = Concepts.debuff(MobEffects.LEVITATION);
+        String levitation = Concepts.debuff(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LEVITATION));
         helper.assertTrue(levitation.equals("Debuff_minecraft:levitation"),
                 "the levitation concept the game mints is " + levitation);
 
@@ -246,7 +246,7 @@ public class AllAdaptationTests {
 
         String disciple = "adaptionwheel:disciple";
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(
-                        ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple")),
+                        new ResourceLocation("adaptionwheel", "disciple")),
                 "the mod's own mob is not registered, so this test would not prove anything about"
                         + " modded types");
 
@@ -344,7 +344,7 @@ public class AllAdaptationTests {
         // the two collections, so the HUD reported more adaptations than the menu listed for the
         // same wheel. The union is the number a player actually has.
         PlayerAdaption data = new PlayerAdaption();
-        String levitation = Concepts.debuff(MobEffects.LEVITATION);
+        String levitation = Concepts.debuff(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LEVITATION));
         data.adapted.add(levitation);
         data.levels.put(levitation, PlayerAdaption.MAX_LEVEL);
         data.adapted.add("Env_Void");

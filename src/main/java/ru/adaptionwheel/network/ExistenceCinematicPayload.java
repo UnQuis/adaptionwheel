@@ -1,11 +1,10 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -21,8 +20,7 @@ import ru.adaptionwheel.AdaptionWheel;
  */
 public record ExistenceCinematicPayload(int bossEntityId, String bossName) implements CustomPacketPayload {
 
-    public static final Type<ExistenceCinematicPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "existence_cinematic"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "existence_cinematic");
 
     /**
      * The codec limit, in characters. {@code FriendlyByteBuf.writeUtf(String, int)} does not
@@ -72,17 +70,23 @@ public record ExistenceCinematicPayload(int bossEntityId, String bossName) imple
         return name.substring(0, i);
     }
 
-    public static final StreamCodec<FriendlyByteBuf, ExistenceCinematicPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.bossEntityId());
-                buf.writeUtf(clampName(payload.bossName()), MAX_NAME_CHARS);
-            },
-            buf -> new ExistenceCinematicPayload(buf.readVarInt(), buf.readUtf(128)));
+    
+
+    public static ExistenceCinematicPayload decode(FriendlyByteBuf buf) {
+        return new ExistenceCinematicPayload(buf.readVarInt(), buf.readUtf(128));
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(this.bossEntityId());
+                        buf.writeUtf(clampName(this.bossName()), MAX_NAME_CHARS);
     }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
 
     /**
      * Best-effort by design. A cinematic is cosmetic, and a failure here must never be able to take
@@ -90,7 +94,7 @@ public record ExistenceCinematicPayload(int bossEntityId, String bossName) imple
      */
     public static void send(ServerPlayer player, int bossEntityId, String bossName) {
         try {
-            PacketDistributor.sendToPlayer(player,
+            AWPacket.sendToPlayer(player,
                     new ExistenceCinematicPayload(bossEntityId, clampName(bossName)));
         } catch (RuntimeException e) {
             LOGGER.warn("Existence cinematic send failed for {}; the adaptation itself is unaffected",

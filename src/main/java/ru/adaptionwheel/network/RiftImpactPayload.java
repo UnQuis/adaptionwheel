@@ -1,11 +1,10 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWPacket;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.DimensionImpactFX;
 
@@ -21,19 +20,27 @@ import ru.adaptionwheel.client.DimensionImpactFX;
  */
 public record RiftImpactPayload() implements CustomPacketPayload {
 
-    public static final Type<RiftImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "rift_impact"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "rift_impact");
 
-    public static final StreamCodec<FriendlyByteBuf, RiftImpactPayload> STREAM_CODEC =
-            StreamCodec.unit(new RiftImpactPayload());
+    
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static RiftImpactPayload decode(FriendlyByteBuf buf) {
+        return new RiftImpactPayload();
     }
 
+    @Override
+    public void write(FriendlyByteBuf buf) {
+
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
+
+
     public static void send(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new RiftImpactPayload());
+        AWPacket.sendToPlayer(player, new RiftImpactPayload());
     }
 
     public static void apply(RiftImpactPayload payload) {

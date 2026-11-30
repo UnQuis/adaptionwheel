@@ -10,7 +10,8 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -19,7 +20,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import ru.adaptionwheel.config.AdaptionConfig;
 import ru.adaptionwheel.data.AttachmentTypes;
-import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.item.ModItems;
 import ru.adaptionwheel.sound.ModSounds;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -51,11 +51,10 @@ public class AdaptionWheel {
                     .build());
 
     public AdaptionWheel(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
-        modContainer.registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
         AttachmentTypes.ATTACHMENTS.register(modEventBus);
         ru.adaptionwheel.advancement.AdaptationTrigger.TRIGGERS.register(modEventBus);
-        ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ru.adaptionwheel.menu.ModMenus.register(modEventBus);
@@ -95,7 +94,7 @@ public class AdaptionWheel {
     public static class ModBusEvents {
 
         private static boolean isTab(ResourceKey<CreativeModeTab> key, String id) {
-            return key != null && key.location().equals(ResourceLocation.withDefaultNamespace(id));
+            return key != null && key.location().equals(new ResourceLocation(id));
         }
 
         @SubscribeEvent

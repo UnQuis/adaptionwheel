@@ -80,8 +80,8 @@ public class DiveGateTests {
                 new ArrayList<>(List.of(DiveAbility.ID)), DiveAbility.ID);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        AdaptionSyncPayload.STREAM_CODEC.encode(buf, original);
-        AdaptionSyncPayload decoded = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
+        original.write(buf);
+        AdaptionSyncPayload decoded = AdaptionSyncPayload.decode(buf);
 
         helper.assertTrue(decoded.abilities().equals(List.of(DiveAbility.ID)),
                 "the synced ability list did not survive the codec: " + decoded.abilities());
@@ -100,8 +100,8 @@ public class DiveGateTests {
                 new ArrayList<>(), new ArrayList<>(), "");
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        AdaptionSyncPayload.STREAM_CODEC.encode(buf, decoded);
-        AdaptionSyncPayload roundTripped = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
+        decoded.write(buf);
+        AdaptionSyncPayload roundTripped = AdaptionSyncPayload.decode(buf);
 
         helper.assertTrue(roundTripped.abilities().isEmpty(),
                 "an empty ability list came back non-empty, which would draw a card the server never "

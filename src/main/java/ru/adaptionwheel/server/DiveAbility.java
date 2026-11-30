@@ -15,10 +15,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.TickEvent.PlayerTickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.category.Concepts;
@@ -63,7 +64,7 @@ public final class DiveAbility {
                 ID,
                 Component.translatable("adaptionwheel.ability.dive.name"),
                 Component.translatable("adaptionwheel.ability.dive.desc"),
-                () -> new ItemStack(Items.MACE),
+                () -> new ItemStack(Items.IRON_SWORD),
                 0xFFB984FF,
                 100,
                 "R",
@@ -118,14 +119,15 @@ public final class DiveAbility {
         ACTIVE.put(player.getUUID(), 0);
         pushDown(player);
         player.displayClientMessage(Component.translatable("adaptionwheel.dive.start"), true);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(),
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 1.0f, 0.65f);
         return true;
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+    public static void onPlayerTick(PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!(event.player instanceof ServerPlayer player) || player.level().isClientSide) {
             return;
         }
         Integer ticks = ACTIVE.get(player.getUUID());
@@ -218,9 +220,9 @@ public final class DiveAbility {
                 x, y + 0.15, z, Math.min(120, 30 + carved * 3),
                 radius * 0.45, 0.25, radius * 0.45, 0.18);
 
-        level.playSound(null, player.blockPosition(), SoundEvents.MACE_SMASH_GROUND_HEAVY,
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE,
                 SoundSource.PLAYERS, 1.6f, 0.8f);
-        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE,
                 SoundSource.PLAYERS, 0.8f, 0.55f);
 
         DiveImpactPayload.sendNear(player);
