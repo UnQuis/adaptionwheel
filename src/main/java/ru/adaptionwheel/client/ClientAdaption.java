@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class ClientAdaption {
 
     @SubscribeEvent

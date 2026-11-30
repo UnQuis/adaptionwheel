@@ -1,5 +1,7 @@
 package ru.adaptionwheel.api.events;
 
+import ru.adaptionwheel.data.PlayerDataStore;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.Event;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -29,7 +31,7 @@ public class AdaptationCompleteEvent extends Event {
     }
 
     public PlayerAdaption getData() {
-        return player.getData(ru.adaptionwheel.data.AttachmentTypes.ADAPTION);
+        return PlayerDataStore.get(player);
     }
 
     public static void post(ServerPlayer player, String concept, int level) {

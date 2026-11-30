@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
@@ -19,7 +19,7 @@ import ru.adaptionwheel.config.AdaptionConfig;
  * has to be re-learned when the first real ability arrives. The menu's reserved card is where the
  * "coming soon" belongs; this surface exists only to display an actual ability.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class AbilityHud {
 
     private AbilityHud() {

@@ -20,7 +20,7 @@ import ru.adaptionwheel.server.CacheService;
 public final class CachePanel {
 
     private static final ResourceLocation SLOT_SPRITE =
-            ResourceLocation.withDefaultNamespace("container/slot");
+            new ResourceLocation("minecraft", "container/slot");
 
     private static final int BODY = 0xFFC6C6C6;
     private static final int BEVEL = 0xFFFFFFFF;

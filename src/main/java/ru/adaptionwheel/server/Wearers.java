@@ -1,5 +1,7 @@
 package ru.adaptionwheel.server;
 
+import ru.adaptionwheel.data.PlayerDataStore;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -7,7 +9,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.item.MahoragaWheelItem;
 
@@ -37,7 +38,7 @@ public final class Wearers {
     }
 
     public static PlayerAdaption data(LivingEntity e) {
-        return e.getData(AttachmentTypes.ADAPTION.get());
+        return PlayerDataStore.get(e);
     }
 
     @Nullable

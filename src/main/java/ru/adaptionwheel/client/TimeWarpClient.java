@@ -12,8 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.network.TimeWarpHitPayload;
@@ -24,7 +24,7 @@ import ru.adaptionwheel.network.TimeWarpStatePayload;
  * client does not render entity ticks the server skipped, and substitutes {@code partialTick} for
  * smoothed movement. Everything here is display-only; the server owns the real state.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class TimeWarpClient {
 
     private static final int MAX_PENDENTES = 4;
@@ -66,7 +66,8 @@ public final class TimeWarpClient {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Pre event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
         tickAgora = active && pendentes > 0;
         if (tickAgora) {
             pendentes--;

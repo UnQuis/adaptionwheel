@@ -20,7 +20,7 @@ authors="${mod_authors}"
 
 [[dependencies.${mod_id}]]
     modId="curios"
-    versionRange="[9.5.0,)"
+    versionRange="[6.0.0,)"
     ordering="NONE"
     type="required"
 

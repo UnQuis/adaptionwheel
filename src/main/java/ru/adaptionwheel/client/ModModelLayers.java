@@ -7,15 +7,15 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import ru.adaptionwheel.AdaptionWheel;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class ModModelLayers {
 
     public static final ModelLayerLocation DISCIPLE = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "disciple"), "main");
+            new ResourceLocation(AdaptionWheel.MODID, "disciple"), "main");
 
     private ModModelLayers() {
     }

@@ -2,7 +2,7 @@ package ru.adaptionwheel.server;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
@@ -16,7 +16,7 @@ import ru.adaptionwheel.config.AdaptionConfig;
  * Sending it on a timer would push fifty-odd stacks every second for a screen the player may not
  * even have open.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class CacheContainerSync {
 
     private CacheContainerSync() {

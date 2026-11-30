@@ -1,5 +1,9 @@
 package ru.adaptionwheel.server;
 
+import ru.adaptionwheel.data.PlayerDataStore;
+
+import ru.adaptionwheel.compat.StackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -41,10 +45,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -52,7 +56,7 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.SurfaceAdaptations;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
@@ -81,26 +85,26 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public class AdaptionEvents {
 
     private static final String FLIGHT_MOB = "minecraft:phantom";
     private static final String FLIGHT_LEVITATION = "minecraft:levitation";
 
-    private static final ResourceLocation HP_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "hp");
-    private static final ResourceLocation ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "armor");
+    private static final ResourceLocation HP_MODIFIER = new ResourceLocation("adaptionwheel", "hp");
+    private static final ResourceLocation ARMOR_MODIFIER = new ResourceLocation("adaptionwheel", "armor");
     private static final ResourceLocation ADAPTATION_COUNT_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_speed");
+            new ResourceLocation("adaptionwheel", "adaptation_count_speed");
     private static final ResourceLocation ADAPTATION_COUNT_JUMP_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_jump");
-    private static final ResourceLocation SWIM_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "swim");
-    private static final ResourceLocation LIQUID_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "liquid_speed");
+            new ResourceLocation("adaptionwheel", "adaptation_count_jump");
+    private static final ResourceLocation SWIM_MODIFIER = new ResourceLocation("adaptionwheel", "swim");
+    private static final ResourceLocation LIQUID_SPEED_MODIFIER = new ResourceLocation("adaptionwheel", "liquid_speed");
     private static final ResourceLocation SUBMERGED_MINING_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "submerged_mining");
+            new ResourceLocation("adaptionwheel", "submerged_mining");
     private static final ResourceLocation AQUATIC_SWIM_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_speed");
+            new ResourceLocation("adaptionwheel", "aquatic_swim_speed");
     private static final ResourceLocation AQUATIC_SWIM_EFFICIENCY_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_efficiency");
+            new ResourceLocation("adaptionwheel", "aquatic_swim_efficiency");
 
     private static final Map<UUID, Float> PENDING_RESPAWN_HEALTH = new HashMap<>();
 
@@ -182,7 +186,7 @@ public class AdaptionEvents {
     }
 
     private static PlayerAdaption data(ServerPlayer player) {
-        return player.getData(ru.adaptionwheel.data.AttachmentTypes.ADAPTION);
+        return PlayerDataStore.get(player);
     }
 
     /** The attachment lookup shared by players and mob wearers; the mob owns it via Wearers. */
@@ -433,7 +437,7 @@ public class AdaptionEvents {
     }
 
     public static void saveToStack(ItemStack stack, PlayerAdaption data) {
-        stack.set(ModDataComponents.WHEEL_DATA, WheelData.fromPlayer(data));
+        StackData.set(stack, ModDataComponents.WHEEL_DATA, WheelData.fromPlayer(data));
     }
 
     /**
@@ -463,7 +467,7 @@ public class AdaptionEvents {
 
     private static void loadFromItem(LivingEntity entity, PlayerAdaption data) {
         getWheelStack(entity).ifPresent(stack -> {
-            WheelData wd = stack.get(ModDataComponents.WHEEL_DATA);
+            WheelData wd = StackData.get(stack, ModDataComponents.WHEEL_DATA);
             if (wd != null) {
                 wd.loadInto(data);
                 capWildMobLevels(entity, data);
@@ -508,7 +512,7 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onAttack(LivingIncomingDamageEvent event) {
+    public static void onAttack(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
         ServerPlayer player = Wearers.asPlayer(entity);
         if (player != null && SynergyEffects.tryAbsorbVoid(player, event.getSource())) {
@@ -532,7 +536,7 @@ public class AdaptionEvents {
         String adaptedBoss = adaptedExistenceTarget(data, source);
         if (adaptedBoss != null) {
             reflectAttack(entity, source.getDirectEntity() != null ? source.getDirectEntity() : source.getEntity(),
-                    event.getContainer().getNewDamage());
+                    event.getContainer().getAmount());
             event.setCanceled(true);
             return;
         }
@@ -561,11 +565,11 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getEntity() instanceof LivingEntity living)) return;
         DamageSource source = event.getSource();
-        float newDamage = event.getNewDamage();
+        float newDamage = event.getAmount();
 
         Entity attackerEntity = source.getEntity();
         if (attackerEntity instanceof LivingEntity attacker
@@ -582,7 +586,7 @@ public class AdaptionEvents {
         ServerPlayer player = Wearers.asPlayer(living);
 
         if (adaptedExistenceTarget(data, source) != null) {
-            event.setNewDamage(0);
+            event.setAmount(0);
             return;
         }
 
@@ -600,14 +604,14 @@ public class AdaptionEvents {
             if (player != null && category == AdaptionCategory.VOID) {
                 rescueFromVoid(player, data);
             }
-            event.setNewDamage(0); return;
+            event.setAmount(0); return;
         }
 
         // The incoming handler already cancelled this in the ordinary path. Kept here as the same
         // second layer the one-time immunities above have, so a future damage route that reaches
         // Pre without passing Incoming cannot quietly keep hitting a fully adapted player.
         if (AdaptionConfig.FULL_IMMUNITY_AT_MAX.get() && isMaxedImmunity(data, category, source)) {
-            event.setNewDamage(0); return;
+            event.setAmount(0); return;
         }
 
         boolean lavaDamage = category == AdaptionCategory.FIRE && isLavaDamage(source);
@@ -655,8 +659,8 @@ public class AdaptionEvents {
         }
         reduction = Math.min(1.0f, reduction);
         if (reduction > 0f) {
-            event.setNewDamage(newDamage * (1f - reduction));
-            newDamage = event.getNewDamage();
+            event.setAmount(newDamage * (1f - reduction));
+            newDamage = event.getAmount();
         }
 
         if (player != null) {
@@ -733,7 +737,7 @@ public class AdaptionEvents {
                                         Concepts.chatName(Concepts.ENV_STARVE))
                                 .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(Concepts.COLOR_ENV))));
                     }
-                    event.setNewDamage(0);
+                    event.setAmount(0);
                     return;
                 }
                 startTask(living, data, Concepts.ENV_STARVE, (int) (AdaptionConfig.ENV_ANALYSIS_SECONDS.get() * 20));
@@ -742,7 +746,7 @@ public class AdaptionEvents {
 
         if (tryAdversitySurvival(living, data, newDamage)) {
 
-            event.setNewDamage(0f);
+            event.setAmount(0f);
         }
     }
 
@@ -953,24 +957,24 @@ public class AdaptionEvents {
         return true;
     }
 
-    private static void applyFistDamage(LivingEntity attacker, LivingEntity target, LivingDamageEvent.Pre event) {
+    private static void applyFistDamage(LivingEntity attacker, LivingEntity target, LivingDamageEvent event) {
         if (!wearsWheel(attacker)) {
             return;
         }
         float bonus = MartialArts.bonus(data(attacker));
         if (bonus > 0f) {
-            event.setNewDamage(event.getNewDamage() + bonus);
+            event.setAmount(event.getAmount() + bonus);
         }
     }
 
-    private static void applyOffense(LivingEntity attacker, LivingEntity target, LivingDamageEvent.Pre event) {
+    private static void applyOffense(LivingEntity attacker, LivingEntity target, LivingDamageEvent event) {
         ServerPlayer player = Wearers.asPlayer(attacker);
         PlayerAdaption data = data(attacker);
 
         String path = pathOf(target);
         String concept = Concepts.offense(path);
         int level = data.levelOrZero(concept);
-        float damage = event.getNewDamage();
+        float damage = event.getAmount();
 
         if (level > 0) {
 
@@ -982,7 +986,7 @@ public class AdaptionEvents {
                 base *= 1.5f;
             }
             base *= (float) (1.0 + data.getAdaptCount() * AdaptionConfig.BONUS_DAMAGE_PCT.get() / 100.0);
-            event.setNewDamage(base);
+            event.setAmount(base);
 
             if (player != null) {
                 SynergyEffects.onHit(player, target, event.getSource());
@@ -1250,9 +1254,9 @@ public class AdaptionEvents {
     private static void wipeWheelItem(ServerPlayer player, PlayerAdaption data) {
         ItemStack equipped = data.equippedStack;
         if (equipped != null) {
-            equipped.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
+            StackData.set(equipped, ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
         } else {
-            getWheelStack(player).ifPresent(stack -> stack.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY));
+            getWheelStack(player).ifPresent(stack -> StackData.set(stack, ModDataComponents.WHEEL_DATA, WheelData.EMPTY));
         }
     }
 
@@ -1265,7 +1269,7 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
+    public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) return;
         tickWearer(player, data(player), wearingWheel(player));
     }
@@ -1301,7 +1305,7 @@ public class AdaptionEvents {
                 if (AdaptionConfig.KEEP_DATA_ON_UNEQUIP.get()) {
                     saveToStack(unequipped, data);
                 } else {
-                    unequipped.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
+                    StackData.set(unequipped, ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
                 }
             }
             // The cache, the per-concept switches, both fist counters and the Instabreak stance
@@ -1967,7 +1971,7 @@ public class AdaptionEvents {
         for (LivingEntity target : targets) {
             // The list is a snapshot: an earlier hit (or another listener it invokes) may have
             // killed a later target before we reach it. Never begin a second hurt pipeline for a
-            // dead/removed entity; NeoForge rejects entities killed from inside LivingDamageEvent.Pre.
+            // dead/removed entity; NeoForge rejects entities killed from inside LivingDamageEvent.
             if (target == player || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
@@ -2204,7 +2208,7 @@ public class AdaptionEvents {
     public static PlayerAdaption readFrom(ItemStack stack) {
         PlayerAdaption data = new PlayerAdaption();
         if (stack != null && !stack.isEmpty()) {
-            WheelData wheelData = stack.get(ModDataComponents.WHEEL_DATA);
+            WheelData wheelData = StackData.get(stack, ModDataComponents.WHEEL_DATA);
             if (wheelData != null) {
                 wheelData.loadInto(data);
             }
@@ -2707,17 +2711,17 @@ public class AdaptionEvents {
 
         applyStat(entity.getAttribute(Attributes.MAX_HEALTH), HP_MODIFIER,
                 count * AdaptionConfig.BONUS_HP_PCT.get() / 100.0,
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                AttributeModifier.Operation.MULTIPLY_BASE);
         applyStat(entity.getAttribute(Attributes.ARMOR), ARMOR_MODIFIER,
                 count * AdaptionConfig.BONUS_ARMOR_FLAT.get(),
-                AttributeModifier.Operation.ADD_VALUE);
+                AttributeModifier.Operation.ADDITION);
 
         // Apply the requested movement bonuses directly as attributes (no potion effects); both
         // scale linearly and stop increasing after the 400-adaptation progression cap.
         applyStat(entity.getAttribute(Attributes.MOVEMENT_SPEED), ADAPTATION_COUNT_SPEED_MODIFIER,
-                AdaptationProgression.movementSpeedBonus(count), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                AdaptationProgression.movementSpeedBonus(count), AttributeModifier.Operation.MULTIPLY_TOTAL);
         applyStat(entity.getAttribute(Attributes.JUMP_STRENGTH), ADAPTATION_COUNT_JUMP_MODIFIER,
-                AdaptationProgression.jumpStrengthBonus(count), AttributeModifier.Operation.ADD_VALUE);
+                AdaptationProgression.jumpStrengthBonus(count), AttributeModifier.Operation.ADDITION);
 
         boolean liquid = data.isEnabled(Concepts.ENV_LIQUID) && data.active(Concepts.ENV_LIQUID);
         boolean aquatic = AdaptionConfig.ENABLE_MUTATION_AQUATIC.get()
@@ -2739,18 +2743,18 @@ public class AdaptionEvents {
                 : 0.0;
         double efficiency = aquatic ? 0.45 : liquid ? 0.22 : 0.0;
         applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), SWIM_MODIFIER,
-                efficiency, AttributeModifier.Operation.ADD_VALUE);
+                efficiency, AttributeModifier.Operation.ADDITION);
         applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), LIQUID_SPEED_MODIFIER,
-                swim, AttributeModifier.Operation.ADD_VALUE);
+                swim, AttributeModifier.Operation.ADDITION);
         // The two names are kept as one modifier each for config compatibility, but only one of
         // them is ever non-zero now; the old saved modifiers are removed by the amount check.
         applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), AQUATIC_SWIM_SPEED_MODIFIER,
-                0.0, AttributeModifier.Operation.ADD_VALUE);
+                0.0, AttributeModifier.Operation.ADDITION);
         applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), AQUATIC_SWIM_EFFICIENCY_MODIFIER,
-                0.0, AttributeModifier.Operation.ADD_VALUE);
+                0.0, AttributeModifier.Operation.ADDITION);
 
         applyStat(entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED), SUBMERGED_MINING_MODIFIER,
-                liquid ? 0.8 : 0.0, AttributeModifier.Operation.ADD_VALUE);
+                liquid ? 0.8 : 0.0, AttributeModifier.Operation.ADDITION);
     }
 
     private static void applyStat(AttributeInstance attribute, ResourceLocation id,
@@ -2759,7 +2763,7 @@ public class AdaptionEvents {
             return;
         }
         AttributeModifier existing = attribute.getModifier(id);
-        if (existing != null && existing.amount() == amount && existing.operation() == operation) {
+        if (existing != null && existing.getAmount() == amount && existing.operation() == operation) {
             return;
         }
         attribute.removeModifier(id);
@@ -2780,10 +2784,10 @@ public class AdaptionEvents {
         // The skin lives on the item, so it must travel with the upgrade. An absent (or invalid)
         // value normalises to dharma and is left off the output -- that is the default already.
         ItemStack wheel = ru.adaptionwheel.item.MahoragaWheelItem.isWheel(left) ? left : right;
-        String skin = WheelSkins.normalize(wheel.get(ModDataComponents.WHEEL_SKIN.get()));
+        String skin = WheelSkins.normalize(StackData.get(wheel, ModDataComponents.WHEEL_SKIN));
         ItemStack output = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
         if (!WheelSkins.DHARMA.equals(skin)) {
-            output.set(ModDataComponents.WHEEL_SKIN.get(), skin);
+            StackData.set(output, ModDataComponents.WHEEL_SKIN, skin);
         }
         event.setOutput(output);
         event.setCost(WHEEL_GOLD_COST);

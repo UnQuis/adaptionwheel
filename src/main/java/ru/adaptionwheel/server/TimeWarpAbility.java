@@ -15,11 +15,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
@@ -45,7 +45,7 @@ import java.util.UUID;
  * ticks while the owner keeps moving normally. Damage is buffered and applied when the zone ends;
  * neither the world's game speed nor {@code DimensionType} is touched.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class TimeWarpAbility {
 
     public static final String ID = "time_warp";
@@ -297,7 +297,7 @@ public final class TimeWarpAbility {
                 explosion.interactsWithBlocks() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
     }
 
-    public static void onServerTick(ServerTickEvent.Pre event) {
+    public static void onServerTick(TickEvent.ServerTickEvent.Pre event) {
         Set<Integer> swap = TICARAM_ANTES;
         TICARAM_ANTES = TICARAM;
         TICARAM = swap;
@@ -439,7 +439,7 @@ public final class TimeWarpAbility {
     }
 
     @SubscribeEvent
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    public static void onIncomingDamage(LivingHurtEvent event) {
         if (applying || event.getEntity().level().isClientSide) {
             return;
         }

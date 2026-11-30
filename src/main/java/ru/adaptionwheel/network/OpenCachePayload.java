@@ -1,11 +1,11 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -17,19 +17,26 @@ public record OpenCachePayload() implements CustomPacketPayload {
 
     public static final OpenCachePayload INSTANCE = new OpenCachePayload();
 
-    public static final Type<OpenCachePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "open_cache"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "open_cache");
 
     public static final StreamCodec<FriendlyByteBuf, OpenCachePayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static OpenCachePayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void send() {
-        PacketDistributor.sendToServer(INSTANCE);
+        AWNetwork.sendToServer(INSTANCE);
     }
 
     public static void handle(OpenCachePayload payload, ServerPlayer player) {

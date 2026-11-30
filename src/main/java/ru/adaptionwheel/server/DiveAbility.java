@@ -15,10 +15,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.category.Concepts;
@@ -45,7 +45,7 @@ import java.util.UUID;
  * only then carves the crater. The impact frame is sent as a packet, because the client cannot
  * know when the server decided the landing happened.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class DiveAbility {
 
     public static final String ID = "dive";
@@ -124,7 +124,7 @@ public final class DiveAbility {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
+    public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
             return;
         }

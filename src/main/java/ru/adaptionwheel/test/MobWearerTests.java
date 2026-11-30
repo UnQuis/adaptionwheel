@@ -1,5 +1,7 @@
 package ru.adaptionwheel.test;
 
+import ru.adaptionwheel.compat.StackData;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -86,7 +88,7 @@ public class MobWearerTests {
         ItemStack read = Wearers.wheelStack(mob);
         helper.assertTrue(read != null && read.getItem() == ModItems.MAHORAGA_WHEEL.get(),
                 "the stack in the slot must be the Mahoraga Wheel");
-        WheelData wd = read == null ? null : read.get(ModDataComponents.WHEEL_DATA);
+        WheelData wd = read == null ? null : StackData.get(read, ModDataComponents.WHEEL_DATA);
         helper.assertTrue(wd != null, "the equipped wheel must carry its wheel_data component");
         helper.assertTrue(wd != null && wd.levels().getOrDefault(concept, 0) == 3,
                 "the level written to wheel_data must be readable back off the equipped stack");
@@ -175,7 +177,7 @@ public class MobWearerTests {
 
         // The 1 Hz save path, exposed publicly.
         AdaptionEvents.saveToStack(wheel, data);
-        WheelData saved = wheel.get(ModDataComponents.WHEEL_DATA);
+        WheelData saved = StackData.get(wheel, ModDataComponents.WHEEL_DATA);
         helper.assertTrue(saved != null && saved.tasks().size() == 1,
                 "a running analysis must be written to the wheel the mob wears");
         helper.assertTrue(saved != null && saved.tasks().get(0).concept.equals(taskConcept),
@@ -254,7 +256,7 @@ public class MobWearerTests {
     /** A freshly created wheel carrying the exact data the mod's own equip command writes. */
     private static ItemStack wheelWith(Map<String, Integer> levels, List<AdaptionTask> tasks) {
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
-        stack.set(ModDataComponents.WHEEL_DATA, new WheelData(
+        StackData.set(stack, ModDataComponents.WHEEL_DATA, new WheelData(
                 new HashMap<>(levels),
                 new ArrayList<>(),
                 new ArrayList<>(),

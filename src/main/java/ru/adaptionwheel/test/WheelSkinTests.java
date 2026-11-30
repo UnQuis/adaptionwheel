@@ -1,5 +1,7 @@
 package ru.adaptionwheel.test;
 
+import ru.adaptionwheel.compat.StackData;
+
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -23,12 +25,12 @@ public class WheelSkinTests {
     public static void theSkinComponentRoundTrips(GameTestHelper helper) {
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
 
-        String current = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        String current = WheelSkins.normalize(StackData.get(stack, ModDataComponents.WHEEL_SKIN));
         helper.assertTrue(WheelSkins.DHARMA.equals(current),
                 "an absent WHEEL_SKIN component must read back as dharma, got " + current);
 
-        stack.set(ModDataComponents.WHEEL_SKIN.get(), WheelSkins.ORBITAL);
-        String readBack = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        StackData.set(stack, ModDataComponents.WHEEL_SKIN, WheelSkins.ORBITAL);
+        String readBack = WheelSkins.normalize(StackData.get(stack, ModDataComponents.WHEEL_SKIN));
         helper.assertTrue(WheelSkins.ORBITAL.equals(readBack),
                 "a stored WHEEL_SKIN component must round trip as orbital, got " + readBack);
 

@@ -246,7 +246,7 @@ public class AllAdaptationTests {
 
         String disciple = "adaptionwheel:disciple";
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(
-                        ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple")),
+                        new ResourceLocation("adaptionwheel", "disciple")),
                 "the mod's own mob is not registered, so this test would not prove anything about"
                         + " modded types");
 

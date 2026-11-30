@@ -35,7 +35,7 @@ public final class ModSounds {
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
-                ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, name)));
+                new ResourceLocation(AdaptionWheel.MODID, name)));
     }
 
     private ModSounds() {

@@ -3,8 +3,8 @@ package ru.adaptionwheel.client;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.SurfaceAdaptations;
 import ru.adaptionwheel.ability.ActiveAbility;
@@ -13,14 +13,15 @@ import ru.adaptionwheel.network.AbilityActivatePayload;
 import ru.adaptionwheel.network.FistInstabreakPayload;
 import ru.adaptionwheel.network.OpenCachePayload;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class AdaptionScreenOpener {
 
     private AdaptionScreenOpener() {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         while (AdaptionKeybinds.OPEN_SCREEN_KEY.consumeClick()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.screen == null && ClientAdaption.wearingWheel) {

@@ -10,27 +10,27 @@ import ru.adaptionwheel.AdaptionWheel;
 public class WildReleaseEffect extends MobEffect {
 
     private static final ResourceLocation ID =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release");
+            new ResourceLocation(AdaptionWheel.MODID, "wild_release");
 
     public static final int MAX_AMPLIFIER = 3;
 
     public WildReleaseEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xFFB03D8B);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, id("damage"),
-                0.20, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                0.20, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.ATTACK_SPEED, id("speed"),
-                0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                0.25, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, id("move"),
-                0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                0.15, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.ARMOR, id("armor"),
-                6.0, AttributeModifier.Operation.ADD_VALUE);
+                6.0, AttributeModifier.Operation.ADDITION);
         addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, id("break"),
-                0.30, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                0.30, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.MAX_HEALTH, id("health"),
-                2.0, AttributeModifier.Operation.ADD_VALUE);
+                2.0, AttributeModifier.Operation.ADDITION);
     }
 
     private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release_" + suffix);
+        return new ResourceLocation(AdaptionWheel.MODID, "wild_release_" + suffix);
     }
 }

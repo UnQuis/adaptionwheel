@@ -1,8 +1,9 @@
 package ru.adaptionwheel.server;
 
+import ru.adaptionwheel.data.PlayerDataStore;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.data.PlayerAdaption;
 
 public final class CacheService {
@@ -59,7 +60,7 @@ public final class CacheService {
         // persisted. On top of that, any code path that called this method during a menu open on a
         // non-ServerPlayer shadowed the real attachment with an empty list and "saw" an empty
         // cache, which is one of the ways the extra inventory could look wiped across a relog.
-        return player.getData(ru.adaptionwheel.data.AttachmentTypes.ADAPTION.get());
+        return PlayerDataStore.get(player);
     }
 
     /** Pushes the cache mirror for the overlay drawn inside other container screens. */

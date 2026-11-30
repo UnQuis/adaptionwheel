@@ -9,9 +9,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.slashcut.CapturaCorpo;
@@ -25,7 +25,7 @@ import java.util.List;
  * Frozen-time residue: while a Time Warp zone is active, its caster leaves a short trail of
  * translucent copies of their captured model. The copies are display-only and are never sent back.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class TimeWarpAfterimages {
 
     private static final int LIFE_TICKS = 12;
@@ -49,7 +49,8 @@ public final class TimeWarpAfterimages {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (!TimeWarpClient.isActive()) {
             GHOSTS.clear();
             sample = 0;

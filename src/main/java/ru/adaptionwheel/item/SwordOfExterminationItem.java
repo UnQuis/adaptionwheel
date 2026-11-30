@@ -1,5 +1,7 @@
 package ru.adaptionwheel.item;
 
+import ru.adaptionwheel.compat.StackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -25,11 +27,11 @@ public class SwordOfExterminationItem extends SwordItem {
     }
 
     public static boolean isCursed(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.SWORD_MODE.get(), false);
+        return StackData.getOrDefault(stack, ModDataComponents.SWORD_MODE, false);
     }
 
     private static void setMode(ItemStack stack, boolean cursed) {
-        stack.set(ModDataComponents.SWORD_MODE.get(), cursed);
+        StackData.set(stack, ModDataComponents.SWORD_MODE, cursed);
     }
 
     @Override

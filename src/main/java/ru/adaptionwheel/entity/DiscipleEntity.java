@@ -136,7 +136,7 @@ public class DiscipleEntity extends Monster {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide && !this.isInvulnerableTo(source)) {
-            String type = source.typeHolder().getRegisteredName();
+            String type = source.typeHolder().key().location();
             if (type != null) {
                 this.resistance = nextResistance(this.resistance, type.equals(this.adaptedTo));
                 if (!type.equals(this.adaptedTo)) {

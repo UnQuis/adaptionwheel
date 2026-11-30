@@ -68,11 +68,11 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final ResourceLocation BLADE_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation BLADE_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/soe.bin");
-    private static final ResourceLocation BLADE_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation BLADE_TEXTURE = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/soe_blade.png");
-    private static final ResourceLocation ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ICON_TEXTURE = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/sword_of_extermination.png");
 
     /** Null until a reload has read the binary, and again if reading it failed. */

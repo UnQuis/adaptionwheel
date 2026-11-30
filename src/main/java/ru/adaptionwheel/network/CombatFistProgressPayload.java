@@ -1,11 +1,11 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
@@ -18,8 +18,7 @@ import ru.adaptionwheel.client.ClientAdaption;
  */
 public record CombatFistProgressPayload(int done, int total, int tier) implements CustomPacketPayload {
 
-    public static final Type<CombatFistProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "combat_fist_progress"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "combat_fist_progress");
 
     public static final StreamCodec<FriendlyByteBuf, CombatFistProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
@@ -28,14 +27,22 @@ public record CombatFistProgressPayload(int done, int total, int tier) implement
                 buf.writeVarInt(payload.tier);
             },
             buf -> new CombatFistProgressPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static CombatFistProgressPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void send(ServerPlayer player, int done, int total, int tier) {
-        PacketDistributor.sendToPlayer(player, new CombatFistProgressPayload(done, total, tier));
+        AWNetwork.sendToPlayer(player, new CombatFistProgressPayload(done, total, tier));
     }
 
     public static void apply(CombatFistProgressPayload payload) {

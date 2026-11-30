@@ -1,13 +1,13 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.config.AdaptionConfig;
 
@@ -20,8 +20,7 @@ import ru.adaptionwheel.config.AdaptionConfig;
 public record SlashCutPayload(int entityId, Vec3 point, Vec3 normal, Vec3 sweep, int ownerId)
         implements CustomPacketPayload {
 
-    public static final Type<SlashCutPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash_cut"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "slash_cut");
 
     public static final StreamCodec<FriendlyByteBuf, SlashCutPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
@@ -33,10 +32,18 @@ public record SlashCutPayload(int entityId, Vec3 point, Vec3 normal, Vec3 sweep,
             },
             buf -> new SlashCutPayload(buf.readVarInt(), buf.readVec3(), buf.readVec3(), buf.readVec3(),
                     buf.readVarInt()));
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static SlashCutPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void sendNear(ServerLevel level, Vec3 at, SlashCutPayload payload) {
@@ -44,7 +51,7 @@ public record SlashCutPayload(int entityId, Vec3 point, Vec3 normal, Vec3 sweep,
         double radiusSq = radius * radius;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(at) <= radiusSq) {
-                PacketDistributor.sendToPlayer(player, payload);
+                AWNetwork.sendToPlayer(player, payload);
             }
         }
     }

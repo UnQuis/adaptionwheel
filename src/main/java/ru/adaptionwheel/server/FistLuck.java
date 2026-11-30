@@ -5,7 +5,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.FistTiers;
@@ -15,7 +15,7 @@ import ru.adaptionwheel.data.PlayerAdaption;
 import java.util.ArrayList;
 import java.util.List;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class FistLuck {
 
     private FistLuck() {

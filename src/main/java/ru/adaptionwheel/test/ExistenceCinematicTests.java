@@ -5,7 +5,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
-import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
 
 /**
  * The Existence cinematic's schedule is read by the server (for the wheel's 45-degree clicks) and

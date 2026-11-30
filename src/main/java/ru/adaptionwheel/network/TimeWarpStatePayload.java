@@ -2,12 +2,12 @@ package ru.adaptionwheel.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 
 import java.util.UUID;
@@ -27,8 +27,7 @@ public record TimeWarpStatePayload(
         float radius,
         boolean active) implements CustomPacketPayload {
 
-    public static final Type<TimeWarpStatePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_state"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "time_warp_state");
 
     public static final StreamCodec<FriendlyByteBuf, TimeWarpStatePayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
@@ -48,10 +47,18 @@ public record TimeWarpStatePayload(
                     buf.readBlockPos(),
                     buf.readFloat(),
                     buf.readBoolean()));
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static TimeWarpStatePayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     /** Sent to everybody who can see the sphere, including its owner. */
@@ -66,7 +73,7 @@ public record TimeWarpStatePayload(
 
     public static void sendTo(ServerPlayer player, TimeWarpStatePayload payload) {
         if (player != null) {
-            PacketDistributor.sendToPlayer(player, payload);
+            AWNetwork.sendToPlayer(player, payload);
         }
     }
 }

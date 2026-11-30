@@ -2,9 +2,9 @@ package ru.adaptionwheel.client;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.slashcut.CapturaCorpo;
@@ -12,7 +12,7 @@ import ru.adaptionwheel.client.slashcut.Metades;
 import ru.adaptionwheel.network.SlashCutPayload;
 
 /** Drives the client-only cut halves from the level render and client tick. */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class SlashCutEffectRenderer {
 
     private SlashCutEffectRenderer() {
@@ -32,7 +32,8 @@ public final class SlashCutEffectRenderer {
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         Metades.tick();
         CapturaCorpo.prune();
     }

@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -46,12 +46,12 @@ import java.io.IOException;
  *       the same dial as everything else.</li>
  * </ul>
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class DimensionImpactFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "post/dimension_impact");
+            new ResourceLocation(AdaptionWheel.MODID, "post/dimension_impact");
 
     private static final float HOLD = 0.06f;
     private static final float FADE = 0.39f;

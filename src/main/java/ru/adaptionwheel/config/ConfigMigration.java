@@ -1,7 +1,7 @@
 package ru.adaptionwheel.config;
 
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +34,7 @@ import ru.adaptionwheel.AdaptionWheel;
  *       lifecycle it runs.
  * </ul>
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class ConfigMigration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("adaptionwheel/config_migration");

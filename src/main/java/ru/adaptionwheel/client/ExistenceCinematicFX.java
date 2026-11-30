@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -53,11 +53,11 @@ import java.util.Random;
  * which means losing the reward if the player disconnects or the boss despawns mid-cinematic. The
  * grant stays server-side and immediate; this is presentation.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class ExistenceCinematicFX {
 
     private static final ResourceLocation GAKON =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/gakon.png");
+            new ResourceLocation(AdaptionWheel.MODID, "textures/entity/gakon.png");
     /** Half a texel-free 64px sprite at this scale is roughly the original's footprint. */
     private static final float GAKON_SCALE = 0.5f;
     /** How far above the player's feet the sprites sit, in blocks. */

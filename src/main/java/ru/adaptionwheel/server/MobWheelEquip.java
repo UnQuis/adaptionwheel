@@ -1,5 +1,7 @@
 package ru.adaptionwheel.server;
 
+import ru.adaptionwheel.compat.StackData;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -9,7 +11,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
@@ -25,7 +27,7 @@ import top.theillusivec4.curios.api.CuriosApi;
  * never competes with the player-to-player adaptation transfer. An owned mob can only be wheeled by
  * its owner: handing a trained wheel to somebody else's dog is griefing, not a feature.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class MobWheelEquip {
 
     private MobWheelEquip() {
@@ -91,8 +93,8 @@ public final class MobWheelEquip {
 
         ItemStack toEquip = held.copy();
         toEquip.setCount(1);
-        if (!toEquip.has(ModDataComponents.WHEEL_DATA.get())) {
-            toEquip.set(ModDataComponents.WHEEL_DATA.get(), WheelData.EMPTY);
+        if (!StackData.has(toEquip, ModDataComponents.WHEEL_DATA)) {
+            StackData.set(toEquip, ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
         }
         handler.getStacks().setStackInSlot(0, toEquip);
         if (!player.getAbilities().instabuild) {

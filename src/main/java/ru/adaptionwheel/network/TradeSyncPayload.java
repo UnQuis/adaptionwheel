@@ -1,11 +1,11 @@
 package ru.adaptionwheel.network;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.menu.TradeMenu;
 import ru.adaptionwheel.menu.TradeMenu.TradePrice;
@@ -16,12 +16,11 @@ import java.util.List;
 public record TradeSyncPayload(List<String> candidates, List<TradePrice> prices, int selectedIndex,
                                 boolean offeringAccepted) implements CustomPacketPayload {
 
-    public static final Type<TradeSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "trade_sync"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "trade_sync");
 
     private static final int MAX_ROWS = 256;
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, TradeSyncPayload> STREAM_CODEC =
+    public static final StreamCodec<FriendlyByteBuf, TradeSyncPayload> STREAM_CODEC =
             StreamCodec.of((buf, payload) -> {
                 buf.writeVarInt(payload.candidates.size());
                 for (String concept : payload.candidates) {
@@ -49,14 +48,22 @@ public record TradeSyncPayload(List<String> candidates, List<TradePrice> prices,
                 int selectedIndex = buf.readVarInt();
                 return new TradeSyncPayload(candidates, prices, selectedIndex, buf.readBoolean());
             });
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static TradeSyncPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void send(ServerPlayer player, TradeMenu menu) {
-        PacketDistributor.sendToPlayer(player, new TradeSyncPayload(menu.candidates(),
+        AWNetwork.sendToPlayer(player, new TradeSyncPayload(menu.candidates(),
                 menu.prices(), menu.selectedIndex(), menu.isOfferingAccepted()));
     }
 

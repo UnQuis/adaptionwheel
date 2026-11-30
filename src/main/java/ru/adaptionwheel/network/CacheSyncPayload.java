@@ -1,12 +1,12 @@
 package ru.adaptionwheel.network;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientCache;
 
@@ -22,19 +22,27 @@ import java.util.List;
  */
 public record CacheSyncPayload(List<ItemStack> stacks) implements CustomPacketPayload {
 
-    public static final Type<CacheSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_sync"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "cache_sync");
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, CacheSyncPayload> STREAM_CODEC =
-            ItemStack.OPTIONAL_LIST_STREAM_CODEC.map(CacheSyncPayload::new, CacheSyncPayload::stacks);
+    public static final StreamCodec<FriendlyByteBuf, CacheSyncPayload> STREAM_CODEC = StreamCodec.of(
+            (buf, p) -> buf.writeCollection(p.stacks(), FriendlyByteBuf::writeItem),
+            buf -> new CacheSyncPayload(buf.readCollection(java.util.ArrayList::new, FriendlyByteBuf::readItem)));
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static CacheSyncPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void send(ServerPlayer player, List<ItemStack> stacks) {
-        PacketDistributor.sendToPlayer(player, new CacheSyncPayload(List.copyOf(stacks)));
+        AWNetwork.sendToPlayer(player, new CacheSyncPayload(List.copyOf(stacks)));
     }
 
     public static void apply(CacheSyncPayload payload) {

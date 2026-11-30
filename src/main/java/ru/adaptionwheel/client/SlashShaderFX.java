@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
@@ -39,12 +39,12 @@ import java.io.IOException;
  * the caller hands in the frame's view-projection, because this draw is deferred out of the entity
  * pass. See {@link SlashWorldRenderer}.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class SlashShaderFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash");
+            new ResourceLocation(AdaptionWheel.MODID, "slash");
 
     private static ShaderInstance shader;
 

@@ -3,11 +3,11 @@ package ru.adaptionwheel.network;
 import java.util.List;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 import ru.adaptionwheel.data.AdaptionTask;
@@ -47,8 +47,7 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
     /** 5 Hz. Fast enough that no discrete change reads as late, and a handful of bytes. */
     public static final int PUSH_EVERY_TICKS = 4;
 
-    public static final Type<TaskProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "task_progress"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "task_progress");
 
     public static final StreamCodec<FriendlyByteBuf, TaskProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
@@ -77,15 +76,23 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
                 }
                 return new TaskProgressPayload(tasks, existence);
             });
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static TaskProgressPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void send(ServerPlayer player, List<AdaptionTask> tasks,
                             java.util.Map<String, Integer> existenceProgress) {
-        PacketDistributor.sendToPlayer(player,
+        AWNetwork.sendToPlayer(player,
                 new TaskProgressPayload(List.copyOf(tasks), java.util.Map.copyOf(existenceProgress)));
     }
 

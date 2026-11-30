@@ -9,7 +9,7 @@ import ru.adaptionwheel.entity.DiscipleEntity;
 public class DiscipleRenderer extends MobRenderer<DiscipleEntity, DiscipleModel> {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/disciple.png");
+            new ResourceLocation(AdaptionWheel.MODID, "textures/entity/disciple.png");
 
     public DiscipleRenderer(EntityRendererProvider.Context context) {
         super(context, new DiscipleModel(context.bakeLayer(ModModelLayers.DISCIPLE)), 0.4F);

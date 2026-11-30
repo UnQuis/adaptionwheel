@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
@@ -32,7 +32,7 @@ import ru.adaptionwheel.server.CacheService;
  * positions itself from it — background, slots, labels, the recipe book — has to agree, and one of
  * them disagreeing is a broken screen. A panel beside the container moves nothing vanilla owns.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class CacheOverlay {
 
     private static final org.slf4j.Logger LOGGER =

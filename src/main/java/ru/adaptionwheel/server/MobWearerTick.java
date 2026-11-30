@@ -3,11 +3,11 @@ package ru.adaptionwheel.server;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 
@@ -18,13 +18,13 @@ import java.util.UUID;
 /**
  * Drives {@link AdaptionEvents#tickWearer} for mobs that wear a wheel in a Curios {@code wheel} slot.
  *
- * <p>Players are driven from {@code PlayerTickEvent.Post} in AdaptionEvents; this class deliberately
+ * <p>Players are driven from {@code TickEvent.PlayerTickEvent.Post} in AdaptionEvents; this class deliberately
  * skips them so no player can be ticked twice. Everything a mob needs is already in the shared
  * wearer tick: equip/unequip/swap merging, active analysis timers, environment effects and
  * regeneration. The only extra bookkeeping here is remembering which mobs were seen wearing so
  * their UUID-keyed caches can be dropped when they die, despawn or take the wheel off.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class MobWearerTick {
 
     private MobWearerTick() {
@@ -81,7 +81,7 @@ public final class MobWearerTick {
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public static void onServerTick(TickEvent.ServerTickEvent.Post event) {
         scanDueThisTick = false;
     }
 

@@ -1,11 +1,11 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import ru.adaptionwheel.network.AWNetwork;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;
 
@@ -38,8 +38,7 @@ public record AdaptionSyncPayload(
         String selectedAbility
 ) implements CustomPacketPayload {
 
-    public static final Type<AdaptionSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "adaption_sync"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "adaption_sync");
 
     public static final StreamCodec<FriendlyByteBuf, AdaptionSyncPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
@@ -147,13 +146,21 @@ public record AdaptionSyncPayload(
                         combatFistDone, combatFistTotal, disabled, abilities, selectedAbility);
             }
     );
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static AdaptionSyncPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void sendTo(ServerPlayer player, AdaptionSyncPayload payload) {
-        PacketDistributor.sendToPlayer(player, payload);
+        AWNetwork.sendToPlayer(player, payload);
     }
 }

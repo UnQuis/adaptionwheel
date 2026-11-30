@@ -1,5 +1,7 @@
 package ru.adaptionwheel.item;
 
+import ru.adaptionwheel.compat.StackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,7 +69,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip2").withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip3").withStyle(ChatFormatting.DARK_GRAY));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip5").withStyle(ChatFormatting.GRAY));
-        WheelData wd = stack.get(ModDataComponents.WHEEL_DATA);
+        WheelData wd = StackData.get(stack, ModDataComponents.WHEEL_DATA);
         if (wd != null) {
             int count = wd.adaptCount();
             if (count > 0) {

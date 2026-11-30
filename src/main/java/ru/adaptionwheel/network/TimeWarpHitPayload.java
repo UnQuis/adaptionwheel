@@ -3,7 +3,7 @@ package ru.adaptionwheel.network;
 import java.util.UUID;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import ru.adaptionwheel.compat.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import ru.adaptionwheel.AdaptionWheel;
@@ -17,8 +17,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public record TimeWarpHitPayload(UUID owner, int targetId, float x, float y, float z,
                                  boolean critical, int hits, float damage) implements CustomPacketPayload {
 
-    public static final Type<TimeWarpHitPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_hit"));
+    public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "time_warp_hit");
 
     public static final StreamCodec<FriendlyByteBuf, TimeWarpHitPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
@@ -40,10 +39,18 @@ public record TimeWarpHitPayload(UUID owner, int targetId, float x, float y, flo
                     buf.readBoolean(),
                     buf.readVarInt(),
                     buf.readFloat()));
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation id() {
+        return ID;
+    }
+
+    public static TimeWarpHitPayload decode(FriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     public static void apply(TimeWarpHitPayload payload) {

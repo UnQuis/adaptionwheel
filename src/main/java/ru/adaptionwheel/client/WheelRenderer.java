@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import ru.adaptionwheel.compat.StackData;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -32,9 +34,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
@@ -55,7 +57,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID,
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID,
         value = net.neoforged.api.distmarker.Dist.CLIENT)
 public class WheelRenderer {
 
@@ -68,20 +70,20 @@ public class WheelRenderer {
      * old one, and a wheel that silently changes shape is worse than both, so both paths are
      * logged.
      */
-    private static final ResourceLocation WHEEL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/dharma_chakra.bin");
 
     /** The second skin's mesh and albedo; both go through {@link ObjMesh}. */
-    private static final ResourceLocation ORBITAL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/orbital_ring.bin");
     // TextureManager.getTexture -> SimpleTexture looks the ResourceLocation up verbatim as
     // assets/<namespace>/<path>: it does not prepend "textures/" or append ".png" the way
     // RenderType's sprite path does. A short id logs "Failed to load texture" and samples black.
-    private static final ResourceLocation ORBITAL_FABRIC = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FABRIC = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fabric.png");
     /** Neutral 1x1 white: the CPU path multiplies texture x vertex colour, so the dark fabric
      * albedo would crush the decoded per-shell tints to black. The shader path keeps the fabric. */
-    private static final ResourceLocation ORBITAL_FALLBACK = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FALLBACK = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fallback.png");
 
     /**
@@ -191,7 +193,7 @@ public class WheelRenderer {
      * bright horizon band and two studio strips are enough to make the metal read as metal, and
      * they follow the level's own sky colour and sun angle.
      */
-    private static final ResourceLocation WHEEL_SHADER = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_SHADER = new ResourceLocation(
             AdaptionWheel.MODID, "wheel_metal");
 
     /**
@@ -259,7 +261,8 @@ public class WheelRenderer {
      * independent of the short {@link #CACHE_TTL_TICKS} lookup TTL and of the full clear on logout.
      */
     @SubscribeEvent
-    public static void pruneCaches(ClientTickEvent.Post event) {
+    public static void pruneCaches(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -826,7 +829,7 @@ public class WheelRenderer {
 
     private static String skinFor(LivingEntity entity) {
         ItemStack wheel = equippedWheel(entity);
-        return WheelSkins.normalize(wheel == null ? null : wheel.get(ModDataComponents.WHEEL_SKIN.get()));
+        return WheelSkins.normalize(wheel == null ? null : StackData.get(wheel, ModDataComponents.WHEEL_SKIN));
     }
 
     /** Which binary a missing mesh was supposed to come from, for the fallback warning. */
@@ -846,7 +849,7 @@ public class WheelRenderer {
         if (wheel == null) {
             return 0;
         }
-        var data = wheel.get(ModDataComponents.WHEEL_DATA.get());
+        var data = StackData.get(wheel, ModDataComponents.WHEEL_DATA);
         return data == null ? 0 : data.adaptCount();
     }
 
@@ -870,7 +873,7 @@ public class WheelRenderer {
         if (wheel == null) {
             return 0.0F;
         }
-        var data = wheel.get(ModDataComponents.WHEEL_DATA.get());
+        var data = StackData.get(wheel, ModDataComponents.WHEEL_DATA);
         return data != null && data.adapted().contains(Concepts.ENV_DARKNESS) ? 1.0F : 0.0F;
     }
 

@@ -122,7 +122,7 @@ public final class SynergyEffects {
     }
 
     private static final ResourceLocation WALTZ_SWIM_SPEED =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "synergy_waltz_swim");
+            new ResourceLocation(AdaptionWheel.MODID, "synergy_waltz_swim");
 
     public static void tickPassive(ServerPlayer player) {
         double swim = 0.0;
@@ -299,13 +299,13 @@ public final class SynergyEffects {
             return;
         }
         AttributeModifier existing = attribute.getModifier(id);
-        if (existing != null && existing.amount() == amount) {
+        if (existing != null && existing.getAmount() == amount) {
             return;
         }
         attribute.removeModifier(id);
         if (amount != 0) {
             attribute.addPermanentModifier(new AttributeModifier(id, amount,
-                    AttributeModifier.Operation.ADD_VALUE));
+                    AttributeModifier.Operation.ADDITION));
         }
     }
 }

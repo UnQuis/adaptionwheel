@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import ru.adaptionwheel.AdaptionWheel;
@@ -36,7 +36,7 @@ import ru.adaptionwheel.entity.SpatialRiftProjectile;
  * the translucent pass then tints the blade with the water it is cutting through instead of being
  * erased by it.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class SlashWorldRenderer {
 
     private static final int[] CURSED_BLADE = {18, 24, 34};
