@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import net.minecraft.client.Minecraft;
+
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -24,11 +26,8 @@ public final class SlashCutEffectRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
-        Metades.desenhar(event.getPoseStack(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+    public static void onRenderLevel(RenderLevelStageEvent.AfterEntities event) {
+        Metades.desenhar(event.getPoseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
     @SubscribeEvent

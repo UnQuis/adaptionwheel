@@ -20,32 +20,32 @@ public final class AdaptionWheelAPI {
     }
 
     public static boolean isWearingWheel(Player player) {
-        return !player.level().isClientSide && AdaptionEvents.isWearingWheel(player);
+        return !player.level().isClientSide() && AdaptionEvents.isWearingWheel(player);
     }
 
     public static int getLevel(Player player, String concept) {
-        if (player.level().isClientSide || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+        if (player.level().isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return 0;
         }
         return AdaptionEvents.dataOf(sp).level(concept);
     }
 
     public static boolean isAdapted(Player player, String concept) {
-        if (player.level().isClientSide || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+        if (player.level().isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return false;
         }
         return AdaptionEvents.dataOf(sp).isAdapted(concept);
     }
 
     public static int getAdaptCount(Player player) {
-        if (player.level().isClientSide || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+        if (player.level().isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return 0;
         }
         return AdaptionEvents.dataOf(sp).getAdaptCount();
     }
 
     public static List<String> getActiveTasks(Player player) {
-        if (player.level().isClientSide || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+        if (player.level().isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return List.of();
         }
         return AdaptionEvents.dataOf(sp).tasks.stream().map(t -> t.concept).toList();

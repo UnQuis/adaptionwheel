@@ -1,12 +1,11 @@
 package ru.adaptionwheel.test;
 
+import net.minecraft.network.chat.Component;
+
 import java.util.HashMap;
 import java.util.List;
 
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.CombatFistTiers;
 import ru.adaptionwheel.category.FistTiers;
@@ -31,23 +30,19 @@ public class CombatFistTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void fiveStagesOfEight(GameTestHelper helper) {
 
-        helper.assertTrue(CombatFistTiers.TIER_COUNT == 5,
-                "the punching fist must be a five stage ladder, got " + CombatFistTiers.TIER_COUNT);
-        helper.assertTrue(CombatFistTiers.TIER_COUNT == FistTiers.TIER_COUNT,
-                "the two fists must have the same number of stages, or \"stage N\" means two"
-                        + " different materials depending on which row you read");
+        helper.assertTrue(CombatFistTiers.TIER_COUNT == 5, Component.literal("the punching fist must be a five stage ladder, got " + CombatFistTiers.TIER_COUNT));
+        helper.assertTrue(CombatFistTiers.TIER_COUNT == FistTiers.TIER_COUNT, Component.literal("the two fists must have the same number of stages, or \"stage N\" means two"
+                        + " different materials depending on which row you read"));
 
         java.util.Set<String> names = new java.util.HashSet<>();
         for (int t = 0; t < CombatFistTiers.TIER_COUNT; t++) {
             String concept = CombatFistTiers.concept(t);
-            helper.assertTrue(names.add(concept), "duplicate stage concept at index " + t);
+            helper.assertTrue(names.add(concept), Component.literal("duplicate stage concept at index " + t));
             helper.assertTrue(CombatFistTiers.color(t) != CombatFistTiers.color((t + 1)
-                    % CombatFistTiers.TIER_COUNT),
-                    "adjacent stages share a colour at index " + t + ", so the bar cannot show a"
-                            + " material change");
+                    % CombatFistTiers.TIER_COUNT), Component.literal("adjacent stages share a colour at index " + t + ", so the bar cannot show a"
+                            + " material change"));
         }
-        helper.assertTrue(PlayerAdaption.MAX_LEVEL == 8,
-                "a stage is eight levels, got " + PlayerAdaption.MAX_LEVEL);
+        helper.assertTrue(PlayerAdaption.MAX_LEVEL == 8, Component.literal("a stage is eight levels, got " + PlayerAdaption.MAX_LEVEL));
         helper.succeed();
     }
 
@@ -65,13 +60,10 @@ public class CombatFistTests {
         data.levels.put(CombatFistTiers.concept(1), 1);
         data.invalidateAdaptCount();
 
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.currentTier(data) == 1,
-                "with wood maxed and stone at level 1, the player is a Stone fighter, got tier "
-                        + ru.adaptionwheel.server.MartialArts.currentTier(data));
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.isMaxed(data, 0),
-                "wood must still read as maxed, so the handover does not erase what was earned");
-        helper.assertTrue(!ru.adaptionwheel.server.MartialArts.isMaxed(data, 1),
-                "stone at level 1 must not read as maxed");
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.currentTier(data) == 1, Component.literal("with wood maxed and stone at level 1, the player is a Stone fighter, got tier "
+                        + ru.adaptionwheel.server.MartialArts.currentTier(data)));
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.isMaxed(data, 0), Component.literal("wood must still read as maxed, so the handover does not erase what was earned"));
+        helper.assertTrue(!ru.adaptionwheel.server.MartialArts.isMaxed(data, 1), Component.literal("stone at level 1 must not read as maxed"));
         helper.succeed();
     }
 
@@ -90,25 +82,20 @@ public class CombatFistTests {
         int max = PlayerAdaption.MAX_LEVEL;
 
         // The breaking fist crosses at level 0: the row has already moved to the new material.
-        helper.assertTrue(FistTiers.showsHandover(0, true, false),
-                "the breaking fist must split on the level 0 row of the material it just reached");
-        helper.assertTrue(!FistTiers.showsHandover(0, false, false),
-                "level 0 with nothing maxed before it is a fresh ladder, not a handover");
+        helper.assertTrue(FistTiers.showsHandover(0, true, false), Component.literal("the breaking fist must split on the level 0 row of the material it just reached"));
+        helper.assertTrue(!FistTiers.showsHandover(0, false, false), Component.literal("level 0 with nothing maxed before it is a fresh ladder, not a handover"));
 
         // The punching fist crosses at level 8, while the next material is still untouched.
-        helper.assertTrue(FistTiers.showsHandover(max, false, true),
-                "the punching fist must split on the last level of the material it is leaving");
-        helper.assertTrue(!FistTiers.showsHandover(max, true, false),
-                "a finished ladder has no next material to hand over to and must not split");
+        helper.assertTrue(FistTiers.showsHandover(max, false, true), Component.literal("the punching fist must split on the last level of the material it is leaving"));
+        helper.assertTrue(!FistTiers.showsHandover(max, true, false), Component.literal("a finished ladder has no next material to hand over to and must not split"));
 
         // Every level strictly inside a stage is not a boundary, whatever its neighbours are.
         for (int level = 1; level < max; level++) {
             for (boolean previousMaxed : new boolean[] {false, true}) {
                 for (boolean nextUntrained : new boolean[] {false, true}) {
-                    helper.assertTrue(!FistTiers.showsHandover(level, previousMaxed, nextUntrained),
-                            "level " + level + " split the bar (previousMaxed=" + previousMaxed
+                    helper.assertTrue(!FistTiers.showsHandover(level, previousMaxed, nextUntrained), Component.literal("level " + level + " split the bar (previousMaxed=" + previousMaxed
                                     + ", nextUntrained=" + nextUntrained + "); only the levels on"
-                                    + " either side of a material boundary may split");
+                                    + " either side of a material boundary may split"));
                 }
             }
         }
@@ -117,12 +104,10 @@ public class CombatFistTests {
         int splits = 0;
         for (int tier = 1; tier < CombatFistTiers.TIER_COUNT; tier++) {
             helper.assertTrue(CombatFistTiers.showsHandover(0, true, false)
-                            == FistTiers.showsHandover(0, true, false),
-                    "the two fists must agree about the handover");
+                            == FistTiers.showsHandover(0, true, false), Component.literal("the two fists must agree about the handover"));
             splits += FistTiers.showsHandover(0, true, false) ? 1 : 0;
         }
-        helper.assertTrue(splits == CombatFistTiers.TIER_COUNT - 1,
-                "expected one handover per material boundary, got " + splits);
+        helper.assertTrue(splits == CombatFistTiers.TIER_COUNT - 1, Component.literal("expected one handover per material boundary, got " + splits));
         helper.succeed();
     }
 
@@ -140,14 +125,12 @@ public class CombatFistTests {
         double diamond = AdaptionConfig.fistDamageTierMultiplier(3);
         double netherite = AdaptionConfig.fistDamageTierMultiplier(4);
 
-        helper.assertTrue(perAdaptation > 0.05,
-                "damagePerAdaptation is " + perAdaptation + ": at that value even 150 adaptations"
+        helper.assertTrue(perAdaptation > 0.05, Component.literal("damagePerAdaptation is " + perAdaptation + ": at that value even 150 adaptations"
                         + " stay below the Diamond stage multiplier of " + diamond
-                        + ", which makes the adapt count decorative");
-        helper.assertTrue(1 + 100 * perAdaptation >= netherite,
-                "at 100 adaptations the multiplier is only x"
+                        + ", which makes the adapt count decorative"));
+        helper.assertTrue(1 + 100 * perAdaptation >= netherite, Component.literal("at 100 adaptations the multiplier is only x"
                         + String.format("%.1f", 1 + 100 * perAdaptation) + ", below Netherite's x"
-                        + netherite + "; a well-developed wheel should reach the top stage on breadth");
+                        + netherite + "; a well-developed wheel should reach the top stage on breadth"));
         helper.succeed();
     }
 
@@ -166,11 +149,9 @@ public class CombatFistTests {
         data.levels.put(CombatFistTiers.concept(0), PlayerAdaption.MAX_LEVEL);
         data.invalidateAdaptCount();
 
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.currentTier(data) == 0,
-                "the stage reached is still Wood, which is permanent");
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(data) == 1,
-                "but the kills being trained are Stone's, got tier "
-                        + ru.adaptionwheel.server.MartialArts.trainingTier(data));
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.currentTier(data) == 0, Component.literal("the stage reached is still Wood, which is permanent"));
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(data) == 1, Component.literal("but the kills being trained are Stone's, got tier "
+                        + ru.adaptionwheel.server.MartialArts.trainingTier(data)));
 
         // A finished ladder has nothing to hand over to.
         PlayerAdaption done = empty();
@@ -178,20 +159,17 @@ public class CombatFistTests {
             done.levels.put(CombatFistTiers.concept(t), PlayerAdaption.MAX_LEVEL);
         }
         done.invalidateAdaptCount();
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(data) != -1,
-                "an unfinished ladder still has a stage to train");
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(data) != -1, Component.literal("an unfinished ladder still has a stage to train"));
         helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(done)
-                        == CombatFistTiers.TIER_COUNT - 1,
-                "Netherite maxed is the end of the ladder, so there is no stage after it, got "
-                        + ru.adaptionwheel.server.MartialArts.trainingTier(done));
+                        == CombatFistTiers.TIER_COUNT - 1, Component.literal("Netherite maxed is the end of the ladder, so there is no stage after it, got "
+                        + ru.adaptionwheel.server.MartialArts.trainingTier(done)));
 
         // An unfinished stage trains itself.
         PlayerAdaption mid = empty();
         mid.levels.put(CombatFistTiers.concept(2), 4);
         mid.invalidateAdaptCount();
-        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(mid) == 2,
-                "Iron at level 4 is still being trained, got "
-                        + ru.adaptionwheel.server.MartialArts.trainingTier(mid));
+        helper.assertTrue(ru.adaptionwheel.server.MartialArts.trainingTier(mid) == 2, Component.literal("Iron at level 4 is still being trained, got "
+                        + ru.adaptionwheel.server.MartialArts.trainingTier(mid)));
         helper.succeed();
     }
 
@@ -212,23 +190,20 @@ public class CombatFistTests {
             String concept = CombatFistTiers.concept(t);
             int resolved = ru.adaptionwheel.category.Concepts.color(concept);
             int expected = CombatFistTiers.color(t);
-            helper.assertTrue(resolved == expected,
-                    concept + " resolved to " + Integer.toHexString(resolved)
+            helper.assertTrue(resolved == expected, Component.literal(concept + " resolved to " + Integer.toHexString(resolved)
                             + " instead of its material colour " + Integer.toHexString(expected)
                             + "; anything equal to the generic combat colour means the lookup missed"
-                            + " this stage");
+                            + " this stage"));
             seen.add(resolved);
 
             // The breaking fist's ladder must resolve the same way, or the two rows disagree.
             int breaking = ru.adaptionwheel.category.Concepts.color(
                     ru.adaptionwheel.category.FistTiers.concept(t));
-            helper.assertTrue(breaking == ru.adaptionwheel.category.FistTiers.color(t),
-                    "the breaking fist's " + ru.adaptionwheel.category.FistTiers.concept(t)
-                            + " resolved to " + Integer.toHexString(breaking));
+            helper.assertTrue(breaking == ru.adaptionwheel.category.FistTiers.color(t), Component.literal("the breaking fist's " + ru.adaptionwheel.category.FistTiers.concept(t)
+                            + " resolved to " + Integer.toHexString(breaking)));
         }
-        helper.assertTrue(seen.size() == CombatFistTiers.TIER_COUNT,
-                "five stages but only " + seen.size() + " distinct colours, so two materials look"
-                        + " identical and the split cannot show a change");
+        helper.assertTrue(seen.size() == CombatFistTiers.TIER_COUNT, Component.literal("five stages but only " + seen.size() + " distinct colours, so two materials look"
+                        + " identical and the split cannot show a change"));
         helper.succeed();
     }
 

@@ -23,7 +23,7 @@ public final class SkillIssueHandler {
 
     @SubscribeEvent
     public static void onArrowLoose(ArrowLooseEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
         }
         if (!AdaptionConfig.ENABLE_COMBAT.get() || !AdaptionEvents.isWearingWheel(player)) {
@@ -41,7 +41,7 @@ public final class SkillIssueHandler {
                 || arrow.tickCount > 400) {
             return;
         }
-        if (!(arrow.getOwner() instanceof ServerPlayer shooter) || shooter.level().isClientSide) {
+        if (!(arrow.getOwner() instanceof ServerPlayer shooter) || shooter.level().isClientSide()) {
             return;
         }
         if (!AdaptionConfig.SKILL_ISSUE_ENABLED.get()

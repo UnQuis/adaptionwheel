@@ -369,7 +369,7 @@ public final class Concepts {
     private static Component debuffName(String effectPath) {
         ResourceLocation id = ResourceLocation.tryParse(effectPath);
         if (id != null && BuiltInRegistries.MOB_EFFECT.containsKey(id)) {
-            return Component.translatable(BuiltInRegistries.MOB_EFFECT.get(id).getDescriptionId());
+            return Component.translatableWithFallback(id.toLanguageKey("effect"), id.getPath());
         }
         return Component.literal(effectPath);
     }
@@ -377,7 +377,7 @@ public final class Concepts {
     private static Component entityName(String entityPart, String suffix) {
         ResourceLocation id = ResourceLocation.tryParse(entityPart);
         if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
-            return Component.translatable(BuiltInRegistries.ENTITY_TYPE.get(id).getDescriptionId()).append(suffix);
+            return Component.translatableWithFallback(id.toLanguageKey("entity"), id.getPath()).append(suffix);
         }
         return Component.literal(entityPart).append(suffix);
     }

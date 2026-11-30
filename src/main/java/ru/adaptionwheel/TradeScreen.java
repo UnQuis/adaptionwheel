@@ -2,6 +2,9 @@ package ru.adaptionwheel;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -111,7 +114,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
             Component why = menu.selectedConcept() == null
                     ? Component.translatable("adaptionwheel.gui.select_first")
                     : Component.translatable("adaptionwheel.gui.not_enough_levels");
-            g.renderTooltip(this.font, why, mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, java.util.List.of(why.getVisualOrderText()), mouseX, mouseY);
         }
     }
 
@@ -374,10 +377,13 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
 
         if (button != 0) {
-            return super.mouseClicked(mx, my, button);
+            return super.mouseClicked(event, doubled);
         }
         if (within(mx, my, this.leftPos + TradeMenu.BUTTON_X, this.topPos + TradeMenu.BUTTON_Y,
                 TradeMenu.BUTTON_W, TradeMenu.BUTTON_H)) {
@@ -404,22 +410,28 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
             }
             return true;
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
         if (draggingScroller) {
             dragScrollerTo(my);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double mx = event.x();
+        double my = event.y();
+        int button = event.button();
         draggingScroller = false;
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(event);
     }
 
     @Override

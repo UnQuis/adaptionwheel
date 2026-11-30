@@ -1,9 +1,8 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.network.chat.Component;
+
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.category.AdaptionCategory;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.category.FistTiers;
@@ -25,10 +24,9 @@ public class SynergyTests {
     public static void nothingIsActiveOnAnEmptyWheel(GameTestHelper helper) {
         PlayerAdaption data = empty();
         for (Synergies.Synergy synergy : Synergies.ALL) {
-            helper.assertTrue(!Synergies.satisfied(data, synergy),
-                    synergy.id() + " must not be satisfied by an empty adaptation set");
+            helper.assertTrue(!Synergies.satisfied(data, synergy), Component.literal(synergy.id() + " must not be satisfied by an empty adaptation set"));
         }
-        helper.assertTrue(Synergies.activeIds(data).isEmpty(), "an empty set yields no synergies");
+        helper.assertTrue(Synergies.activeIds(data).isEmpty(), Component.literal("an empty set yields no synergies"));
         helper.succeed();
     }
 
@@ -52,9 +50,8 @@ public class SynergyTests {
                     data.levels.put(concrete, 1);
                 }
             }
-            helper.assertTrue(Synergies.satisfied(data, synergy),
-                    synergy.id() + " is not satisfied by exactly its own requirements ("
-                            + synergy.requires() + ")");
+            helper.assertTrue(Synergies.satisfied(data, synergy), Component.literal(synergy.id() + " is not satisfied by exactly its own requirements ("
+                            + synergy.requires() + ")"));
         }
         helper.succeed();
     }
@@ -81,25 +78,21 @@ public class SynergyTests {
         PlayerAdaption data = empty();
         data.levels.put(Concepts.ENV_VOID, 1);
         data.levels.put(Concepts.existence("minecraft:wither"), 1);
-        helper.assertTrue(Synergies.satisfied(data, Synergies.UNMAKER),
-                "Env_Void plus one boss must light Unmaker");
+        helper.assertTrue(Synergies.satisfied(data, Synergies.UNMAKER), Component.literal("Env_Void plus one boss must light Unmaker"));
 
         PlayerAdaption other = empty();
         other.levels.put(Concepts.ENV_VOID, 1);
         other.levels.put(Concepts.existence("someothermod:the_final_boss"), 1);
-        helper.assertTrue(Synergies.satisfied(other, Synergies.UNMAKER),
-                "a modded boss must satisfy an Existence requirement just as a vanilla one does");
+        helper.assertTrue(Synergies.satisfied(other, Synergies.UNMAKER), Component.literal("a modded boss must satisfy an Existence requirement just as a vanilla one does"));
 
         PlayerAdaption alone = empty();
         alone.levels.put(Concepts.ENV_VOID, 1);
-        helper.assertTrue(!Synergies.satisfied(alone, Synergies.UNMAKER),
-                "Env_Void alone must not satisfy Unmaker");
+        helper.assertTrue(!Synergies.satisfied(alone, Synergies.UNMAKER), Component.literal("Env_Void alone must not satisfy Unmaker"));
 
         PlayerAdaption unrelated = empty();
         unrelated.levels.put(Concepts.ENV_VOID, 1);
         unrelated.levels.put(Concepts.type(AdaptionCategory.MAGIC), PlayerAdaption.MAX_LEVEL);
-        helper.assertTrue(!Synergies.satisfied(unrelated, Synergies.UNMAKER),
-                "an unrelated concept must not satisfy an Existence requirement");
+        helper.assertTrue(!Synergies.satisfied(unrelated, Synergies.UNMAKER), Component.literal("an unrelated concept must not satisfy an Existence requirement"));
         helper.succeed();
     }
 
@@ -109,14 +102,11 @@ public class SynergyTests {
         data.adapted.add(Concepts.ENV_FIRE);
         data.adapted.add(Concepts.MUTATION_THERMAL);
         data.levels.put(FistTiers.concept(2), PlayerAdaption.MAX_LEVEL - 1);
-        helper.assertTrue(Synergies.satisfied(data, Synergies.ASHWALKER),
-                "Ashwalker does not require a fist, so it must already be active");
-        helper.assertTrue(!Synergies.satisfied(data, Synergies.GOLIATH),
-                "Goliath needs a maxed fist, and the fist is one short");
+        helper.assertTrue(Synergies.satisfied(data, Synergies.ASHWALKER), Component.literal("Ashwalker does not require a fist, so it must already be active"));
+        helper.assertTrue(!Synergies.satisfied(data, Synergies.GOLIATH), Component.literal("Goliath needs a maxed fist, and the fist is one short"));
 
         data.levels.put(FistTiers.concept(2), PlayerAdaption.MAX_LEVEL);
-        helper.assertTrue(Synergies.satisfied(data, Synergies.GOLIATH),
-                "Goliath must light once the fist is actually maxed");
+        helper.assertTrue(Synergies.satisfied(data, Synergies.GOLIATH), Component.literal("Goliath must light once the fist is actually maxed"));
         helper.succeed();
     }
 
@@ -124,14 +114,12 @@ public class SynergyTests {
     public static void idsAreUniqueAndResolvable(GameTestHelper helper) {
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (Synergies.Synergy synergy : Synergies.ALL) {
-            helper.assertTrue(seen.add(synergy.id()), "duplicate synergy id " + synergy.id());
-            helper.assertTrue(Synergies.byId(synergy.id()) == synergy,
-                    synergy.id() + " does not resolve back to itself");
-            helper.assertTrue(!synergy.requires().isEmpty(),
-                    synergy.id() + " has no requirements, so it is always on");
-            helper.assertTrue(!synergy.blurb().isBlank(), synergy.id() + " has no blurb");
+            helper.assertTrue(seen.add(synergy.id()), Component.literal("duplicate synergy id " + synergy.id()));
+            helper.assertTrue(Synergies.byId(synergy.id()) == synergy, Component.literal(synergy.id() + " does not resolve back to itself"));
+            helper.assertTrue(!synergy.requires().isEmpty(), Component.literal(synergy.id() + " has no requirements, so it is always on"));
+            helper.assertTrue(!synergy.blurb().isBlank(), Component.literal(synergy.id() + " has no blurb"));
         }
-        helper.assertTrue(Synergies.byId("nope") == null, "an unknown id must not resolve");
+        helper.assertTrue(Synergies.byId("nope") == null, Component.literal("an unknown id must not resolve"));
         helper.succeed();
     }
 }

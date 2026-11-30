@@ -1,5 +1,8 @@
 package ru.adaptionwheel.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -174,15 +177,15 @@ public class CursedSlashProjectile extends Projectile {
     }
 
     @Override
-    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        damage = tag.getFloat("Damage");
-        maxHits = tag.getInt("MaxHits");
-        entityData.set(ROLL, tag.getFloat("Roll"));
+        damage = tag.getFloatOr("Damage", 0f);
+        maxHits = tag.getIntOr("MaxHits", 1);
+        entityData.set(ROLL, tag.getFloatOr("Roll", 0f));
     }
 
     @Override
-    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Roll", entityData.get(ROLL));
         tag.putFloat("Damage", damage);

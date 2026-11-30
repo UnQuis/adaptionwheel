@@ -56,11 +56,11 @@ final class WheelUi {
     }
 
     static Component mono(ResourceLocation font, String text) {
-        return Component.literal(text).withStyle(style -> style.withFont(font));
+        return Component.literal(text).withStyle(style -> style.withFont(new net.minecraft.network.chat.FontDescription.Resource(font)));
     }
 
     static Component mono(ResourceLocation font, Component text) {
-        return text.copy().withStyle(style -> style.withFont(font));
+        return text.copy().withStyle(style -> style.withFont(new net.minecraft.network.chat.FontDescription.Resource(font)));
     }
 
     static void text(GuiGraphics graphics, Font font, ResourceLocation fontId, String text,
@@ -251,11 +251,11 @@ final class WheelUi {
             return;
         }
         float scale = size / 16f;
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 1f);
-        graphics.pose().scale(scale, scale, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
         graphics.renderItem(stack, 0, 0);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     static void dashedVertical(GuiGraphics graphics, int x, int y, int height, int color) {

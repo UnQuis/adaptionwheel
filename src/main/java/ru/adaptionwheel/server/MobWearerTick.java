@@ -41,7 +41,7 @@ public final class MobWearerTick {
         if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
             return;
         }
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return;
         }
 
@@ -109,7 +109,7 @@ public final class MobWearerTick {
         // it BEFORE the drop event runs. Without this, everything since the last 1 Hz save dies with
         // the mob, which looks exactly like losing a trained wheel.
         var stack = ru.adaptionwheel.item.MahoragaWheelItem.equippedWheel(entity);
-        if (stack != null && !entity.level().isClientSide) {
+        if (stack != null && !entity.level().isClientSide()) {
             AdaptionEvents.saveToStack(stack, Wearers.data(entity));
         }
         if (SEEN_WEARERS.remove(entity.getUUID())) {

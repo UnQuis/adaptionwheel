@@ -11,7 +11,7 @@ public class WheelTotemBlock extends Block {
     public static final double RANGE = 6.0D;
 
     public WheelTotemBlock() {
-        super(ModBlocks.base(MapColor.COLOR_RED, 4.0F, 8.0F).lightLevel(state -> 5));
+        super(ModBlocks.base("wheel_totem", MapColor.COLOR_RED, 4.0F, 8.0F).lightLevel(state -> 5));
     }
 
     public static boolean isTotem(BlockState state) {

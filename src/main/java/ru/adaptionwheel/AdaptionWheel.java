@@ -108,11 +108,16 @@ public class AdaptionWheel {
                     ru.adaptionwheel.client.CacheScreen::new);
         }
 
-        @SubscribeEvent
-        public static void onRegisterShaders(
-                net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
 
-            ru.adaptionwheel.client.DimensionImpactFX.register(event);
+
+        @SubscribeEvent
+        public static void onSpawnPlacements(
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+            event.register(ru.adaptionwheel.entity.ModEntities.DISCIPLE.get(),
+                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> true,
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
 
         @SubscribeEvent

@@ -20,7 +20,7 @@ public final class DomainTriggers {
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player)
-                || player.level().isClientSide) {
+                || player.level().isClientSide()) {
             return;
         }
         if (!AdaptionConfig.ENABLE_MINING.get() || !AdaptionEvents.isWearingWheel(player)) {
@@ -47,7 +47,7 @@ public final class DomainTriggers {
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
-                || player.level().isClientSide) {
+                || player.level().isClientSide()) {
             return;
         }
         if (!AdaptionConfig.ENABLE_COMBAT.get() || !AdaptionEvents.isWearingWheel(player)) {
@@ -61,7 +61,7 @@ public final class DomainTriggers {
     @SubscribeEvent
     public static void onShieldBlock(LivingShieldBlockEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
-                || player.level().isClientSide) {
+                || player.level().isClientSide()) {
             return;
         }
         if (!AdaptionConfig.ENABLE_COMBAT.get() || !AdaptionEvents.isWearingWheel(player)) {

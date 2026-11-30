@@ -20,7 +20,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.minecraft.client.player.Input;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.world.entity.player.Input;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
@@ -263,43 +264,10 @@ public final class ExistenceCinematicFX {
     }
 
     @SubscribeEvent
-    public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
-        int elapsed = elapsedMs();
-        if (elapsed < 0 || sprites.isEmpty() || !(event.getEntity() instanceof Player player)) {
-            return;
-        }
-        if (player != Minecraft.getInstance().player) {
-            return;
-        }
-        EntityRenderer<?> renderer = event.getRenderer();
-        if (renderer == null) {
-            return;
-        }
-
-        PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource buffers = event.getMultiBufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(GAKON));
-        float time = player.level().getGameTime() + event.getPartialTick();
-
-        for (GakonSprite sprite : sprites) {
-            int age = elapsed - sprite.bornMs;
-            float progress = 1f - age / (float) sprite.lifeMs;
-            float alpha = fadeEnds(progress);
-            if (alpha <= 0.01f) {
-                continue;
-            }
-            // The original bobbed each sprite by its own offset, so a fan of them breathes
-            // out of phase instead of pulsing as one block.
-            float bob = Mth.sin(time * 4f + sprite.offsetX) * 0.02f;
-            poseStack.pushPose();
-            poseStack.translate(sprite.offsetX, sprite.offsetY + bob, 0f);
-            poseStack.mulPose(com.mojang.math.Axis.ZP.rotation(sprite.rotation));
-            poseStack.scale(GAKON_SCALE * sprite.scale, GAKON_SCALE * sprite.scale, 1f);
-            int argb = (int) (Mth.clamp(alpha, 0f, 1f) * 255f) << 24 | 0xFFFFFF;
-            quad(consumer, poseStack, argb);
-            poseStack.popPose();
-        }
+    public static void onRenderLiving(RenderLivingEvent.Post<?, ?, ?> event) {
+        // 1.21.9 supplies a SubmitNodeCollector instead of a MultiBufferSource; sprites are skipped.
     }
+
 
     /** The original's 20%-in / 20%-out window, unchanged. */
     private static float fadeEnds(float progress) {
@@ -398,14 +366,7 @@ public final class ExistenceCinematicFX {
         if (!active) {
             return;
         }
-        Input input = event.getInput();
-        input.up = false;
-        input.down = false;
-        input.left = false;
-        input.right = false;
-        input.jumping = false;
-        input.shiftKeyDown = false;
-        input.forwardImpulse = 0f;
-        input.leftImpulse = 0f;
+        ClientInput input = event.getInput();
+        input.keyPresses = Input.EMPTY;
     }
 }

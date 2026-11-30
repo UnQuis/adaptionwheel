@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.menu.TradeMenu;
 
@@ -40,11 +40,11 @@ public record TradeActionPayload(Action action, int value) implements CustomPack
     }
 
     public static void select(int index) {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.SELECT, index));
+        ClientPacketDistributor.sendToServer(new TradeActionPayload(Action.SELECT, index));
     }
 
     public static void exchange() {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
+        ClientPacketDistributor.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
     }
 
     public static void handle(TradeActionPayload payload, ServerPlayer player) {

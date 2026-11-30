@@ -1,11 +1,10 @@
 package ru.adaptionwheel.test;
 
+import net.minecraft.network.chat.Component;
+
 import io.netty.buffer.Unpooled;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -37,8 +36,7 @@ public class DiveGateTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void nothingAdaptedMeansNoDive(GameTestHelper helper) {
         PlayerAdaption data = new PlayerAdaption();
-        helper.assertTrue(!DiveAbility.unlocked(data),
-                "a wheel with no fall and no flight adaptation must not unlock Dive");
+        helper.assertTrue(!DiveAbility.unlocked(data), Component.literal("a wheel with no fall and no flight adaptation must not unlock Dive"));
         helper.succeed();
     }
 
@@ -46,11 +44,11 @@ public class DiveGateTests {
     public static void eitherOfTheTwoAdaptationsIsEnough(GameTestHelper helper) {
         PlayerAdaption fall = new PlayerAdaption();
         fall.adapted.add(Concepts.ENV_FALL);
-        helper.assertTrue(DiveAbility.unlocked(fall), "Env_FallDamage alone must unlock Dive");
+        helper.assertTrue(DiveAbility.unlocked(fall), Component.literal("Env_FallDamage alone must unlock Dive"));
 
         PlayerAdaption flight = new PlayerAdaption();
         flight.adapted.add(Concepts.MUTATION_FLIGHT);
-        helper.assertTrue(DiveAbility.unlocked(flight), "Mutation_Flight alone must unlock Dive");
+        helper.assertTrue(DiveAbility.unlocked(flight), Component.literal("Mutation_Flight alone must unlock Dive"));
         helper.succeed();
     }
 
@@ -58,15 +56,13 @@ public class DiveGateTests {
     public static void switchingTheAdaptationOffClosesTheGate(GameTestHelper helper) {
         PlayerAdaption data = new PlayerAdaption();
         data.adapted.add(Concepts.ENV_FALL);
-        helper.assertTrue(DiveAbility.unlocked(data), "test setup: the gate must be open first");
+        helper.assertTrue(DiveAbility.unlocked(data), Component.literal("test setup: the gate must be open first"));
 
         data.toggleEnabled(Concepts.ENV_FALL);
 
-        helper.assertTrue(data.isAdapted(Concepts.ENV_FALL),
-                "switching off must not forget the adaptation itself");
-        helper.assertTrue(!DiveAbility.unlocked(data),
-                "a switched-off fall adaptation still unlocked Dive, which is the ability card "
-                        + "appearing for an adaptation the player turned off");
+        helper.assertTrue(data.isAdapted(Concepts.ENV_FALL), Component.literal("switching off must not forget the adaptation itself"));
+        helper.assertTrue(!DiveAbility.unlocked(data), Component.literal("a switched-off fall adaptation still unlocked Dive, which is the ability card "
+                        + "appearing for an adaptation the player turned off"));
         helper.succeed();
     }
 
@@ -83,10 +79,8 @@ public class DiveGateTests {
         AdaptionSyncPayload.STREAM_CODEC.encode(buf, original);
         AdaptionSyncPayload decoded = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
 
-        helper.assertTrue(decoded.abilities().equals(List.of(DiveAbility.ID)),
-                "the synced ability list did not survive the codec: " + decoded.abilities());
-        helper.assertTrue(decoded.disabled().equals(List.of(Concepts.MUTATION_FLIGHT)),
-                "the disabled list did not survive alongside it: " + decoded.disabled());
+        helper.assertTrue(decoded.abilities().equals(List.of(DiveAbility.ID)), Component.literal("the synced ability list did not survive the codec: " + decoded.abilities()));
+        helper.assertTrue(decoded.disabled().equals(List.of(Concepts.MUTATION_FLIGHT)), Component.literal("the disabled list did not survive alongside it: " + decoded.disabled()));
         helper.succeed();
     }
 
@@ -103,9 +97,8 @@ public class DiveGateTests {
         AdaptionSyncPayload.STREAM_CODEC.encode(buf, decoded);
         AdaptionSyncPayload roundTripped = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
 
-        helper.assertTrue(roundTripped.abilities().isEmpty(),
-                "an empty ability list came back non-empty, which would draw a card the server never "
-                        + "unlocked");
+        helper.assertTrue(roundTripped.abilities().isEmpty(), Component.literal("an empty ability list came back non-empty, which would draw a card the server never "
+                        + "unlocked"));
         helper.succeed();
     }
 }

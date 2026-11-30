@@ -134,8 +134,8 @@ public class DiscipleEntity extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide && !this.isInvulnerableTo(source)) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableTo(level, source)) {
             String type = source.typeHolder().getRegisteredName();
             if (type != null) {
                 this.resistance = nextResistance(this.resistance, type.equals(this.adaptedTo));
@@ -148,7 +148,7 @@ public class DiscipleEntity extends Monster {
                 }
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     private void announceAdapting(String damageType) {
@@ -173,7 +173,7 @@ public class DiscipleEntity extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && this.tickCount % 20 == 0) {
+        if (!this.level().isClientSide() && this.tickCount % 20 == 0) {
             rescale();
         }
     }

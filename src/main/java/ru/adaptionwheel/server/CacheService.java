@@ -169,7 +169,7 @@ public final class CacheService {
                 return false;
             }
         }
-        return !inventory.offhand.get(0).isEmpty();
+        return !inventory.getItem(net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND).isEmpty();
     }
 
     public static int slotX(int column) {

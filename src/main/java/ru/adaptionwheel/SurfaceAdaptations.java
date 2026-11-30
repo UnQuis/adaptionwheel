@@ -79,7 +79,7 @@ public final class SurfaceAdaptations {
     }
 
     public static int conceptLevel(LivingEntity entity, String concept) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             // Only the local player has a client mirror. A mob is never rendered through it, so it
             // answers zero instead of borrowing whichever player happens to be in the client.
             return entity instanceof Player ? ClientChecks.level(concept) : 0;
@@ -92,7 +92,7 @@ public final class SurfaceAdaptations {
     }
 
     public static boolean wearingWheel(LivingEntity entity) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return entity instanceof Player && ru.adaptionwheel.client.ClientAdaption.wearingWheel;
         }
         return AdaptionEvents.isWearingWheel(entity);
@@ -103,7 +103,7 @@ public final class SurfaceAdaptations {
             // The two fists are player progression; a mob has neither ladder.
             return -1;
         }
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             // Mirror the server branch exactly: this is an EFFECT (it feeds FistMastery.breakSpeed),
             // so the switch is applied here. ClientAdaption.fistTier() itself stays raw because the
             // HUD row must keep showing a switched-off stage. Without these gates the client kept
@@ -153,7 +153,7 @@ public final class SurfaceAdaptations {
         if (!(entity instanceof Player player)) {
             return false;
         }
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return ru.adaptionwheel.client.ClientAdaption.instabreakActive;
         }
         return player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
@@ -161,7 +161,7 @@ public final class SurfaceAdaptations {
     }
 
     private static boolean has(LivingEntity entity, String concept) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             // The client mirror follows the local player only; a mob has no mirror to read.
             return entity instanceof Player && ClientChecks.has(concept);
         }

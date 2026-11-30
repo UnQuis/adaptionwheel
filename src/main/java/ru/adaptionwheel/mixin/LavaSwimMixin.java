@@ -51,7 +51,7 @@ public abstract class LavaSwimMixin {
     @Inject(method = "travel", at = @At("HEAD"))
     private void adaptionwheel$sinkInLava(Vec3 input, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!LavaSwimming.active(self) || !self.level().isClientSide
+        if (!LavaSwimming.active(self) || !self.level().isClientSide()
                 || !self.isShiftKeyDown() || self.isPassenger()
                 || self.isSpectator() || self.isNoGravity()) {
             return;

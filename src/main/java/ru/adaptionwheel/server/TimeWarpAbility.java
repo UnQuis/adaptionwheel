@@ -257,7 +257,9 @@ public final class TimeWarpAbility {
                     Entity target = state.level.getEntity(hit.getKey());
                     if (target instanceof LivingEntity living && living.isAlive()) {
                         PendingHit pending = hit.getValue();
-                        if (living.hurt(source.damageSources().playerAttack(source), pending.damage())) {
+                        float before = living.getHealth();
+                        living.hurt(source.damageSources().playerAttack(source), pending.damage());
+                        if (living.getHealth() < before) {
                             // Damage is authoritative; this only carries the impact sound to clients.
                             PacketDistributor.sendToPlayersNear(state.level, null,
                                     living.getX(), living.getY(), living.getZ(), 64.0,
@@ -294,7 +296,7 @@ public final class TimeWarpAbility {
         PENDING_EXPLOSIONS.computeIfAbsent(owner, key -> new ArrayList<>()).add(new PendingExplosion(
                 new Vec3(centre.x(), centre.y(), centre.z()), explosion.radius(),
                 explosion.getDirectSourceEntity(),
-                explosion.interactsWithBlocks() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
+                explosion.shouldAffectBlocklikeEntities() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
     }
 
     public static void onServerTick(ServerTickEvent.Pre event) {
@@ -440,7 +442,7 @@ public final class TimeWarpAbility {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (applying || event.getEntity().level().isClientSide) {
+        if (applying || event.getEntity().level().isClientSide()) {
             return;
         }
         LivingEntity target = event.getEntity();

@@ -200,18 +200,18 @@ public final class CacheOverlay {
         ItemStack carried = minecraft.player == null ? ItemStack.EMPTY
                 : minecraft.player.containerMenu.getCarried();
         if (!carried.isEmpty()) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0f, 0f, 232f);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0f, 0f);
             graphics.renderItem(carried, event.getMouseX() - 8, event.getMouseY() - 8);
             graphics.renderItemDecorations(minecraft.font, carried,
                     event.getMouseX() - 8, event.getMouseY() - 8);
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
 
         if (hovered >= 0) {
             ItemStack stack = ClientCache.get(hovered);
             if (!stack.isEmpty()) {
-                graphics.renderTooltip(minecraft.font, stack, event.getMouseX(), event.getMouseY());
+                graphics.setTooltipForNextFrame(minecraft.font, net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft, stack).stream().map(c -> c.getVisualOrderText()).toList(), event.getMouseX(), event.getMouseY());
             }
         }
     }
@@ -236,7 +236,7 @@ public final class CacheOverlay {
         // Buttons 0 and 1 are the two the server understands; anything else (middle, extra) is
         // swallowed rather than falling through to vanilla as a click on the world.
         if (event.getButton() == 0 || event.getButton() == 1) {
-            CacheClickPayload.send(index, event.getButton(), Screen.hasShiftDown());
+            CacheClickPayload.send(index, event.getButton(), Minecraft.getInstance().hasShiftDown());
         }
         event.setCanceled(true);
     }

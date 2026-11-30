@@ -80,8 +80,8 @@ public final class TimeWarpAfterimages {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || GHOSTS.isEmpty()) {
+    public static void onRenderLevel(RenderLevelStageEvent.AfterEntities event) {
+        if (GHOSTS.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

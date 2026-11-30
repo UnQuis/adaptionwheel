@@ -1,9 +1,8 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.network.chat.Component;
+
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ObjMesh;
 
@@ -41,22 +40,18 @@ public class ObjMeshTests {
     public static void theShippedWheelParses(GameTestHelper helper) {
         ObjMesh mesh = shipped();
 
-        helper.assertTrue(mesh != null,
-                "the wheel OBJ is not readable from the classpath at " + WHEEL_OBJ
-                        + " -- the renderer would silently fall back to the old 25-cube model");
+        helper.assertTrue(mesh != null, Component.literal("the wheel OBJ is not readable from the classpath at " + WHEEL_OBJ
+                        + " -- the renderer would silently fall back to the old 25-cube model"));
         if (mesh == null) {
             return;
         }
 
-        helper.assertTrue(mesh.faceCount() >= 1000,
-                "the shipped wheel has at least a thousand faces; parsed " + mesh.faceCount()
-                        + ", which means the parser stopped early");
-        helper.assertTrue(mesh.triangleCount() >= mesh.faceCount(),
-                "every face must yield at least one triangle: " + mesh.faceCount() + " faces became "
-                        + mesh.triangleCount() + " triangles, so n-gons are being dropped");
-        helper.assertTrue(mesh.radius() > 0.4f && mesh.radius() < 0.9f,
-                "the wheel is authored at roughly 0.66 blocks radius; parsed " + mesh.radius()
-                        + ", which would size it wrongly against wheelModelScale");
+        helper.assertTrue(mesh.faceCount() >= 1000, Component.literal("the shipped wheel has at least a thousand faces; parsed " + mesh.faceCount()
+                        + ", which means the parser stopped early"));
+        helper.assertTrue(mesh.triangleCount() >= mesh.faceCount(), Component.literal("every face must yield at least one triangle: " + mesh.faceCount() + " faces became "
+                        + mesh.triangleCount() + " triangles, so n-gons are being dropped"));
+        helper.assertTrue(mesh.radius() > 0.4f && mesh.radius() < 0.9f, Component.literal("the wheel is authored at roughly 0.66 blocks radius; parsed " + mesh.radius()
+                        + ", which would size it wrongly against wheelModelScale"));
 
         helper.succeed();
     }
@@ -69,7 +64,7 @@ public class ObjMeshTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theMeshIsCentredOnItsBoundingBox(GameTestHelper helper) {
         ObjMesh mesh = shipped();
-        helper.assertTrue(mesh != null, "the wheel OBJ must load before its centring can be checked");
+        helper.assertTrue(mesh != null, Component.literal("the wheel OBJ must load before its centring can be checked"));
         if (mesh == null) {
             return;
         }
@@ -86,13 +81,10 @@ public class ObjMeshTests {
             maxZ = Math.max(maxZ, corners[i + 2]);
         }
 
-        helper.assertTrue(Math.abs(minX + maxX) < 1.0e-3f,
-                "the mesh must be centred on x, but its bounds sum to " + (minX + maxX));
-        helper.assertTrue(Math.abs(minY + maxY) < 1.0e-3f,
-                "the mesh must be centred on y, but its bounds sum to " + (minY + maxY)
-                        + " -- the file's origin is on its bottom face");
-        helper.assertTrue(Math.abs(minZ + maxZ) < 1.0e-3f,
-                "the mesh must be centred on z, but its bounds sum to " + (minZ + maxZ));
+        helper.assertTrue(Math.abs(minX + maxX) < 1.0e-3f, Component.literal("the mesh must be centred on x, but its bounds sum to " + (minX + maxX)));
+        helper.assertTrue(Math.abs(minY + maxY) < 1.0e-3f, Component.literal("the mesh must be centred on y, but its bounds sum to " + (minY + maxY)
+                        + " -- the file's origin is on its bottom face"));
+        helper.assertTrue(Math.abs(minZ + maxZ) < 1.0e-3f, Component.literal("the mesh must be centred on z, but its bounds sum to " + (minZ + maxZ)));
 
         helper.succeed();
     }
@@ -108,13 +100,12 @@ public class ObjMeshTests {
                 f -4 -3 -2 -1
                 """);
 
-        helper.assertTrue(mesh != null, "a quad with negative indices must parse");
+        helper.assertTrue(mesh != null, Component.literal("a quad with negative indices must parse"));
         if (mesh == null) {
             return;
         }
-        helper.assertTrue(mesh.faceCount() == 1, "one f line is one face, got " + mesh.faceCount());
-        helper.assertTrue(mesh.triangleCount() == 2,
-                "a quad must become two triangles, got " + mesh.triangleCount());
+        helper.assertTrue(mesh.faceCount() == 1, Component.literal("one f line is one face, got " + mesh.faceCount()));
+        helper.assertTrue(mesh.triangleCount() == 2, Component.literal("a quad must become two triangles, got " + mesh.triangleCount()));
 
         helper.succeed();
     }
@@ -135,14 +126,13 @@ public class ObjMeshTests {
                 f 1 2 4
                 """);
 
-        helper.assertTrue(mesh != null, "a degenerate face must not take the whole file down");
+        helper.assertTrue(mesh != null, Component.literal("a degenerate face must not take the whole file down"));
         if (mesh == null) {
             return;
         }
 
         for (float value : mesh.corners()) {
-            helper.assertTrue(Float.isFinite(value),
-                    "a degenerate face produced a non-finite value (" + value + "); the wheel would vanish");
+            helper.assertTrue(Float.isFinite(value), Component.literal("a degenerate face produced a non-finite value (" + value + "); the wheel would vanish"));
         }
 
         helper.succeed();
@@ -168,7 +158,7 @@ public class ObjMeshTests {
                 f 1 2 3 4
                 """);
 
-        helper.assertTrue(mesh != null, "a quad must parse before its packing can be checked");
+        helper.assertTrue(mesh != null, Component.literal("a quad must parse before its packing can be checked"));
         if (mesh == null) {
             return;
         }
@@ -177,12 +167,10 @@ public class ObjMeshTests {
         float[] quads = mesh.quadCorners();
         int trianglesInMesh = mesh.triangleCount();
 
-        helper.assertTrue(quads.length == trianglesInMesh * 4 * ObjMesh.STRIDE,
-                "a QUADS buffer needs four corners per triangle: " + trianglesInMesh
+        helper.assertTrue(quads.length == trianglesInMesh * 4 * ObjMesh.STRIDE, Component.literal("a QUADS buffer needs four corners per triangle: " + trianglesInMesh
                         + " triangles produced " + quads.length + " floats, expected "
-                        + (trianglesInMesh * 4 * ObjMesh.STRIDE));
-        helper.assertTrue(mesh.quadCorners() == quads,
-                "the quad view is built once and cached; rebuilding it per frame is the cost this avoids");
+                        + (trianglesInMesh * 4 * ObjMesh.STRIDE)));
+        helper.assertTrue(mesh.quadCorners() == quads, Component.literal("the quad view is built once and cached; rebuilding it per frame is the cost this avoids"));
 
         for (int triangle = 0; triangle < trianglesInMesh; triangle++) {
             int triBase = triangle * 3 * ObjMesh.STRIDE;
@@ -191,17 +179,15 @@ public class ObjMeshTests {
                 for (int element = 0; element < ObjMesh.STRIDE; element++) {
                     float expected = triangles[triBase + corner * ObjMesh.STRIDE + element];
                     float actual = quads[quadBase + corner * ObjMesh.STRIDE + element];
-                    helper.assertTrue(expected == actual,
-                            "triangle " + triangle + " corner " + corner + " element " + element
-                                    + " must survive the repack: " + expected + " became " + actual);
+                    helper.assertTrue(expected == actual, Component.literal("triangle " + triangle + " corner " + corner + " element " + element
+                                    + " must survive the repack: " + expected + " became " + actual));
                 }
             }
             for (int element = 0; element < ObjMesh.STRIDE; element++) {
                 float third = quads[quadBase + 2 * ObjMesh.STRIDE + element];
                 float fourth = quads[quadBase + 3 * ObjMesh.STRIDE + element];
-                helper.assertTrue(third == fourth,
-                        "the fourth corner must repeat the third, or the quad is not degenerate and "
-                                + "the GPU draws a sliver: element " + element + " is " + third + " vs " + fourth);
+                helper.assertTrue(third == fourth, Component.literal("the fourth corner must repeat the third, or the quad is not degenerate and "
+                                + "the GPU draws a sliver: element " + element + " is " + third + " vs " + fourth));
             }
         }
 
@@ -219,7 +205,7 @@ public class ObjMeshTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theShippedWheelCarriesTextureCoordinates(GameTestHelper helper) {
         ObjMesh mesh = shipped();
-        helper.assertTrue(mesh != null, "the wheel OBJ must load before its UVs can be checked");
+        helper.assertTrue(mesh != null, Component.literal("the wheel OBJ must load before its UVs can be checked"));
         if (mesh == null) {
             return;
         }
@@ -235,19 +221,16 @@ public class ObjMeshTests {
             minV = Math.min(minV, corners[i + 4]);
             maxV = Math.max(maxV, corners[i + 4]);
             float nx = corners[i + 5], ny = corners[i + 6], nz = corners[i + 7];
-            helper.assertTrue(Math.abs(nx * nx + ny * ny + nz * nz - 1.0f) < 1.0e-3f,
-                    "a normal that is not unit length skews the diffuse and specular terms: " + nx + ", " + ny + ", " + nz);
+            helper.assertTrue(Math.abs(nx * nx + ny * ny + nz * nz - 1.0f) < 1.0e-3f, Component.literal("a normal that is not unit length skews the diffuse and specular terms: " + nx + ", " + ny + ", " + nz));
             if (Math.abs(nx - firstNx) > 1.0e-3f || Math.abs(ny - firstNy) > 1.0e-3f || Math.abs(nz - firstNz) > 1.0e-3f) {
                 distinctNormals++;
             }
         }
 
-        helper.assertTrue(maxU - minU > 0.5f && maxV - minV > 0.5f,
-                "the wheel's UVs span only " + (maxU - minU) + " x " + (maxV - minV) + "; the parts are "
+        helper.assertTrue(maxU - minU > 0.5f && maxV - minV > 0.5f, Component.literal("the wheel's UVs span only " + (maxU - minU) + " x " + (maxV - minV) + "; the parts are "
                         + "authored over the full 0..1 tile, so a collapsed range means the export dropped them "
-                        + "and the whole wheel samples one texel");
-        helper.assertTrue(distinctNormals > 0,
-                "every corner shares one normal, so the spheres cannot be smooth -- the file lost its vn lines");
+                        + "and the whole wheel samples one texel"));
+        helper.assertTrue(distinctNormals > 0, Component.literal("every corner shares one normal, so the spheres cannot be smooth -- the file lost its vn lines"));
 
         helper.succeed();
     }
@@ -263,16 +246,15 @@ public class ObjMeshTests {
                 f 1 2 3 4
                 """);
 
-        helper.assertTrue(mesh != null, "a plain quad must parse");
+        helper.assertTrue(mesh != null, Component.literal("a plain quad must parse"));
         if (mesh == null) {
             return;
         }
         for (int i = 0; i < mesh.corners().length; i += ObjMesh.STRIDE) {
             helper.assertTrue(mesh.corners()[i + 8] == 1.0f
                             && mesh.corners()[i + 9] == 1.0f
-                            && mesh.corners()[i + 10] == 1.0f,
-                    "a corner with no colour in the file must be white, or every untextured mesh drawn "
-                            + "through this reader turns black");
+                            && mesh.corners()[i + 10] == 1.0f, Component.literal("a corner with no colour in the file must be white, or every untextured mesh drawn "
+                            + "through this reader turns black"));
         }
 
         helper.succeed();
@@ -304,7 +286,7 @@ public class ObjMeshTests {
                 f 2 6 7 3
                 """);
 
-        helper.assertTrue(mesh != null, "a cube must parse");
+        helper.assertTrue(mesh != null, Component.literal("a cube must parse"));
         if (mesh == null) {
             return;
         }
@@ -316,10 +298,9 @@ public class ObjMeshTests {
             float cy = (corners[i + 1] + corners[i + 1 + ObjMesh.STRIDE] + corners[i + 1 + 2 * ObjMesh.STRIDE]) / 3.0f;
             float cz = (corners[i + 2] + corners[i + 2 + ObjMesh.STRIDE] + corners[i + 2 + 2 * ObjMesh.STRIDE]) / 3.0f;
             float dot = nx * cx + ny * cy + nz * cz;
-            helper.assertTrue(dot > 0.0f,
-                    "the normal of the face centred at (" + cx + ", " + cy + ", " + cz + ") points "
+            helper.assertTrue(dot > 0.0f, Component.literal("the normal of the face centred at (" + cx + ", " + cy + ", " + cz + ") points "
                             + "towards the middle of the cube: " + dot + ". The winding is being read "
-                            + "backwards, so every mesh drawn through this reader is lit from inside.");
+                            + "backwards, so every mesh drawn through this reader is lit from inside."));
         }
 
         helper.succeed();
@@ -335,29 +316,24 @@ public class ObjMeshTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theOrbitalWheelParsesWithMaterialIds(GameTestHelper helper) {
         ObjMesh mesh = load(ORBITAL_OBJ);
-        helper.assertTrue(mesh != null,
-                "orbital OBJ is not readable from the classpath at " + ORBITAL_OBJ
-                        + " -- the skin renderer would silently draw nothing");
+        helper.assertTrue(mesh != null, Component.literal("orbital OBJ is not readable from the classpath at " + ORBITAL_OBJ
+                        + " -- the skin renderer would silently draw nothing"));
         if (mesh == null) {
             return;
         }
 
-        helper.assertTrue(mesh.triangleCount() >= 50000,
-                "the orbital ring includes the realised Geometry Nodes detail (~59k triangles); parsed "
+        helper.assertTrue(mesh.triangleCount() >= 50000, Component.literal("the orbital ring includes the realised Geometry Nodes detail (~59k triangles); parsed "
                         + mesh.triangleCount() + ", which means a re-export dropped the Bezier-circle instances "
-                        + "and left only the three plain toruses");
-        helper.assertTrue(mesh.radius() > 0,
-                "the orbital OBJ must have a horizontal extent, but its radius is " + mesh.radius());
+                        + "and left only the three plain toruses"));
+        helper.assertTrue(mesh.radius() > 0, Component.literal("the orbital OBJ must have a horizontal extent, but its radius is " + mesh.radius()));
 
         boolean found0 = false, foundHalf = false, found1 = false;
         float[] corners = mesh.corners();
         for (int i = 0; i < corners.length; i += ObjMesh.STRIDE) {
             float nx = corners[i + 5], ny = corners[i + 6], nz = corners[i + 7];
-            helper.assertTrue(Float.isFinite(nx) && Float.isFinite(ny) && Float.isFinite(nz),
-                    "an orbital corner has a non-finite normal: " + nx + ", " + ny + ", " + nz);
+            helper.assertTrue(Float.isFinite(nx) && Float.isFinite(ny) && Float.isFinite(nz), Component.literal("an orbital corner has a non-finite normal: " + nx + ", " + ny + ", " + nz));
             float r = corners[i + 8], g = corners[i + 9], b = corners[i + 10];
-            helper.assertTrue(g == 0.0f && b == 0.0f,
-                    "the material id lives in red only; found green " + g + " and blue " + b);
+            helper.assertTrue(g == 0.0f && b == 0.0f, Component.literal("the material id lives in red only; found green " + g + " and blue " + b));
             if (Math.abs(r - 0.0f) < 0.01f) {
                 found0 = true;
             } else if (Math.abs(r - 0.5f) < 0.01f) {
@@ -365,23 +341,21 @@ public class ObjMeshTests {
             } else if (Math.abs(r - 1.0f) < 0.01f) {
                 found1 = true;
             } else {
-                helper.assertTrue(false, "an orbital corner has material id " + r
-                        + ", expected one of 0, 0.5 or 1");
+                helper.assertTrue(false, Component.literal("an orbital corner has material id " + r
+                        + ", expected one of 0, 0.5 or 1"));
             }
         }
-        helper.assertTrue(found0 && foundHalf && found1,
-                "all three material ids must survive the export; found 0=" + found0
-                        + " 0.5=" + foundHalf + " 1=" + found1);
+        helper.assertTrue(found0 && foundHalf && found1, Component.literal("all three material ids must survive the export; found 0=" + found0
+                        + " 0.5=" + foundHalf + " 1=" + found1));
 
         // The original wheel has no colour attribute in the file, so it must still read as white.
         ObjMesh dharma = shipped();
-        helper.assertTrue(dharma != null, "the shipped wheel must load before its colours can be re-checked");
+        helper.assertTrue(dharma != null, Component.literal("the shipped wheel must load before its colours can be re-checked"));
         if (dharma != null) {
             for (int i = 0; i < dharma.corners().length; i += ObjMesh.STRIDE) {
                 float r = dharma.corners()[i + 8], g = dharma.corners()[i + 9], b = dharma.corners()[i + 10];
-                helper.assertTrue(r == 1.0f && g == 1.0f && b == 1.0f,
-                        "the shipped wheel carries no vertex colours, so every corner must be white; got "
-                                + r + ", " + g + ", " + b);
+                helper.assertTrue(r == 1.0f && g == 1.0f && b == 1.0f, Component.literal("the shipped wheel carries no vertex colours, so every corner must be white; got "
+                                + r + ", " + g + ", " + b));
             }
         }
 
@@ -397,7 +371,7 @@ public class ObjMeshTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theOrbitalIdsSurviveQuadPacking(GameTestHelper helper) {
         ObjMesh mesh = load(ORBITAL_OBJ);
-        helper.assertTrue(mesh != null, "the orbital OBJ must load before its quad packing can be checked");
+        helper.assertTrue(mesh != null, Component.literal("the orbital OBJ must load before its quad packing can be checked"));
         if (mesh == null) {
             return;
         }
@@ -433,15 +407,12 @@ public class ObjMeshTests {
             }
         }
 
-        helper.assertTrue(lost == 0,
-                "quad packing changed or dropped the material id on " + lost + " corners; every shell "
-                        + "would draw as the same material");
-        helper.assertTrue(repeated == 0,
-                "the fourth corner must duplicate the third on all " + mesh.triangleCount()
-                        + " triangles, but " + repeated + " differ");
-        helper.assertTrue(found0 && foundHalf && found1,
-                "quads must still carry all three ids; found 0=" + found0 + " 0.5=" + foundHalf
-                        + " 1=" + found1);
+        helper.assertTrue(lost == 0, Component.literal("quad packing changed or dropped the material id on " + lost + " corners; every shell "
+                        + "would draw as the same material"));
+        helper.assertTrue(repeated == 0, Component.literal("the fourth corner must duplicate the third on all " + mesh.triangleCount()
+                        + " triangles, but " + repeated + " differ"));
+        helper.assertTrue(found0 && foundHalf && found1, Component.literal("quads must still carry all three ids; found 0=" + found0 + " 0.5=" + foundHalf
+                        + " 1=" + found1));
 
         helper.succeed();
     }
@@ -456,8 +427,7 @@ public class ObjMeshTests {
     public static void binaryMatchesTextParserOnFixture(GameTestHelper helper) {
         ObjMesh text = loadText("/models/fixture.obj");
         byte[] binary = bytes("/models/fixture.bin");
-        helper.assertTrue(text != null && binary != null,
-                "the FRRB fixture resources (/models/fixture.obj and .bin) must be on the test classpath");
+        helper.assertTrue(text != null && binary != null, Component.literal("the FRRB fixture resources (/models/fixture.obj and .bin) must be on the test classpath"));
         if (text == null || binary == null) {
             return;
         }
@@ -466,34 +436,29 @@ public class ObjMeshTests {
         try {
             parsed = ObjMesh.parseBinary(binary);
         } catch (IOException e) {
-            helper.assertTrue(false, "the valid FRRB fixture must parse: " + e.getMessage());
+            helper.assertTrue(false, Component.literal("the valid FRRB fixture must parse: " + e.getMessage()));
             return;
         }
 
-        helper.assertTrue(parsed != null, "parseBinary returned null for a valid fixture");
+        helper.assertTrue(parsed != null, Component.literal("parseBinary returned null for a valid fixture"));
         if (parsed == null) {
             return;
         }
-        helper.assertTrue(parsed.triangleCount() == text.triangleCount(),
-                "binary has " + parsed.triangleCount() + " triangles, text has " + text.triangleCount());
-        helper.assertTrue(parsed.faceCount() == text.faceCount(),
-                "binary has " + parsed.faceCount() + " faces, text has " + text.faceCount());
+        helper.assertTrue(parsed.triangleCount() == text.triangleCount(), Component.literal("binary has " + parsed.triangleCount() + " triangles, text has " + text.triangleCount()));
+        helper.assertTrue(parsed.faceCount() == text.faceCount(), Component.literal("binary has " + parsed.faceCount() + " faces, text has " + text.faceCount()));
         helper.assertTrue(Math.abs(parsed.radius() - text.radius()) < 1.0e-6f
-                        && Math.abs(parsed.height() - text.height()) < 1.0e-6f,
-                "radius/height must come from the metadata layer, not be recomputed: "
-                        + parsed.radius() + "/" + parsed.height() + " vs " + text.radius() + "/" + text.height());
+                        && Math.abs(parsed.height() - text.height()) < 1.0e-6f, Component.literal("radius/height must come from the metadata layer, not be recomputed: "
+                        + parsed.radius() + "/" + parsed.height() + " vs " + text.radius() + "/" + text.height()));
 
         float[] expected = text.corners();
         float[] actual = parsed.corners();
-        helper.assertTrue(expected.length == actual.length, "corner arrays differ in length");
+        helper.assertTrue(expected.length == actual.length, Component.literal("corner arrays differ in length"));
         for (int i = 0; i < Math.min(expected.length, actual.length); i += ObjMesh.STRIDE) {
             for (int element = 0; element < 8; element++) {
-                helper.assertTrue(Math.abs(expected[i + element] - actual[i + element]) < 1.0e-6f,
-                        "corner " + (i / ObjMesh.STRIDE) + " element " + element + ": text "
-                                + expected[i + element] + " vs binary " + actual[i + element]);
+                helper.assertTrue(Math.abs(expected[i + element] - actual[i + element]) < 1.0e-6f, Component.literal("corner " + (i / ObjMesh.STRIDE) + " element " + element + ": text "
+                                + expected[i + element] + " vs binary " + actual[i + element]));
             }
-            helper.assertTrue(actual[i + 8] == 1.0f,
-                    "the fixture's material id must survive as the exact float 1.0, got " + actual[i + 8]);
+            helper.assertTrue(actual[i + 8] == 1.0f, Component.literal("the fixture's material id must survive as the exact float 1.0, got " + actual[i + 8]));
         }
 
         helper.succeed();
@@ -511,35 +476,30 @@ public class ObjMeshTests {
         try {
             mesh = ObjMesh.parseBinary(binary);
         } catch (IOException e) {
-            helper.assertTrue(false, "a valid one-triangle FRRB must parse: " + e.getMessage());
+            helper.assertTrue(false, Component.literal("a valid one-triangle FRRB must parse: " + e.getMessage()));
             return;
         }
-        helper.assertTrue(mesh != null && mesh.corners().length >= ObjMesh.STRIDE,
-                "the one-triangle FRRB must produce at least one corner");
+        helper.assertTrue(mesh != null && mesh.corners().length >= ObjMesh.STRIDE, Component.literal("the one-triangle FRRB must produce at least one corner"));
         if (mesh == null || mesh.corners().length < ObjMesh.STRIDE) {
             return;
         }
 
         float[] corner = mesh.corners();
-        helper.assertTrue(corner[8] == 0.5f,
-                "data4.x = 0.5f must decode to exactly 0.5, got " + corner[8]
-                        + " -- quantising it through the packed colour would break the shader's material bucket");
-        helper.assertTrue(corner[9] == 1.0f && corner[10] == 1.0f,
-                "packed white RGBA (0xFFFFFFFF, a NaN float) must decode to green/blue 1.0/1.0 via "
-                        + "Float.floatToRawIntBits, got " + corner[9] + "/" + corner[10]);
+        helper.assertTrue(corner[8] == 0.5f, Component.literal("data4.x = 0.5f must decode to exactly 0.5, got " + corner[8]
+                        + " -- quantising it through the packed colour would break the shader's material bucket"));
+        helper.assertTrue(corner[9] == 1.0f && corner[10] == 1.0f, Component.literal("packed white RGBA (0xFFFFFFFF, a NaN float) must decode to green/blue 1.0/1.0 via "
+                        + "Float.floatToRawIntBits, got " + corner[9] + "/" + corner[10]));
         for (float value : corner) {
-            helper.assertTrue(Float.isFinite(value),
-                    "no NaN from the packed colour may leak into a corner, got " + value);
+            helper.assertTrue(Float.isFinite(value), Component.literal("no NaN from the packed colour may leak into a corner, got " + value));
         }
 
         // A genuinely white corner (dharma/soe have no colour attribute): material id 1.0 plus the
         // NaN packed bits must give 1.0/1.0/1.0, not a dark or garbled tint.
         try {
             float[] white = ObjMesh.parseBinary(oneTriangleBin(0xFFFFFFFF, 1.0f)).corners();
-            helper.assertTrue(white[8] == 1.0f && white[9] == 1.0f && white[10] == 1.0f,
-                    "packed white must decode to 1.0/1.0/1.0, got " + white[8] + "/" + white[9] + "/" + white[10]);
+            helper.assertTrue(white[8] == 1.0f && white[9] == 1.0f && white[10] == 1.0f, Component.literal("packed white must decode to 1.0/1.0/1.0, got " + white[8] + "/" + white[9] + "/" + white[10]));
         } catch (IOException e) {
-            helper.assertTrue(false, "a white one-triangle FRRB must parse: " + e.getMessage());
+            helper.assertTrue(false, Component.literal("a white one-triangle FRRB must parse: " + e.getMessage()));
         }
 
         helper.succeed();
@@ -570,10 +530,9 @@ public class ObjMeshTests {
     private static void expectBad(GameTestHelper helper, byte[] bytes, String field) {
         try {
             ObjMesh.parseBinary(bytes);
-            helper.assertTrue(false, "a corrupt FRRB with a bad " + field + " must throw IOException");
+            helper.assertTrue(false, Component.literal("a corrupt FRRB with a bad " + field + " must throw IOException"));
         } catch (IOException e) {
-            helper.assertTrue(e.getMessage() != null && e.getMessage().contains(field),
-                    "the rejection of a bad " + field + " must name that field, got: " + e.getMessage());
+            helper.assertTrue(e.getMessage() != null && e.getMessage().contains(field), Component.literal("the rejection of a bad " + field + " must name that field, got: " + e.getMessage()));
         }
     }
 

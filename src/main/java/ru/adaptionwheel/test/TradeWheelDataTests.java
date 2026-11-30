@@ -1,10 +1,9 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.network.chat.Component;
+
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.item.ModItems;
@@ -44,16 +43,12 @@ public class TradeWheelDataTests {
         PlayerAdaption elsewhere = new PlayerAdaption();
 
         PlayerAdaption read = AdaptionEvents.readFrom(stack);
-        helper.assertTrue(read.level("Type_Magic") == PlayerAdaption.MAX_LEVEL,
-                "a fed wheel must report its own Type_Magic, got " + read.level("Type_Magic"));
-        helper.assertTrue(read.level("Contact_minecraft:zombie") == PlayerAdaption.MAX_LEVEL,
-                "and its own Contact_minecraft:zombie");
-        helper.assertTrue(read.isAdapted("Env_Void"), "and its own one-time adaptations");
-        helper.assertTrue(read.kills("Drop_NPC_minecraft:chicken") == 40,
-                "and its own kill counts, which is what a drop-rate adaptation is derived from");
-        helper.assertTrue(read != elsewhere,
-                "readFrom must hand back a detached state; sharing one would put two wheels' data"
-                        + " in the same object");
+        helper.assertTrue(read.level("Type_Magic") == PlayerAdaption.MAX_LEVEL, Component.literal("a fed wheel must report its own Type_Magic, got " + read.level("Type_Magic")));
+        helper.assertTrue(read.level("Contact_minecraft:zombie") == PlayerAdaption.MAX_LEVEL, Component.literal("and its own Contact_minecraft:zombie"));
+        helper.assertTrue(read.isAdapted("Env_Void"), Component.literal("and its own one-time adaptations"));
+        helper.assertTrue(read.kills("Drop_NPC_minecraft:chicken") == 40, Component.literal("and its own kill counts, which is what a drop-rate adaptation is derived from"));
+        helper.assertTrue(read != elsewhere, Component.literal("readFrom must hand back a detached state; sharing one would put two wheels' data"
+                        + " in the same object"));
         helper.succeed();
     }
 
@@ -66,30 +61,25 @@ public class TradeWheelDataTests {
         AdaptionEvents.saveToStack(stack, fed);
 
         PlayerAdaption after = AdaptionEvents.readFrom(stack);
-        helper.assertTrue(after.level("Type_WITHER") == PlayerAdaption.MAX_LEVEL,
-                "the adaptation just bought must be on the wheel");
+        helper.assertTrue(after.level("Type_WITHER") == PlayerAdaption.MAX_LEVEL, Component.literal("the adaptation just bought must be on the wheel"));
         for (String concept : EXISTING) {
-            helper.assertTrue(after.level(concept) == PlayerAdaption.MAX_LEVEL,
-                    concept + " was on the wheel before the purchase and must still be there;"
-                            + " losing it was the reported bug");
+            helper.assertTrue(after.level(concept) == PlayerAdaption.MAX_LEVEL, Component.literal(concept + " was on the wheel before the purchase and must still be there;"
+                            + " losing it was the reported bug"));
         }
-        helper.assertTrue(after.isAdapted("Env_Void"),
-                "and the one-time adaptations survive too, not just the leveled ones");
-        helper.assertTrue(after.kills("Drop_NPC_minecraft:chicken") == 40,
-                "and the kill counts, since a drop-rate adaptation is derived from them");
-        helper.assertTrue(after.getAdaptCount() == EXISTING.size() + 2,
-                "the wheel's adapt count must have grown by exactly one, got " + after.getAdaptCount());
+        helper.assertTrue(after.isAdapted("Env_Void"), Component.literal("and the one-time adaptations survive too, not just the leveled ones"));
+        helper.assertTrue(after.kills("Drop_NPC_minecraft:chicken") == 40, Component.literal("and the kill counts, since a drop-rate adaptation is derived from them"));
+        helper.assertTrue(after.getAdaptCount() == EXISTING.size() + 2, Component.literal("the wheel's adapt count must have grown by exactly one, got " + after.getAdaptCount()));
         helper.succeed();
     }
 
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void anEmptySlotIsAnEmptyState(GameTestHelper helper) {
         PlayerAdaption read = AdaptionEvents.readFrom(ItemStack.EMPTY);
-        helper.assertTrue(read.getAdaptCount() == 0, "nothing fed, nothing adapted");
-        helper.assertTrue(read.level("Type_Magic") == 0, "and no levels invented out of thin air");
+        helper.assertTrue(read.getAdaptCount() == 0, Component.literal("nothing fed, nothing adapted"));
+        helper.assertTrue(read.level("Type_Magic") == 0, Component.literal("and no levels invented out of thin air"));
 
         PlayerAdaption bare = AdaptionEvents.readFrom(new ItemStack(ModItems.MAHORAGA_WHEEL.get()));
-        helper.assertTrue(bare.getAdaptCount() == 0, "a fresh wheel starts empty, not corrupt");
+        helper.assertTrue(bare.getAdaptCount() == 0, Component.literal("a fresh wheel starts empty, not corrupt"));
         helper.succeed();
     }
 
@@ -108,19 +98,13 @@ public class TradeWheelDataTests {
         onWheel.invalidateAdaptCount();
         ru.adaptionwheel.data.WheelData.fromPlayer(onWheel).loadInto(attachment);
 
-        helper.assertTrue(attachment.level("Type_Magic") == PlayerAdaption.MAX_LEVEL,
-                "a grant made while the wheel was off must survive equipping it; loadInto used to clear"
-                        + " every collection first, which silently threw those adaptations away");
-        helper.assertTrue(attachment.isAdapted("Mutation_Flight"),
-                "and Mutation_Flight with them, which is why Flight never took effect");
-        helper.assertTrue(attachment.isAdapted("Debuff_minecraft:levitation"),
-                "and the levitation adaptation, the third of Flight's conditions");
-        helper.assertTrue(attachment.kills("Drop_NPC_minecraft:chicken") == 12,
-                "and the kill counts, which a Drop_NPC_ level is derived from");
-        helper.assertTrue(attachment.level("Contact_minecraft:phantom") == PlayerAdaption.MAX_LEVEL,
-                "while what the wheel itself carried comes across too");
-        helper.assertTrue(attachment.isAdapted("Env_Void"),
-                "including its one-time adaptations");
+        helper.assertTrue(attachment.level("Type_Magic") == PlayerAdaption.MAX_LEVEL, Component.literal("a grant made while the wheel was off must survive equipping it; loadInto used to clear"
+                        + " every collection first, which silently threw those adaptations away"));
+        helper.assertTrue(attachment.isAdapted("Mutation_Flight"), Component.literal("and Mutation_Flight with them, which is why Flight never took effect"));
+        helper.assertTrue(attachment.isAdapted("Debuff_minecraft:levitation"), Component.literal("and the levitation adaptation, the third of Flight's conditions"));
+        helper.assertTrue(attachment.kills("Drop_NPC_minecraft:chicken") == 12, Component.literal("and the kill counts, which a Drop_NPC_ level is derived from"));
+        helper.assertTrue(attachment.level("Contact_minecraft:phantom") == PlayerAdaption.MAX_LEVEL, Component.literal("while what the wheel itself carried comes across too"));
+        helper.assertTrue(attachment.isAdapted("Env_Void"), Component.literal("including its one-time adaptations"));
         helper.succeed();
     }
 
@@ -140,11 +124,9 @@ public class TradeWheelDataTests {
         weaker.invalidateAdaptCount();
         ru.adaptionwheel.data.WheelData.fromPlayer(weaker).loadInto(attachment);
 
-        helper.assertTrue(attachment.level("Type_Magic") == 7,
-                "a merge takes the higher level, so handing a wheel over cannot walk a concept backwards,"
-                        + " got " + attachment.level("Type_Magic"));
-        helper.assertTrue(attachment.kills("Drop_NPC_minecraft:zombie") == 30,
-                "kill counts must not fall either, or a Drop_NPC_ adaptation would regress");
+        helper.assertTrue(attachment.level("Type_Magic") == 7, Component.literal("a merge takes the higher level, so handing a wheel over cannot walk a concept backwards,"
+                        + " got " + attachment.level("Type_Magic")));
+        helper.assertTrue(attachment.kills("Drop_NPC_minecraft:zombie") == 30, Component.literal("kill counts must not fall either, or a Drop_NPC_ adaptation would regress"));
         int envLava = 0;
         int total = 0;
         for (ru.adaptionwheel.data.AdaptionTask task : attachment.tasks) {
@@ -153,10 +135,9 @@ public class TradeWheelDataTests {
             }
             total++;
         }
-        helper.assertTrue(envLava == 1,
-                "one analysis per concept, or the same task completes twice and pays out twice;"
-                        + " found " + envLava);
-        helper.assertTrue(total == 2, "and the task the wheel carried is still added, got " + total);
+        helper.assertTrue(envLava == 1, Component.literal("one analysis per concept, or the same task completes twice and pays out twice;"
+                        + " found " + envLava));
+        helper.assertTrue(total == 2, Component.literal("and the task the wheel carried is still added, got " + total));
         helper.succeed();
     }
 
@@ -164,14 +145,13 @@ public class TradeWheelDataTests {
     public static void theKillsADropPurchasePaysForAreTheOnesTheTableAsksFor(GameTestHelper helper) {
         int max = PlayerAdaption.MAX_LEVEL;
         int wanted = (int) Math.ceil(ru.adaptionwheel.config.AdaptionConfig.lootKills(max));
-        helper.assertTrue(wanted > 0, "maxing a drop-rate adaptation must cost some kills, got " + wanted);
+        helper.assertTrue(wanted > 0, Component.literal("maxing a drop-rate adaptation must cost some kills, got " + wanted));
 
         PlayerAdaption fed = AdaptionEvents.readFrom(ItemStack.EMPTY);
         fed.killCounts.merge("Drop_NPC_minecraft:zombie", wanted, Integer::sum);
         helper.assertTrue(ru.adaptionwheel.config.AdaptionConfig.dropLevelFromKills(fed.kills(
-                        "Drop_NPC_minecraft:zombie")) == max,
-                "paying those kills must reach max through the ordinary rule, or the altar would be"
-                        + " inventing a second way to reach the same number");
+                        "Drop_NPC_minecraft:zombie")) == max, Component.literal("paying those kills must reach max through the ordinary rule, or the altar would be"
+                        + " inventing a second way to reach the same number"));
         helper.succeed();
     }
 }

@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.FistMastery;
 
@@ -24,7 +24,7 @@ public record FistInstabreakPayload(boolean active) implements CustomPacketPaylo
     }
 
     public static void send(boolean active) {
-        PacketDistributor.sendToServer(new FistInstabreakPayload(active));
+        ClientPacketDistributor.sendToServer(new FistInstabreakPayload(active));
     }
 
     public static void handle(FistInstabreakPayload payload, ServerPlayer player) {

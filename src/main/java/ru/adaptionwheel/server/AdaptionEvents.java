@@ -389,13 +389,13 @@ public class AdaptionEvents {
         if (data.lastVoidRescueTick != Long.MIN_VALUE && now - data.lastVoidRescueTick < 20) {
             return;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         var random = player.getRandom();
         for (int attempt = 0; attempt < 16; attempt++) {
             double x = player.getX() + (random.nextDouble() - 0.5D) * 32.0D;
             double z = player.getZ() + (random.nextDouble() - 0.5D) * 32.0D;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-            if (y <= level.getMinBuildHeight() + 1) {
+            if (y <= level.getMinY() + 1) {
                 continue;
             }
             BlockPos pos = BlockPos.containing(x, y, z);
@@ -412,15 +412,15 @@ public class AdaptionEvents {
 
         // A void world has no surface to find. Fall back to the shared spawn, which is the one
         // position the game guarantees to be usable (the End's obsidian platform included).
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = level.getRespawnData().globalPos().pos();
         int y = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()),
-                level.getMinBuildHeight() + 1);
+                level.getMinY() + 1);
         teleportRescue(player, level, spawn.getX() + 0.5D, y, spawn.getZ() + 0.5D);
         data.lastVoidRescueTick = now;
     }
 
     private static void teleportRescue(ServerPlayer player, ServerLevel level, double x, double y, double z) {
-        player.teleportTo(level, x, y, z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, x, y, z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         player.setAirSupply(player.getMaxAirSupply());
@@ -446,7 +446,7 @@ public class AdaptionEvents {
             return PlayerAdaption.MAX_LEVEL;
         }
         if (entity instanceof net.minecraft.world.entity.OwnableEntity owned
-                && owned.getOwnerUUID() != null) {
+                && owned.getOwnerReference() != null) {
             return PlayerAdaption.MAX_LEVEL;
         }
         return PlayerAdaption.MAX_LEVEL - 1;
@@ -509,7 +509,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onAttack(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
+        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide()) return;
         ServerPlayer player = Wearers.asPlayer(entity);
         if (player != null && SynergyEffects.tryAbsorbVoid(player, event.getSource())) {
             event.setCanceled(true);
@@ -562,7 +562,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof LivingEntity living)) return;
         DamageSource source = event.getSource();
         float newDamage = event.getNewDamage();
@@ -789,7 +789,7 @@ public class AdaptionEvents {
 
     public static void handleDirectHealthReduction(LivingEntity target, float newHealth) {
         float current = target.getHealth();
-        if (target.level().isClientSide || newHealth >= current || !wearsWheel(target)) {
+        if (target.level().isClientSide() || newHealth >= current || !wearsWheel(target)) {
             target.setHealth(newHealth);
             return;
         }
@@ -1053,7 +1053,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onMobDeath(LivingDeathEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         LivingEntity dead = event.getEntity();
         if (dead instanceof Player) return;
         LivingEntity killer = wheelKillerOf(event.getSource());
@@ -1075,7 +1075,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onExperienceDrop(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         ServerPlayer player = event.getAttackingPlayer() instanceof ServerPlayer sp ? sp : null;
         if (player == null || !wearingWheel(player)) return;
         PlayerAdaption data = data(player);
@@ -1109,7 +1109,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onMobDrops(LivingDropsEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         LivingEntity dead = event.getEntity();
         LivingEntity killer = wheelKillerOf(event.getSource());
         if (killer == null || !wearsWheel(killer)) return;
@@ -1160,7 +1160,7 @@ public class AdaptionEvents {
         boolean usedFallback = false;
         for (int i = 0; i < extraRolls; i++) {
             java.util.List<ItemStack> lootRoll = serverLevel.getServer().reloadableRegistries()
-                    .getLootTable(dead.getLootTable()).getRandomItems(params);
+                    .getLootTable(dead.getLootTable().orElse(null)).getRandomItems(params);
             if (lootRoll.isEmpty()) {
                 if (!usedFallback && !baseDrops.isEmpty()) {
                     for (ItemStack fallbackStack : baseDrops) {
@@ -1180,7 +1180,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         PlayerAdaption data = data(player);
         boolean wearing = wearingWheel(player);
         if (wearing) {
@@ -1225,7 +1225,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
-        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         if (wearingWheel(player)) {
@@ -1266,7 +1266,7 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         tickWearer(player, data(player), wearingWheel(player));
     }
 
@@ -1941,7 +1941,7 @@ public class AdaptionEvents {
                 && lastFall >= minFall) {
             triggerImpactShockwave(player, lastFall);
         }
-        data.impactLastFallDistance = grounded ? 0f : player.fallDistance;
+        data.impactLastFallDistance = grounded ? 0f : (float) player.fallDistance;
         data.impactWasOnGround = grounded || player.isInWater() || player.isInLava() || player.onClimbable();
     }
 
@@ -1971,7 +1971,9 @@ public class AdaptionEvents {
             if (target == player || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
-            if (!target.hurt(source, damage) || target.isRemoved() || !target.isAlive()) {
+            float beforeHp = target.getHealth();
+                target.hurt(source, damage);
+                if (target.getHealth() >= beforeHp || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
             Vec3 away = target.position().subtract(player.position());
@@ -2281,7 +2283,7 @@ public class AdaptionEvents {
         // were added, and "eats the All Adaptation item and still is not adapted to it" is exactly
         // what a stale copy looks like from the outside. The same list is the denominator of the
         // Dimension Destroy gate, so the two can never disagree about what "all" means.
-        AdaptableConcepts everything = adaptableConcepts(serverPlayer.serverLevel());
+        AdaptableConcepts everything = adaptableConcepts((net.minecraft.server.level.ServerLevel) serverPlayer.level());
         for (Map.Entry<String, Integer> entry : everything.leveled().entrySet()) {
             data.levels.put(entry.getKey(), entry.getValue());
             data.addHistory(entry.getKey());
@@ -2332,7 +2334,7 @@ public class AdaptionEvents {
             return true;
         }
         try {
-            return type.create(level) instanceof LivingEntity;
+            return type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof LivingEntity;
         } catch (RuntimeException e) {
             // A modded entity whose constructor throws must not take the whole grant down with it:
             // skipping one type is better than granting none.
@@ -2492,7 +2494,7 @@ public class AdaptionEvents {
     private static void playSoundThrottled(LivingEntity entity, net.minecraft.sounds.SoundEvent sound,
                                            float pitch, float volume) {
         float vol = (float) (double) AdaptionConfig.VOICE_VOLUME.get() / 100f;
-        if (vol <= 0f || entity.level().isClientSide) {
+        if (vol <= 0f || entity.level().isClientSide()) {
             return;
         }
         long now = entity.level().getGameTime();
@@ -2585,7 +2587,7 @@ public class AdaptionEvents {
     @SubscribeEvent
     public static void onKnockback(LivingKnockBackEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return;
         }
         if (!isWearingWheel(entity)) {
@@ -2630,7 +2632,7 @@ public class AdaptionEvents {
         // speed on whichever side the event fired, once per second while breaking,
         // so a client/server divergence is visible as two lines with different numbers.
         if (Boolean.getBoolean("aw.debugBreakSpeed") && player.tickCount % 20 == 0) {
-            String side = player.level().isClientSide ? "CLIENT" : "SERVER";
+            String side = player.level().isClientSide() ? "CLIENT" : "SERVER";
             String state = String.valueOf(event.getState());
             int idx = state.indexOf('[');
             if (idx >= 0) state = state.substring(0, idx);
@@ -2651,7 +2653,7 @@ public class AdaptionEvents {
     @SubscribeEvent
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide && isWearingWheel(entity)) {
+        if (!entity.level().isClientSide() && isWearingWheel(entity)) {
             MobEffectInstance instance = event.getEffectInstance();
             if (instance != null && !instance.getEffect().value().isBeneficial()) {
                 String concept = Concepts.debuff(effectKey(instance));
@@ -2786,7 +2788,7 @@ public class AdaptionEvents {
             output.set(ModDataComponents.WHEEL_SKIN.get(), skin);
         }
         event.setOutput(output);
-        event.setCost(WHEEL_GOLD_COST);
+        event.setXpCost((int) WHEEL_GOLD_COST);
         event.setMaterialCost(1);
     }
 

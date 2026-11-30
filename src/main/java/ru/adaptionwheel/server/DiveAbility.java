@@ -85,7 +85,7 @@ public final class DiveAbility {
         }
         if (player.isSpectator() || player.isDeadOrDying() || player.isPassenger()
                 || player.onGround() || player.onClimbable()
-                || player.isInWaterOrBubble() || player.isInLava()) {
+                || player.isInWater() || player.isInLava()) {
             return false;
         }
         if (!AdaptionEvents.isWearingWheel(player)) {
@@ -125,7 +125,7 @@ public final class DiveAbility {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
         }
         Integer ticks = ACTIVE.get(player.getUUID());
@@ -137,7 +137,7 @@ public final class DiveAbility {
             clear(player);
             return;
         }
-        if (player.isInWaterOrBubble() || player.isInLava() || player.onClimbable()) {
+        if (player.isInWater() || player.isInLava() || player.onClimbable()) {
             clear(player);
             return;
         }
@@ -193,7 +193,9 @@ public final class DiveAbility {
                 if (target.isRemoved() || !target.isAlive()) {
                     continue;
                 }
-                if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                float before = target.getHealth();
+                target.hurt(player.damageSources().playerAttack(player), damage);
+                if (target.getHealth() < before) {
                     Vec3 away = target.position().subtract(player.position());
                     double horizontal = Math.max(0.25, Math.sqrt(away.x * away.x + away.z * away.z));
                     target.push(away.x / horizontal * 1.4, 0.55, away.z / horizontal * 1.4);

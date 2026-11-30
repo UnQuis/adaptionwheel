@@ -44,8 +44,8 @@ public final class MobWheelEquip {
         }
         // getOwner() resolves through the level and returns null for an offline owner, which would
         // turn the gate off exactly when griefing is easiest. Compare the persisted UUID instead.
-        if (mob instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null
-                && !ownable.getOwnerUUID().equals(player.getUUID())) {
+        if (mob instanceof OwnableEntity ownable && ownable.getOwnerReference() != null
+                && !ownable.getOwnerReference().getUUID().equals(player.getUUID())) {
             player.displayClientMessage(Component.translatableWithFallback(
                     "adaptionwheel.msg.mobwheel_not_owner",
                     "You can only put a wheel on your own tamed mob"), false);
