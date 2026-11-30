@@ -251,11 +251,11 @@ final class WheelUi {
             return;
         }
         float scale = size / 16f;
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 1f);
-        graphics.pose().scale(scale, scale, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
         graphics.renderItem(stack, 0, 0);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     static void dashedVertical(GuiGraphics graphics, int x, int y, int height, int color) {

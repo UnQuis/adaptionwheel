@@ -389,7 +389,7 @@ public class AdaptionEvents {
         if (data.lastVoidRescueTick != Long.MIN_VALUE && now - data.lastVoidRescueTick < 20) {
             return;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         var random = player.getRandom();
         for (int attempt = 0; attempt < 16; attempt++) {
             double x = player.getX() + (random.nextDouble() - 0.5D) * 32.0D;
@@ -2282,7 +2282,7 @@ public class AdaptionEvents {
         // were added, and "eats the All Adaptation item and still is not adapted to it" is exactly
         // what a stale copy looks like from the outside. The same list is the denominator of the
         // Dimension Destroy gate, so the two can never disagree about what "all" means.
-        AdaptableConcepts everything = adaptableConcepts(serverPlayer.serverLevel());
+        AdaptableConcepts everything = adaptableConcepts(serverPlayer.level());
         for (Map.Entry<String, Integer> entry : everything.leveled().entrySet()) {
             data.levels.put(entry.getKey(), entry.getValue());
             data.addHistory(entry.getKey());

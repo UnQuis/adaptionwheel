@@ -65,9 +65,13 @@ public final class SlashShaderFX {
 
     @SubscribeEvent
     public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
-        shader = new ShaderInstance(SHADER, DefaultVertexFormat.POSITION_TEX,
-                VertexFormat.Mode.TRIANGLES, true, false, true, true);
-        event.registerPipeline(shader.pipeline());
+        try {
+            shader = new ShaderInstance(SHADER, DefaultVertexFormat.POSITION_TEX,
+                    VertexFormat.Mode.TRIANGLES, true, false, true, true);
+            event.registerPipeline(shader.pipeline());
+        } catch (RuntimeException e) {
+            shader = null; // 1.21.6 UBO uniforms are not supplied by the compatibility shim.
+        }
     }
 
     public static boolean ready() {

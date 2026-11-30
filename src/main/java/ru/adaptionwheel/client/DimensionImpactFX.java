@@ -123,10 +123,14 @@ public final class DimensionImpactFX {
     }
 
     public static void register(RegisterRenderPipelinesEvent event) {
-        shader = new ShaderInstance(SHADER, DefaultVertexFormat.POSITION_TEX,
-                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
-                false, false, false, true);
-        event.registerPipeline(shader.pipeline());
+        try {
+            shader = new ShaderInstance(SHADER, DefaultVertexFormat.POSITION_TEX,
+                    com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+                    false, false, false, true);
+            event.registerPipeline(shader.pipeline());
+        } catch (RuntimeException e) {
+            shader = null; // 1.21.6 UBO uniforms are not supplied by the compatibility shim.
+        }
     }
 
     public static void trigger() {

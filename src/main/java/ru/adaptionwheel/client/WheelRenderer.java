@@ -227,9 +227,13 @@ public class WheelRenderer {
 
     @SubscribeEvent
     public static void registerShaders(RegisterRenderPipelinesEvent event) {
-        wheelShader = new ShaderInstance(WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL,
-                VertexFormat.Mode.TRIANGLES, true, true, true, false);
-        event.registerPipeline(wheelShader.pipeline());
+        try {
+            wheelShader = new ShaderInstance(WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL,
+                    VertexFormat.Mode.TRIANGLES, true, true, true, false);
+            event.registerPipeline(wheelShader.pipeline());
+        } catch (RuntimeException e) {
+            wheelShader = null; // 1.21.6 UBO uniforms are not supplied by the compatibility shim.
+        }
     }
 
 
@@ -483,7 +487,8 @@ public class WheelRenderer {
         int packedSky = level.getSkyColor(eye, partialTick);
         Vec3 skyColor = new Vec3(((packedSky >> 16) & 255) / 255.0, ((packedSky >> 8) & 255) / 255.0, (packedSky & 255) / 255.0);
 
-        Matrix4f viewProj = new Matrix4f(RenderSystem.getProjectionMatrix())
+        Matrix4f viewProj = new Matrix4f(net.minecraft.client.Minecraft.getInstance().gameRenderer.getProjectionMatrix(
+                net.minecraft.client.Minecraft.getInstance().options.fov().get()))
                 .mul(RenderSystem.getModelViewMatrix());
         shader.safeGetUniform("WheelProj").set(viewProj);
         shader.safeGetUniform("WheelCamera").set(eyeX, eyeY, eyeZ);

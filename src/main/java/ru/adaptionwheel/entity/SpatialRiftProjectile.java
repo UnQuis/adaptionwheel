@@ -162,14 +162,14 @@ public class SpatialRiftProjectile extends Projectile {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        entityData.set(ROLL, tag.getFloat("Roll").orElse(0f));
-        bladeHalfWidth = tag.getFloat("BladeHalfWidth").orElse(0.2f);
+        entityData.set(ROLL, tag.getFloatOr("Roll", 0f));
+        bladeHalfWidth = tag.getFloatOr("BladeHalfWidth", 0.2f);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Roll", entityData.get(ROLL));
         tag.putFloat("BladeHalfWidth", bladeHalfWidth);

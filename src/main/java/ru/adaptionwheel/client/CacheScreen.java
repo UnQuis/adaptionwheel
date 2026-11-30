@@ -83,7 +83,7 @@ public class CacheScreen extends AbstractRecipeBookScreen<CacheMenu> {
         int top = topPos;
 
         // The exact vanilla inventory texture and player preview.
-        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, INVENTORY_LOCATION,
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION,
                 left, top, 0, 0, 176, 166, 256, 256);
         InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
                 left + 26, top + 8, left + 75, top + 78, 30, 0.0625F,
@@ -109,7 +109,8 @@ public class CacheScreen extends AbstractRecipeBookScreen<CacheMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        effects.render(graphics, mouseX, mouseY, partialTick);
+        effects.renderEffects(graphics, mouseX, mouseY);
+        effects.renderTooltip(graphics, mouseX, mouseY);
         xMouse = (float) mouseX;
         yMouse = (float) mouseY;
     }

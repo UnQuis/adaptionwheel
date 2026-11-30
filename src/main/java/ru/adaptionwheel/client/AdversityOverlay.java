@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import ru.adaptionwheel.compat.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;import net.minecraft.client.gui.Font;
@@ -45,7 +45,7 @@ public final class AdversityOverlay {
         float pulse = Mth.abs(Mth.sin(time * 0.2f));
         int screenW = graphics.guiWidth();
         int screenH = graphics.guiHeight();
-        PoseStack pose = graphics.pose();
+        Matrix3x2fStack pose = graphics.pose();
 
         drawWheel(graphics, time, screenW, screenH);
 
@@ -71,22 +71,22 @@ public final class AdversityOverlay {
         int themeColor = lerpColor(0xFF0000, 0xFFFFFF, themeLerp);
         float titleScale = 1.5f + pulse * 0.1f;
 
-        pose.pushPose();
-        pose.translate(cx, cy - 14, 0);
-        pose.scale(titleScale, titleScale, 1f);
+        pose.pushMatrix();
+        pose.translate(cx, cy - 14);
+        pose.scale(titleScale, titleScale);
         String title = Component.translatable("adaptionwheel.hud.adversity_title").getString();
         graphics.drawString(font, title, -font.width(title) / 2, -font.lineHeight / 2, 0xFFFF0000, true);
-        pose.popPose();
+        pose.popMatrix();
 
         int remainingTicks = ClientAdaption.smoothedAdversityTimer();
         int seconds = remainingTicks / 20;
         int centis = (int) (remainingTicks % 20 / 20f * 100f);
         String timeStr = "[ " + String.format("%02d : %02d", seconds, centis) + " ]";
-        pose.pushPose();
-        pose.translate(cx, cy + 16, 0);
-        pose.scale(0.9f, 0.9f, 1f);
+        pose.pushMatrix();
+        pose.translate(cx, cy + 16);
+        pose.scale(0.9f, 0.9f);
         graphics.drawString(font, timeStr, -font.width(timeStr) / 2, -font.lineHeight / 2, themeColor, true);
-        pose.popPose();
+        pose.popMatrix();
 
         float progress = Mth.clamp(remainingTicks / (float) ADVERSITY_TOTAL_TICKS, 0f, 1f);
         int barW = Math.min(240, screenW / 3);
@@ -126,7 +126,7 @@ public final class AdversityOverlay {
     }
 
     private static void drawTexturedQuad(GuiGraphics graphics, int x, int y, int size, int argb) {
-        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured,
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                 AdaptionHud.WHEEL_TEXTURE, x, y, 0, 0, size, size, 16, 16, argb);
     }
 

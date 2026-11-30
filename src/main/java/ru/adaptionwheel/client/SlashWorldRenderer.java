@@ -11,6 +11,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterEntities;
 import org.joml.Matrix4f;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.CursedSlashProjectile;
@@ -48,10 +49,7 @@ public final class SlashWorldRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
+    public static void onRenderLevel(AfterEntities event) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !SlashShaderFX.ready()) {
             return;
@@ -60,7 +58,8 @@ public final class SlashWorldRenderer {
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Matrix4f viewProjection = new Matrix4f(event.getProjectionMatrix())
+        Matrix4f viewProjection = new Matrix4f(net.minecraft.client.Minecraft.getInstance().gameRenderer.getProjectionMatrix(
+                net.minecraft.client.Minecraft.getInstance().options.fov().get()))
                 .mul(event.getModelViewMatrix());
 
         for (Entity entity : level.entitiesForRendering()) {

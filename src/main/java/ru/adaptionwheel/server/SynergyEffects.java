@@ -181,7 +181,7 @@ public final class SynergyEffects {
         }
         // The guard is held for the rest of this server tick on purpose; the scheduled task clears
         // it next tick. The old `scheduled` flag was always true, so its finally block was dead.
-        attacker.server.execute(() -> CHAINED.remove(attacker.getUUID()));
+        attacker.level().getServer().execute(() -> CHAINED.remove(attacker.getUUID()));
         AABB box = attacker.getBoundingBox().inflate(6.0);
         List<LivingEntity> near = attacker.level().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != attacker && e != first && e.isAlive() && !e.isAlliedTo(attacker));

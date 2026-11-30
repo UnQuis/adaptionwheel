@@ -5,6 +5,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import java.util.Set;
+import org.joml.Vector3f;
 
 /**
  * 1.21.5 replaced the BEWLR item-renderer hook with SpecialModelRenderer; this shim keeps the
@@ -13,6 +15,9 @@ import net.minecraft.world.item.ItemStack;
 public abstract class BlockEntityWithoutLevelRenderer implements SpecialModelRenderer<ItemStack> {
     @Override
     public ItemStack extractArgument(ItemStack stack) { return stack; }
+
+    @Override
+    public void getExtents(Set<Vector3f> extents) { extents.add(new Vector3f(0f, 0f, 0f)); }
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext context, PoseStack pose,

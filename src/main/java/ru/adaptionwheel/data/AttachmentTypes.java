@@ -14,7 +14,7 @@ public class AttachmentTypes {
 
     public static final Supplier<AttachmentType<PlayerAdaption>> ADAPTION =
             ATTACHMENTS.register("adaption", () -> AttachmentType.builder(PlayerAdaption::new)
-                    .serialize(PlayerAdaption.CODEC)
+                    .serialize(PlayerAdaption.MAP_CODEC)
                     .copyOnDeath()
                     .build());
 }

@@ -90,7 +90,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
         if (!menu.hasWheel()) {
             wheelHint(g, ox + TradeMenu.WHEEL_X - 1, oy + TradeMenu.WHEEL_Y - 1);
 
-            g.blit(net.minecraft.client.renderer.RenderType::guiTextured, WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
                     0, 0, 16, 16, 32, 32);
         }
 
@@ -111,7 +111,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
             Component why = menu.selectedConcept() == null
                     ? Component.translatable("adaptionwheel.gui.select_first")
                     : Component.translatable("adaptionwheel.gui.not_enough_levels");
-            g.renderTooltip(this.font, why, mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, this.font.split(why, 1000), mouseX, mouseY);
         }
     }
 

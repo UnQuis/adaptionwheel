@@ -7,10 +7,10 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.DepthTestFunction;
-import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Supplier;
 import java.util.Set;
 
 /**
@@ -73,18 +74,17 @@ public final class ShaderInstance {
             builder.withSampler(name);
         }
         JsonArray uniforms = json.getAsJsonArray("uniforms");
+        if (uniforms != null && uniforms.size() > 0) {
+            throw new IllegalStateException("Legacy per-uniform shaders need UBO conversion on 1.21.6");
+        }
         if (uniforms != null) for (JsonElement e : uniforms) {
             JsonObject u = e.getAsJsonObject();
             String name = u.get("name").getAsString();
             String type = u.get("type").getAsString();
             int count = u.get("count").getAsInt();
-            UniformType ut = switch (type) {
-                case "matrix4x4" -> UniformType.MATRIX4X4;
-                case "int" -> switch (count) { case 3 -> UniformType.IVEC3; default -> UniformType.INT; };
-                default -> switch (count) { case 1 -> UniformType.FLOAT; case 2 -> UniformType.VEC2; case 3 -> UniformType.VEC3; default -> UniformType.VEC4; };
-            };
-            builder.withUniform(name, ut);
-            float[] values = new float[ut.count()];
+            // 1.21.6 moves pipeline uniforms into uniform blocks; the legacy JSON uniform
+            // declarations are still parsed so immediate draws keep the same call shape.
+            float[] values = new float[Math.max(1, count)];
             JsonArray initial = u.getAsJsonArray("values");
             if (initial != null) for (int i = 0; i < Math.min(values.length, initial.size()); i++) {
                 values[i] = initial.get(i).getAsFloat();
@@ -121,10 +121,11 @@ public final class ShaderInstance {
     /** Issues one immediate draw with this shader's buffered uniforms. */
     public void draw(MeshData mesh) {
         RenderTarget rt = target != null ? target : Minecraft.getInstance().getMainRenderTarget();
-        GpuTexture color = rt.getColorTexture();
-        GpuTexture depth = rt.useDepth ? rt.getDepthTexture() : null;
+        GpuTextureView color = rt.getColorTextureView();
+        GpuTextureView depth = rt.useDepth ? rt.getDepthTextureView() : null;
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-                .createRenderPass(color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
+                .createRenderPass((Supplier<String>) () -> pipeline.getLocation().toString(),
+                        color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
             pass.setPipeline(pipeline);
             var vb = pipeline.getVertexFormat().uploadImmediateVertexBuffer(mesh.vertexBuffer());
             pass.setVertexBuffer(0, vb);
@@ -133,14 +134,12 @@ public final class ShaderInstance {
                     ? seq.getBuffer(mesh.drawState().indexCount())
                     : pipeline.getVertexFormat().uploadImmediateIndexBuffer(mesh.indexBuffer());
             pass.setIndexBuffer(ib, mesh.indexBuffer() == null ? seq.type() : mesh.drawState().indexType());
-            for (Map.Entry<String, GpuTexture> e : samplers.entrySet()) pass.bindSampler(e.getKey(), e.getValue());
-            Set<String> uploaded = new HashSet<>();
-            for (Map.Entry<String, float[]> e : floats.entrySet()) pass.setUniform(e.getKey(), e.getValue());
-            for (Map.Entry<String, Matrix4f> e : matrices.entrySet()) { pass.setUniform(e.getKey(), e.getValue()); uploaded.add(e.getKey()); }
-            if (pipeline.getUniforms().stream().anyMatch(u -> u.name().equals("GameTime")) && !uploaded.contains("GameTime")) {
-                pass.setUniform("GameTime", RenderSystem.getShaderGameTime());
+            for (Map.Entry<String, GpuTexture> e : samplers.entrySet()) {
+                pass.bindSampler(e.getKey(), RenderSystem.getDevice().createTextureView(e.getValue()));
             }
-            pass.drawIndexed(0, mesh.drawState().indexCount());
+            // Uniform values are buffered for call-shape compatibility; 1.21.6 needs a UBO and
+            // UBO-declared GLSL, so this shim cannot upload legacy per-uniform values.
+            pass.drawIndexed(mesh.drawState().indexCount(), 1, 0, 0);
         } finally {
             mesh.close();
         }

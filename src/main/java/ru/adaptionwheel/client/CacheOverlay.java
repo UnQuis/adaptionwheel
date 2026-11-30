@@ -200,18 +200,21 @@ public final class CacheOverlay {
         ItemStack carried = minecraft.player == null ? ItemStack.EMPTY
                 : minecraft.player.containerMenu.getCarried();
         if (!carried.isEmpty()) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0f, 0f, 232f);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0f, 0f);
             graphics.renderItem(carried, event.getMouseX() - 8, event.getMouseY() - 8);
             graphics.renderItemDecorations(minecraft.font, carried,
                     event.getMouseX() - 8, event.getMouseY() - 8);
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
 
         if (hovered >= 0) {
             ItemStack stack = ClientCache.get(hovered);
             if (!stack.isEmpty()) {
-                graphics.renderTooltip(minecraft.font, stack, event.getMouseX(), event.getMouseY());
+                graphics.setTooltipForNextFrame(minecraft.font,
+                    net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft, stack).stream()
+                            .flatMap(line -> minecraft.font.split(line, 1000).stream()).toList(),
+                    event.getMouseX(), event.getMouseY());
             }
         }
     }
