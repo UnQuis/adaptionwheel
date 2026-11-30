@@ -44,7 +44,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingAttackEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -87,20 +87,20 @@ public class AdaptionEvents {
     private static final String FLIGHT_MOB = "minecraft:phantom";
     private static final String FLIGHT_LEVITATION = "minecraft:levitation";
 
-    private static final ResourceLocation HP_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "hp");
-    private static final ResourceLocation ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "armor");
+    private static final ResourceLocation HP_MODIFIER = new ResourceLocation("adaptionwheel", "hp");
+    private static final ResourceLocation ARMOR_MODIFIER = new ResourceLocation("adaptionwheel", "armor");
     private static final ResourceLocation ADAPTATION_COUNT_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_speed");
+            new ResourceLocation("adaptionwheel", "adaptation_count_speed");
     private static final ResourceLocation ADAPTATION_COUNT_JUMP_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "adaptation_count_jump");
-    private static final ResourceLocation SWIM_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "swim");
-    private static final ResourceLocation LIQUID_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath("adaptionwheel", "liquid_speed");
+            new ResourceLocation("adaptionwheel", "adaptation_count_jump");
+    private static final ResourceLocation SWIM_MODIFIER = new ResourceLocation("adaptionwheel", "swim");
+    private static final ResourceLocation LIQUID_SPEED_MODIFIER = new ResourceLocation("adaptionwheel", "liquid_speed");
     private static final ResourceLocation SUBMERGED_MINING_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "submerged_mining");
+            new ResourceLocation("adaptionwheel", "submerged_mining");
     private static final ResourceLocation AQUATIC_SWIM_SPEED_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_speed");
+            new ResourceLocation("adaptionwheel", "aquatic_swim_speed");
     private static final ResourceLocation AQUATIC_SWIM_EFFICIENCY_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath("adaptionwheel", "aquatic_swim_efficiency");
+            new ResourceLocation("adaptionwheel", "aquatic_swim_efficiency");
 
     private static final Map<UUID, Float> PENDING_RESPAWN_HEALTH = new HashMap<>();
 
@@ -508,7 +508,7 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onAttack(LivingIncomingDamageEvent event) {
+    public static void onAttack(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
         ServerPlayer player = Wearers.asPlayer(entity);
         if (player != null && SynergyEffects.tryAbsorbVoid(player, event.getSource())) {
@@ -532,7 +532,7 @@ public class AdaptionEvents {
         String adaptedBoss = adaptedExistenceTarget(data, source);
         if (adaptedBoss != null) {
             reflectAttack(entity, source.getDirectEntity() != null ? source.getDirectEntity() : source.getEntity(),
-                    event.getContainer().getNewDamage());
+                    event.getAmount());
             event.setCanceled(true);
             return;
         }
@@ -561,11 +561,11 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getEntity() instanceof LivingEntity living)) return;
         DamageSource source = event.getSource();
-        float newDamage = event.getNewDamage();
+        float newDamage = event.getAmount();
 
         Entity attackerEntity = source.getEntity();
         if (attackerEntity instanceof LivingEntity attacker
@@ -582,7 +582,7 @@ public class AdaptionEvents {
         ServerPlayer player = Wearers.asPlayer(living);
 
         if (adaptedExistenceTarget(data, source) != null) {
-            event.setNewDamage(0);
+            event.setAmount(0);
             return;
         }
 
@@ -600,14 +600,14 @@ public class AdaptionEvents {
             if (player != null && category == AdaptionCategory.VOID) {
                 rescueFromVoid(player, data);
             }
-            event.setNewDamage(0); return;
+            event.setAmount(0); return;
         }
 
         // The incoming handler already cancelled this in the ordinary path. Kept here as the same
         // second layer the one-time immunities above have, so a future damage route that reaches
         // Pre without passing Incoming cannot quietly keep hitting a fully adapted player.
         if (AdaptionConfig.FULL_IMMUNITY_AT_MAX.get() && isMaxedImmunity(data, category, source)) {
-            event.setNewDamage(0); return;
+            event.setAmount(0); return;
         }
 
         boolean lavaDamage = category == AdaptionCategory.FIRE && isLavaDamage(source);
@@ -655,8 +655,8 @@ public class AdaptionEvents {
         }
         reduction = Math.min(1.0f, reduction);
         if (reduction > 0f) {
-            event.setNewDamage(newDamage * (1f - reduction));
-            newDamage = event.getNewDamage();
+            event.setAmount(newDamage * (1f - reduction));
+            newDamage = event.getAmount();
         }
 
         if (player != null) {
@@ -733,7 +733,7 @@ public class AdaptionEvents {
                                         Concepts.chatName(Concepts.ENV_STARVE))
                                 .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(Concepts.COLOR_ENV))));
                     }
-                    event.setNewDamage(0);
+                    event.setAmount(0);
                     return;
                 }
                 startTask(living, data, Concepts.ENV_STARVE, (int) (AdaptionConfig.ENV_ANALYSIS_SECONDS.get() * 20));
@@ -742,7 +742,7 @@ public class AdaptionEvents {
 
         if (tryAdversitySurvival(living, data, newDamage)) {
 
-            event.setNewDamage(0f);
+            event.setAmount(0f);
         }
     }
 
@@ -953,24 +953,24 @@ public class AdaptionEvents {
         return true;
     }
 
-    private static void applyFistDamage(LivingEntity attacker, LivingEntity target, LivingDamageEvent.Pre event) {
+    private static void applyFistDamage(LivingEntity attacker, LivingEntity target, LivingDamageEvent event) {
         if (!wearsWheel(attacker)) {
             return;
         }
         float bonus = MartialArts.bonus(data(attacker));
         if (bonus > 0f) {
-            event.setNewDamage(event.getNewDamage() + bonus);
+            event.setAmount(event.getAmount() + bonus);
         }
     }
 
-    private static void applyOffense(LivingEntity attacker, LivingEntity target, LivingDamageEvent.Pre event) {
+    private static void applyOffense(LivingEntity attacker, LivingEntity target, LivingDamageEvent event) {
         ServerPlayer player = Wearers.asPlayer(attacker);
         PlayerAdaption data = data(attacker);
 
         String path = pathOf(target);
         String concept = Concepts.offense(path);
         int level = data.levelOrZero(concept);
-        float damage = event.getNewDamage();
+        float damage = event.getAmount();
 
         if (level > 0) {
 
@@ -982,7 +982,7 @@ public class AdaptionEvents {
                 base *= 1.5f;
             }
             base *= (float) (1.0 + data.getAdaptCount() * AdaptionConfig.BONUS_DAMAGE_PCT.get() / 100.0);
-            event.setNewDamage(base);
+            event.setAmount(base);
 
             if (player != null) {
                 SynergyEffects.onHit(player, target, event.getSource());
@@ -1135,10 +1135,10 @@ public class AdaptionEvents {
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source)
                 .withLuck(player != null ? player.getLuck() : 0.0F);
         if (source.getEntity() instanceof LivingEntity killerEntity) {
-            builder.withOptionalParameter(LootContextParams.ATTACKING_ENTITY, killerEntity);
+            builder.withOptionalParameter(LootContextParams.KILLER_ENTITY, killerEntity);
         }
         if (source.getDirectEntity() instanceof LivingEntity directEntity) {
-            builder.withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, directEntity);
+            builder.withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, directEntity);
         }
         // LAST_DAMAGE_PLAYER and luck are player-only: a mob has no luck and no player identity.
         if (player != null) {
@@ -1967,7 +1967,7 @@ public class AdaptionEvents {
         for (LivingEntity target : targets) {
             // The list is a snapshot: an earlier hit (or another listener it invokes) may have
             // killed a later target before we reach it. Never begin a second hurt pipeline for a
-            // dead/removed entity; NeoForge rejects entities killed from inside LivingDamageEvent.Pre.
+            // dead/removed entity; NeoForge rejects entities killed from inside LivingDamageEvent.
             if (target == player || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
@@ -2062,7 +2062,7 @@ public class AdaptionEvents {
 
     private static boolean isStandingOnSlime(LivingEntity entity) {
         return entity.onGround()
-                && entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
+                && entity.level().getBlockState(entity.getOnPos()).is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
     }
 
     private static boolean isInCobweb(LivingEntity entity) {
@@ -2738,7 +2738,7 @@ public class AdaptionEvents {
                 ? Math.clamp(AdaptionConfig.AQUATIC_SWIM_SPEED_BONUS.get(), 0.0, 0.35)
                 : 0.0;
         double efficiency = aquatic ? 0.45 : liquid ? 0.22 : 0.0;
-        applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), SWIM_MODIFIER,
+        applyStat(optionalAttribute(entity, "minecraft:water_movement_efficiency"), SWIM_MODIFIER,
                 efficiency, AttributeModifier.Operation.ADD_VALUE);
         applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), LIQUID_SPEED_MODIFIER,
                 swim, AttributeModifier.Operation.ADD_VALUE);
@@ -2746,10 +2746,10 @@ public class AdaptionEvents {
         // them is ever non-zero now; the old saved modifiers are removed by the amount check.
         applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), AQUATIC_SWIM_SPEED_MODIFIER,
                 0.0, AttributeModifier.Operation.ADD_VALUE);
-        applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), AQUATIC_SWIM_EFFICIENCY_MODIFIER,
+        applyStat(optionalAttribute(entity, "minecraft:water_movement_efficiency"), AQUATIC_SWIM_EFFICIENCY_MODIFIER,
                 0.0, AttributeModifier.Operation.ADD_VALUE);
 
-        applyStat(entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED), SUBMERGED_MINING_MODIFIER,
+        applyStat(optionalAttribute(entity, "minecraft:submerged_mining_speed"), SUBMERGED_MINING_MODIFIER,
                 liquid ? 0.8 : 0.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
@@ -2758,14 +2758,25 @@ public class AdaptionEvents {
         if (attribute == null) {
             return;
         }
-        AttributeModifier existing = attribute.getModifier(id);
+        UUID uuid = modifierId(id);
+        AttributeModifier existing = attribute.getModifier(uuid);
         if (existing != null && existing.amount() == amount && existing.operation() == operation) {
             return;
         }
-        attribute.removeModifier(id);
+        attribute.removeModifier(uuid);
         if (amount != 0) {
-            attribute.addPermanentModifier(new AttributeModifier(id, amount, operation));
+            attribute.addPermanentModifier(new AttributeModifier(uuid, id.toString(), amount, operation));
         }
+    }
+
+    private static UUID modifierId(ResourceLocation id) {
+        return UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** These two attributes arrived in 1.21; on 1.20.6 there is no attribute to attach them to. */
+    private static AttributeInstance optionalAttribute(LivingEntity entity, String path) {
+        return net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .getHolder(new ResourceLocation(path)).map(entity::getAttribute).orElse(null);
     }
 
     @SubscribeEvent

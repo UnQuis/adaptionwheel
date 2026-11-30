@@ -19,7 +19,7 @@ import ru.adaptionwheel.server.AbilityDispatch;
 public record SelectAbilityPayload(String id) implements CustomPacketPayload {
 
     public static final Type<SelectAbilityPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "select_ability"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "select_ability"));
 
     public static final StreamCodec<FriendlyByteBuf, SelectAbilityPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> buf.writeUtf(payload.id() == null ? "" : payload.id()),

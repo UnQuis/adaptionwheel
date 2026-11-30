@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.living.ShieldBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
@@ -59,7 +59,7 @@ public final class DomainTriggers {
     }
 
     @SubscribeEvent
-    public static void onShieldBlock(LivingShieldBlockEvent event) {
+    public static void onShieldBlock(ShieldBlockEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
                 || player.level().isClientSide) {
             return;
@@ -69,7 +69,7 @@ public final class DomainTriggers {
         }
 
         if (!(event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker)
-                || !attacker.getWeaponItem().is(ItemTags.AXES)) {
+                || !attacker.getMainHandItem().is(ItemTags.AXES)) {
             return;
         }
         AdaptionEvents.startTask(player, AdaptionEvents.dataOf(player), Concepts.COMBAT_SHIELD_LOCK,

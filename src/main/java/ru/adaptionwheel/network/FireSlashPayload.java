@@ -13,7 +13,7 @@ public record FireSlashPayload() implements CustomPacketPayload {
     public static final FireSlashPayload INSTANCE = new FireSlashPayload();
 
     public static final Type<FireSlashPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "fire_slash"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "fire_slash"));
 
     public static final StreamCodec<FriendlyByteBuf, FireSlashPayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

@@ -21,7 +21,7 @@ public record SlashCutPayload(int entityId, Vec3 point, Vec3 normal, Vec3 sweep,
         implements CustomPacketPayload {
 
     public static final Type<SlashCutPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash_cut"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "slash_cut"));
 
     public static final StreamCodec<FriendlyByteBuf, SlashCutPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

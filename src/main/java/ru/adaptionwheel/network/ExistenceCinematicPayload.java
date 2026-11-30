@@ -22,7 +22,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public record ExistenceCinematicPayload(int bossEntityId, String bossName) implements CustomPacketPayload {
 
     public static final Type<ExistenceCinematicPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "existence_cinematic"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "existence_cinematic"));
 
     /**
      * The codec limit, in characters. {@code FriendlyByteBuf.writeUtf(String, int)} does not

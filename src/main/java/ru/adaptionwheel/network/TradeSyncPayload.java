@@ -17,7 +17,7 @@ public record TradeSyncPayload(List<String> candidates, List<TradePrice> prices,
                                 boolean offeringAccepted) implements CustomPacketPayload {
 
     public static final Type<TradeSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "trade_sync"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "trade_sync"));
 
     private static final int MAX_ROWS = 256;
 

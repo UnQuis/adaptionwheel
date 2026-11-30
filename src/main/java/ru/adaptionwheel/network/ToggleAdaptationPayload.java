@@ -13,7 +13,7 @@ import ru.adaptionwheel.server.AdaptionEvents;
 public record ToggleAdaptationPayload(String concept) implements CustomPacketPayload {
 
     public static final Type<ToggleAdaptationPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "toggle_adaptation"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "toggle_adaptation"));
 
     public static final StreamCodec<FriendlyByteBuf, ToggleAdaptationPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> buf.writeUtf(payload.concept),

@@ -113,7 +113,7 @@ public final class AltarOfferings {
         BY_MOB.put(mob, List.copyOf(items));
         for (String itemId : items) {
 
-            ResourceLocation key = ResourceLocation.parse(itemId);
+            ResourceLocation key = new ResourceLocation(itemId);
             Item item = BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.get(key) : null;
             if (item != null) {
                 built.computeIfAbsent(item, k -> new ArrayList<>()).add(mob);

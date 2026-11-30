@@ -22,7 +22,7 @@ import ru.adaptionwheel.client.DimensionImpactFX;
 public record RiftImpactPayload() implements CustomPacketPayload {
 
     public static final Type<RiftImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "rift_impact"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "rift_impact"));
 
     public static final StreamCodec<FriendlyByteBuf, RiftImpactPayload> STREAM_CODEC =
             StreamCodec.unit(new RiftImpactPayload());

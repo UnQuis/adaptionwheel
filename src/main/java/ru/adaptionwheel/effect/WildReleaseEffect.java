@@ -10,7 +10,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public class WildReleaseEffect extends MobEffect {
 
     private static final ResourceLocation ID =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release");
+            new ResourceLocation(AdaptionWheel.MODID, "wild_release");
 
     public static final int MAX_AMPLIFIER = 3;
 
@@ -30,7 +30,10 @@ public class WildReleaseEffect extends MobEffect {
                 2.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wild_release_" + suffix);
+    private static String id(String suffix) {
+        // 1.20.6 names effect modifiers by UUID; a namespace-based id is not accepted.
+        return java.util.UUID.nameUUIDFromBytes(
+                (AdaptionWheel.MODID + ":wild_release_" + suffix).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString();
     }
 }

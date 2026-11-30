@@ -39,7 +39,7 @@ public final class MovementTriggers {
         PlayerAdaption data = AdaptionEvents.dataOf(player);
         int envTicks = (int) (AdaptionConfig.ENV_ANALYSIS_SECONDS.get() * 20);
 
-        BlockState below = player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement());
+        BlockState below = player.level().getBlockState(player.getOnPos());
         if (below.is(BlockTags.SOUL_SPEED_BLOCKS)) {
             AdaptionEvents.startTask(player, data, Concepts.MOVE_SOUL_SAND, envTicks);
         } else if (below.is(Blocks.HONEY_BLOCK) || player.level().getBlockState(player.blockPosition()).is(Blocks.HONEY_BLOCK)) {

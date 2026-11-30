@@ -39,7 +39,7 @@ public record AdaptionSyncPayload(
 ) implements CustomPacketPayload {
 
     public static final Type<AdaptionSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "adaption_sync"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "adaption_sync"));
 
     public static final StreamCodec<FriendlyByteBuf, AdaptionSyncPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {

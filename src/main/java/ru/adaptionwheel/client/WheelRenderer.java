@@ -68,20 +68,20 @@ public class WheelRenderer {
      * old one, and a wheel that silently changes shape is worse than both, so both paths are
      * logged.
      */
-    private static final ResourceLocation WHEEL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/dharma_chakra.bin");
 
     /** The second skin's mesh and albedo; both go through {@link ObjMesh}. */
-    private static final ResourceLocation ORBITAL_MODEL = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_MODEL = new ResourceLocation(
             AdaptionWheel.MODID, "models/entity/orbital_ring.bin");
     // TextureManager.getTexture -> SimpleTexture looks the ResourceLocation up verbatim as
     // assets/<namespace>/<path>: it does not prepend "textures/" or append ".png" the way
     // RenderType's sprite path does. A short id logs "Failed to load texture" and samples black.
-    private static final ResourceLocation ORBITAL_FABRIC = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FABRIC = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fabric.png");
     /** Neutral 1x1 white: the CPU path multiplies texture x vertex colour, so the dark fabric
      * albedo would crush the decoded per-shell tints to black. The shader path keeps the fabric. */
-    private static final ResourceLocation ORBITAL_FALLBACK = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ORBITAL_FALLBACK = new ResourceLocation(
             AdaptionWheel.MODID, "textures/item/orbital_fallback.png");
 
     /**
@@ -191,7 +191,7 @@ public class WheelRenderer {
      * bright horizon band and two studio strips are enough to make the metal read as metal, and
      * they follow the level's own sky colour and sun angle.
      */
-    private static final ResourceLocation WHEEL_SHADER = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_SHADER = new ResourceLocation(
             AdaptionWheel.MODID, "wheel_metal");
 
     /**
@@ -220,13 +220,11 @@ public class WheelRenderer {
     /** One-shot, because a shader that failed to compile is otherwise silent. */
     private static boolean shaderMissingLogged;
 
-    @SubscribeEvent
-    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+    static void registerReloadListener(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new WheelMeshReloadListener());
     }
 
-    @SubscribeEvent
-    public static void registerShaders(RegisterShadersEvent event) {
+    static void registerShaders(RegisterShadersEvent event) {
         try {
             event.registerShader(
                     new ShaderInstance(event.getResourceProvider(), WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
@@ -558,8 +556,8 @@ public class WheelRenderer {
             shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
             shader.apply();
 
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
-                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+            BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
             float[] corners = mesh.quadCorners();
             for (int i = 0; i < corners.length; i += ObjMesh.STRIDE * 4) {
                 for (int corner : TRIANGLE_CORNERS) {
@@ -578,13 +576,13 @@ public class WheelRenderer {
                     // The vertex colour carries the orbital shell's material id; the dharma OBJ has
                     // no colours and reads white, so its old output is unchanged. The adaptation
                     // tint moved to WheelTint so it no longer overwrites that id.
-                    buffer.addVertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
-                            .setUv(corners[o + 3], corners[o + 4])
-                            .setColor(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
-                            .setNormal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
+                    buffer.vertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
+                            .uv(corners[o + 3], corners[o + 4])
+                            .color(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
+                            .normal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
                 }
             }
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.draw(buffer.end());
         } finally {
             shader.clear();
             RenderSystem.enableCull();
@@ -750,12 +748,12 @@ public class WheelRenderer {
                 float cg = Math.min(1.0f, baseG + spec * specG + rim * RIM_G);
                 float cb = Math.min(1.0f, baseB + spec * specB + rim * RIM_B);
 
-                consumer.addVertex(pose, corners[o], corners[o + 1], corners[o + 2])
-                        .setColor(cr, cg, cb, alpha)
-                        .setUv(corners[o + 3], corners[o + 4])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
+                consumer.vertex(pose, corners[o], corners[o + 1], corners[o + 2])
+                        .color(cr, cg, cb, alpha)
+                        .uv(corners[o + 3], corners[o + 4])
+                        .overlayCoords(OverlayTexture.NO_OVERLAY)
+                        .uv2(packedLight)
+                        .normal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
             }
         }
     }
@@ -763,8 +761,10 @@ public class WheelRenderer {
     private static void drawFallback(PoseStack poseStack, MultiBufferSource buffers, int tint, int packedLight) {
         ModelPart rootPart = DharmaChakraModel.getBakedRoot();
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(DharmaChakraModel.TEXTURE));
+        int argb = tintWithAlpha(tint, TINT_ALPHA);
         rootPart.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                tintWithAlpha(tint, TINT_ALPHA));
+                (argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f,
+                (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
     }
 
     /**
@@ -913,5 +913,24 @@ public class WheelRenderer {
         boolean wearing = MahoragaWheelItem.equippedWheel(entity) != null;
         WEARING_CACHE.put(entity.getUUID(), new long[]{now, wearing ? 1 : 0});
         return wearing;
+    }
+
+    /**
+     * 1.20.6 FML does not auto-route IModBusEvent subscribers, so these two registration hooks
+     * need their own mod-bus subscriber while the render/tick hooks stay on the game bus.
+     */
+    @EventBusSubscriber(modid = AdaptionWheel.MODID,
+            value = net.neoforged.api.distmarker.Dist.CLIENT,
+            bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        @SubscribeEvent
+        public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+            WheelRenderer.registerReloadListener(event);
+        }
+
+        @SubscribeEvent
+        public static void registerShaders(RegisterShadersEvent event) {
+            WheelRenderer.registerShaders(event);
+        }
     }
 }

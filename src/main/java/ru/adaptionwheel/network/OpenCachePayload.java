@@ -18,7 +18,7 @@ public record OpenCachePayload() implements CustomPacketPayload {
     public static final OpenCachePayload INSTANCE = new OpenCachePayload();
 
     public static final Type<OpenCachePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "open_cache"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "open_cache"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenCachePayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

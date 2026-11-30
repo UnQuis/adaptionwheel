@@ -48,7 +48,7 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
     public static final int PUSH_EVERY_TICKS = 4;
 
     public static final Type<TaskProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "task_progress"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "task_progress"));
 
     public static final StreamCodec<FriendlyByteBuf, TaskProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

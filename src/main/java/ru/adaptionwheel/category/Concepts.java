@@ -171,7 +171,7 @@ public final class Concepts {
                 fallback = key.toString();
             }
         }
-        return fallback != null ? fallback : ResourceLocation.fromNamespaceAndPath("minecraft", path).toString();
+        return fallback != null ? fallback : new ResourceLocation("minecraft", path).toString();
     }
 
     /** The namespaced effect id for a live effect, the form every debuff concept key is built from. */

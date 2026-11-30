@@ -38,7 +38,7 @@ public final class FistTiers {
             net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
 
     private static final TagKey<Block> LUCK_TAG = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ru.adaptionwheel.AdaptionWheel.MODID, "fist_luck"));
+            new ResourceLocation(ru.adaptionwheel.AdaptionWheel.MODID, "fist_luck"));
 
     public static final int[] COLORS = {
             0xFFA9784A,
@@ -51,7 +51,7 @@ public final class FistTiers {
     static {
         for (int i = 0; i < TIER_COUNT; i++) {
             TAGS[i] = TagKey.create(Registries.BLOCK,
-                    ResourceLocation.fromNamespaceAndPath(ru.adaptionwheel.AdaptionWheel.MODID,
+                    new ResourceLocation(ru.adaptionwheel.AdaptionWheel.MODID,
                             "fist_" + suffix(i)));
         }
     }
@@ -170,7 +170,7 @@ public final class FistTiers {
 
     private static Item toolOf(int tier, int classIndex) {
         return BuiltInRegistries.ITEM
-                .getOptional(ResourceLocation.parse(toolId(tier, TOOL_CLASSES[classIndex])))
+                .getOptional(new ResourceLocation(toolId(tier, TOOL_CLASSES[classIndex])))
                 .orElse(null);
     }
 

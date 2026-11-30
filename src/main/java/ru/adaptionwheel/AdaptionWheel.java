@@ -91,11 +91,11 @@ public class AdaptionWheel {
         });
     }
 
-    @EventBusSubscriber(modid = MODID)
+    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
 
         private static boolean isTab(ResourceKey<CreativeModeTab> key, String id) {
-            return key != null && key.location().equals(ResourceLocation.withDefaultNamespace(id));
+            return key != null && key.location().equals(new ResourceLocation("minecraft", id));
         }
 
         @SubscribeEvent

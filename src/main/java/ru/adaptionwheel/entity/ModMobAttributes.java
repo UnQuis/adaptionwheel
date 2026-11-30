@@ -5,7 +5,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import ru.adaptionwheel.AdaptionWheel;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class ModMobAttributes {
 
     private ModMobAttributes() {

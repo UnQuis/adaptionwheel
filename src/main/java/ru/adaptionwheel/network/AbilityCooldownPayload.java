@@ -20,7 +20,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public record AbilityCooldownPayload(String id, int ticks) implements CustomPacketPayload {
 
     public static final Type<AbilityCooldownPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "ability_cooldown"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "ability_cooldown"));
 
     public static final StreamCodec<FriendlyByteBuf, AbilityCooldownPayload> STREAM_CODEC =
             StreamCodec.composite(

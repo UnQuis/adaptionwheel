@@ -39,12 +39,12 @@ import java.io.IOException;
  * the caller hands in the frame's view-projection, because this draw is deferred out of the entity
  * pass. See {@link SlashWorldRenderer}.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class SlashShaderFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "slash");
+            new ResourceLocation(AdaptionWheel.MODID, "slash");
 
     private static ShaderInstance shader;
 
@@ -130,13 +130,13 @@ public final class SlashShaderFX {
                     ((glow[0] & 0xFF) / 255f), ((glow[1] & 0xFF) / 255f), ((glow[2] & 0xFF) / 255f), glowAlpha);
             active.apply();
 
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
-                    DefaultVertexFormat.POSITION_TEX);
+            BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
             // PoseStack rather than a bare Matrix4f because Pose, the thing addVertex(pose, ...)
             // wants, is package-private in blaze3d and cannot be constructed from here.
             SlashBladeMesh.build(buffer, poseStack.last(),
                     length, curveAmount, glowHalf, coreHalf, taperPower, age, seed);
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.draw(buffer.end());
         } finally {
             // This runs INSIDE the world pass, so nothing downstream re-establishes GL state for
             // us; leaving blending off would make every later quad in the frame composite wrongly.

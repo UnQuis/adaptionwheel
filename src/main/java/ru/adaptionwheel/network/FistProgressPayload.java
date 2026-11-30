@@ -12,7 +12,7 @@ import ru.adaptionwheel.client.ClientAdaption;
 public record FistProgressPayload(int done, int total) implements CustomPacketPayload {
 
     public static final Type<FistProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "fist_progress"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "fist_progress"));
 
     public static final StreamCodec<FriendlyByteBuf, FistProgressPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {

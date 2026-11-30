@@ -28,7 +28,7 @@ public record TimeWarpStatePayload(
         boolean active) implements CustomPacketPayload {
 
     public static final Type<TimeWarpStatePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_state"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "time_warp_state"));
 
     public static final StreamCodec<FriendlyByteBuf, TimeWarpStatePayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {

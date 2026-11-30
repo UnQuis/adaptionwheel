@@ -22,7 +22,7 @@ public record AbilityActivatePayload() implements CustomPacketPayload {
     public static final AbilityActivatePayload INSTANCE = new AbilityActivatePayload();
 
     public static final Type<AbilityActivatePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "ability_activate"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "ability_activate"));
 
     public static final StreamCodec<FriendlyByteBuf, AbilityActivatePayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

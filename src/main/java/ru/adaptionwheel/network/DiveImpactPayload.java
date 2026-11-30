@@ -22,7 +22,7 @@ public record DiveImpactPayload() implements CustomPacketPayload {
     public static final DiveImpactPayload INSTANCE = new DiveImpactPayload();
 
     public static final Type<DiveImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "dive_impact"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "dive_impact"));
 
     public static final StreamCodec<FriendlyByteBuf, DiveImpactPayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

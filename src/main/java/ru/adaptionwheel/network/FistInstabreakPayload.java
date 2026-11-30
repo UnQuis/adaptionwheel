@@ -12,7 +12,7 @@ import ru.adaptionwheel.server.FistMastery;
 public record FistInstabreakPayload(boolean active) implements CustomPacketPayload {
 
     public static final Type<FistInstabreakPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "fist_instabreak"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "fist_instabreak"));
 
     public static final StreamCodec<FriendlyByteBuf, FistInstabreakPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> buf.writeBoolean(payload.active),

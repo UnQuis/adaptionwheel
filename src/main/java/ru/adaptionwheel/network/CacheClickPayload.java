@@ -21,7 +21,7 @@ import ru.adaptionwheel.server.CacheService;
 public record CacheClickPayload(int index, int button, boolean shift) implements CustomPacketPayload {
 
     public static final Type<CacheClickPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_click"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "cache_click"));
 
     public static final StreamCodec<ByteBuf, CacheClickPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, CacheClickPayload::index,

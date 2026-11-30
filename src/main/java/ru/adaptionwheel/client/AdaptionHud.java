@@ -29,7 +29,7 @@ import java.util.Set;
 public class AdaptionHud {
 
     public static final ResourceLocation WHEEL_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/wheel.png");
+            new ResourceLocation(AdaptionWheel.MODID, "textures/entity/wheel.png");
 
     private static final int RED = 0xFFE5484D;
     private static final int RED_LIGHT = 0xFFFF7B7B;

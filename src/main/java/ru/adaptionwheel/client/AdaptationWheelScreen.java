@@ -554,7 +554,7 @@ public final class AdaptationWheelScreen extends Screen {
     }
 
     private static MobFace face(String path, int width, int height) {
-        return new MobFace(ResourceLocation.fromNamespaceAndPath("minecraft", path), width, height);
+        return new MobFace(new ResourceLocation("minecraft", path), width, height);
     }
 
     /**

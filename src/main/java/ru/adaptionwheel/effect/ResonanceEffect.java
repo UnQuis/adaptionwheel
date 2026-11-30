@@ -23,7 +23,10 @@ public class ResonanceEffect extends MobEffect {
                 1.0, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_" + suffix);
+    private static String id(String suffix) {
+        // 1.20.6 names effect modifiers by UUID; a namespace-based id is not accepted.
+        return java.util.UUID.nameUUIDFromBytes(
+                (AdaptionWheel.MODID + ":resonance_" + suffix).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString();
     }
 }

@@ -20,7 +20,7 @@ public final class SynergyHooks {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) {
             return;
         }
-        if (!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer player)) {
+        if (!(event.getNewTarget() instanceof ServerPlayer player)) {
             return;
         }
         if (SynergyEffects.refuseTarget(player, mob)) {

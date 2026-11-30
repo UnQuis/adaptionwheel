@@ -70,7 +70,7 @@ public final class SynergyEffects {
         STRENGTH.remove(id);
         CHAINED.remove(id);
         LAST_ON_FIRE.remove(id);
-        player.getAttribute(NeoForgeMod.SWIM_SPEED).removeModifier(WALTZ_SWIM_SPEED);
+        player.getAttribute(NeoForgeMod.SWIM_SPEED).removeModifier(modifierId(WALTZ_SWIM_SPEED));
     }
 
     public static void refresh(ServerPlayer player, PlayerAdaption data) {
@@ -122,7 +122,7 @@ public final class SynergyEffects {
     }
 
     private static final ResourceLocation WALTZ_SWIM_SPEED =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "synergy_waltz_swim");
+            new ResourceLocation(AdaptionWheel.MODID, "synergy_waltz_swim");
 
     public static void tickPassive(ServerPlayer player) {
         double swim = 0.0;
@@ -298,14 +298,19 @@ public final class SynergyEffects {
         if (attribute == null) {
             return;
         }
-        AttributeModifier existing = attribute.getModifier(id);
+        UUID uuid = modifierId(id);
+        AttributeModifier existing = attribute.getModifier(uuid);
         if (existing != null && existing.amount() == amount) {
             return;
         }
-        attribute.removeModifier(id);
+        attribute.removeModifier(uuid);
         if (amount != 0) {
-            attribute.addPermanentModifier(new AttributeModifier(id, amount,
+            attribute.addPermanentModifier(new AttributeModifier(uuid, id.toString(), amount,
                     AttributeModifier.Operation.ADD_VALUE));
         }
+    }
+
+    private static UUID modifierId(ResourceLocation id) {
+        return UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

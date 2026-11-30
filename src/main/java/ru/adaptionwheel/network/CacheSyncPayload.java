@@ -23,7 +23,7 @@ import java.util.List;
 public record CacheSyncPayload(List<ItemStack> stacks) implements CustomPacketPayload {
 
     public static final Type<CacheSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_sync"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "cache_sync"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CacheSyncPayload> STREAM_CODEC =
             ItemStack.OPTIONAL_LIST_STREAM_CODEC.map(CacheSyncPayload::new, CacheSyncPayload::stacks);

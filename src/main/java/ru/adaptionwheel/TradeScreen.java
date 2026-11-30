@@ -52,7 +52,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     private static final int TEXT_HEADER = 0xFF3F3F3F;
     private static final int TEXT_SHORT = 0xFFA02020;
 
-    private static final ResourceLocation WHEEL_SLOT_ICON = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_SLOT_ICON = new ResourceLocation(
             ru.adaptionwheel.AdaptionWheel.MODID, "textures/slot/empty_wheel_slot.png");
 
     private static final int BAR_H = 5;

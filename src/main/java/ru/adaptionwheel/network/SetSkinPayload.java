@@ -14,7 +14,7 @@ import ru.adaptionwheel.server.AdaptionEvents;
 public record SetSkinPayload(String skin) implements CustomPacketPayload {
 
     public static final Type<SetSkinPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "set_skin"));
+            new Type<>(new ResourceLocation(AdaptionWheel.MODID, "set_skin"));
 
     public static final StreamCodec<FriendlyByteBuf, SetSkinPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> buf.writeUtf(payload.skin),

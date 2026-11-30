@@ -49,12 +49,12 @@ public final class ImpactMaskResolver {
 
         String path = TEXTURE_PATH_PREFIX + frame + ".png";
         for (String namespace : EXTERNAL_NAMESPACES) {
-            Mask mask = load(minecraft, ResourceLocation.fromNamespaceAndPath(namespace, path));
+            Mask mask = load(minecraft, new ResourceLocation(namespace, path));
             if (mask != null) {
                 return mask;
             }
         }
-        return load(minecraft, ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, path));
+        return load(minecraft, new ResourceLocation(AdaptionWheel.MODID, path));
     }
 
     @Nullable
