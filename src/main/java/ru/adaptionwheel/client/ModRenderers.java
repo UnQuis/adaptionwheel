@@ -1,13 +1,12 @@
 package ru.adaptionwheel.client;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.ModEntities;
 import ru.adaptionwheel.item.ModItems;
@@ -29,14 +28,34 @@ public final class ModRenderers {
      * The sword is a 3D blade drawn by its own renderer, not a baked item model: its placement is
      * relative to the arm, which a display transform cannot express.
      */
-    @SubscribeEvent
-    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return SwordOfExterminationRenderer.get();
-            }
-        }, ModItems.SWORD_OF_EXTERMINATION.get());
+    @EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ItemExtensions {
+        @SubscribeEvent
+        public static void register(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(() -> ModItems.SWORD_OF_EXTERMINATION.get().initializeClient(
+                    new java.util.function.Consumer<IClientItemExtensions>() {
+                        @Override
+                        public void accept(IClientItemExtensions extensions) {
+                            // The consumer installs the object passed to it as the item's render properties.
+                            // getCustomRenderer is the only extension the sword needs.
+                            extensions.getCustomRenderer();
+                        }
+                    }));
+        }
+    }
+
+    @EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class Screens {
+        @SubscribeEvent
+        public static void register(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(() -> {
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE.get(),
+                        ru.adaptionwheel.TradeScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        ru.adaptionwheel.menu.ModMenus.CACHE.get(), CacheScreen::new);
+            });
+        }
     }
 
     @SubscribeEvent

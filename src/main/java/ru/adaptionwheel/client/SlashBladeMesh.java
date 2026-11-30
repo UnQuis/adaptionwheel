@@ -1,6 +1,5 @@
 package ru.adaptionwheel.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.Mth;
@@ -143,7 +142,7 @@ public final class SlashBladeMesh {
      * @param age         ticks + partial tick; drives the travelling edge wobble
      * @param seed        entity id, so two slashes never share the same tear pattern
      */
-    public static void build(VertexConsumer consumer, PoseStack.Pose pose,
+    public static void build(VertexConsumer consumer, Matrix4f pose,
                              float length, float curveAmount,
                              float glowHalf, float coreHalf, float taperPower,
                              float age, int seed) {
@@ -240,12 +239,12 @@ public final class SlashBladeMesh {
      * 280 non-degenerate triangles agreeing), which is what makes back-face culling safe. See
      * {@link SlashShaderFX} for why that matters.
      */
-    private static void triangle(VertexConsumer consumer, PoseStack.Pose pose,
+    private static void triangle(VertexConsumer consumer, Matrix4f pose,
                                  Vector3f a, float ua, float ca,
                                  Vector3f b, float ub, float cb,
                                  Vector3f c, float uc, float cc) {
-        consumer.addVertex(pose, a.x, a.y, a.z).setUv(ua, ca);
-        consumer.addVertex(pose, b.x, b.y, b.z).setUv(ub, cb);
-        consumer.addVertex(pose, c.x, c.y, c.z).setUv(uc, cc);
+        consumer.vertex(pose, a.x, a.y, a.z).uv(ua, ca);
+        consumer.vertex(pose, b.x, b.y, b.z).uv(ub, cb);
+        consumer.vertex(pose, c.x, c.y, c.z).uv(uc, cc);
     }
 }

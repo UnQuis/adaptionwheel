@@ -3,7 +3,7 @@ package ru.adaptionwheel.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraftforge.common.ForgeMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -59,7 +59,7 @@ public abstract class LavaSwimMixin {
         // Exactly vanilla's goDownInWater: -0.04 scaled by SWIM_SPEED. The water branch below
         // applies the same 0.8 drag to it that it applies to the water version.
         Vec3 motion = self.getDeltaMovement();
-        double swimSpeed = self.getAttributeValue(NeoForgeMod.SWIM_SPEED);
+        double swimSpeed = self.getAttribute(ForgeMod.SWIM_SPEED.get()).getValue();
         self.setDeltaMovement(motion.x, motion.y - 0.04 * swimSpeed, motion.z);
     }
 

@@ -1,12 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -17,27 +12,25 @@ import ru.adaptionwheel.AdaptionWheel;
  * packet carries the id and the length rather than an absolute time, because the two sides do not
  * share a clock.
  */
-public record AbilityCooldownPayload(String id, int ticks) implements CustomPacketPayload {
+public record AbilityCooldownPayload(String id, int ticks) {
 
-    public static final Type<AbilityCooldownPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "ability_cooldown"));
 
-    public static final StreamCodec<FriendlyByteBuf, AbilityCooldownPayload> STREAM_CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.STRING_UTF8, AbilityCooldownPayload::id,
-                    ByteBufCodecs.VAR_INT, AbilityCooldownPayload::ticks,
-                    AbilityCooldownPayload::new);
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+        public static void encode(AbilityCooldownPayload payload, FriendlyByteBuf buf) {
+        buf.writeUtf(payload.id());
+        buf.writeVarInt(payload.ticks());
     }
+
+    public static AbilityCooldownPayload decode(FriendlyByteBuf buf) {
+        return new AbilityCooldownPayload(buf.readUtf(), buf.readVarInt());
+    }
+
+
 
     public static void send(ServerPlayer player, String id, int ticks) {
         if (ticks <= 0) {
             return;
         }
-        PacketDistributor.sendToPlayer(player, new AbilityCooldownPayload(id, ticks));
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new AbilityCooldownPayload(id, ticks));
     }
 
     public static void apply(AbilityCooldownPayload payload) {

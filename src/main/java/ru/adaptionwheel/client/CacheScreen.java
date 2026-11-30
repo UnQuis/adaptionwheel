@@ -2,7 +2,6 @@ package ru.adaptionwheel.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -11,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.menu.CacheMenu;
 import ru.adaptionwheel.server.CacheService;
 
@@ -37,7 +35,6 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
 
     private final RecipeBookComponent recipeBookComponent = new RecipeBookComponent();
 
-    @Nullable
     private ImageButton curiosButton;
     private boolean sideLayout;
     private boolean widthTooNarrow;
@@ -68,7 +65,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         // screen's: this panel is taller than the vanilla texture, so height/2 would float it
         // below the slots it belongs to.
         addRenderableWidget(new ImageButton(leftPos + 104, topPos + 61, 20, 18,
-                RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+                0, 0, 0, new net.minecraft.resources.ResourceLocation("textures/gui/recipe_button.png"), button -> {
                     recipeBookComponent.toggleVisibility();
                     leftPos = recipeBookComponent.updateScreenPosition(width, imageWidth);
                     button.setPosition(leftPos + 104, topPos + 61);
@@ -80,8 +77,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         // player configured for Curios itself.
         if (CuriosCompat.buttonAvailable()) {
             curiosButton = addRenderableWidget(new ImageButton(0, 0, 10, 10,
-                    new WidgetSprites(CuriosCompat.BUTTON_SPRITE, CuriosCompat.BUTTON_SPRITE_HIGHLIGHTED),
-                    button -> CuriosCompat.openCurios()));
+                    0, 0, 10, CuriosCompat.BUTTON_SPRITE, button -> CuriosCompat.openCurios()));
             positionCuriosButton();
         }
         addWidget(recipeBookComponent);
@@ -107,8 +103,8 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         // The exact vanilla inventory texture and player preview.
         graphics.blit(INVENTORY_LOCATION, left, top, 0, 0, 176, 166);
         InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
-                left + 26, top + 8, left + 75, top + 78, 30, 0.0625F,
-                xMouse, yMouse, minecraft.player);
+                left + 26, top + 8 + 78, 30,
+                (float) (left + 75 - (left + 26)), (float) (top + 78 - (top + 8 + 78)), minecraft.player);
 
         // The cache extension is the same art as the inventory it hangs off: it is drawn from the
         // same pixels and slot sprite, so there is no visible seam in style, only the divider the
@@ -140,7 +136,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         // Vanilla's narrow-window behaviour: an open recipe book covers the inventory, so drawing
         // both would show two overlapping panels.
         if (recipeBookComponent.isVisible() && widthTooNarrow) {
-            renderBackground(graphics, mouseX, mouseY, partialTick);
+            renderBackground(graphics);
             recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
         } else {
             super.render(graphics, mouseX, mouseY, partialTick);
@@ -201,7 +197,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
     }
 
     @Override
-    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, ClickType type) {
+    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
         super.slotClicked(slot, slotId, mouseButton, type);
         recipeBookComponent.slotClicked(slot);
     }

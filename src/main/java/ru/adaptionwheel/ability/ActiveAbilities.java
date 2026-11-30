@@ -1,6 +1,5 @@
 package ru.adaptionwheel.ability;
 
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,6 @@ public final class ActiveAbilities {
     }
 
     /** The last explicitly selected ability, or the first registered one. */
-    @Nullable
     public static ActiveAbility selected() {
         if (ALL.isEmpty()) {
             return null;
@@ -65,7 +63,6 @@ public final class ActiveAbilities {
     }
 
     /** The selected ability's id, or {@code null} while the registry is empty. */
-    @Nullable
     public static String selectedId() {
         ActiveAbility ability = selected();
         return ability == null ? null : ability.id();

@@ -1,11 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.DimensionImpactFX;
 
@@ -19,21 +15,19 @@ import ru.adaptionwheel.client.DimensionImpactFX;
  * through to {@code null}. Sending the signal explicitly is both the only thing that works and the
  * accurate one — the server is what decided the swing produced rifts.
  */
-public record RiftImpactPayload() implements CustomPacketPayload {
+public record RiftImpactPayload() {
 
-    public static final Type<RiftImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "rift_impact"));
 
-    public static final StreamCodec<FriendlyByteBuf, RiftImpactPayload> STREAM_CODEC =
-            StreamCodec.unit(new RiftImpactPayload());
+        public static void encode(RiftImpactPayload payload, FriendlyByteBuf buf) {}
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static RiftImpactPayload decode(FriendlyByteBuf buf) {
+        return new RiftImpactPayload();
     }
 
+
+
     public static void send(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new RiftImpactPayload());
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new RiftImpactPayload());
     }
 
     public static void apply(RiftImpactPayload payload) {

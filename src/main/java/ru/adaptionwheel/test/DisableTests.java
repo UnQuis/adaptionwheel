@@ -3,8 +3,8 @@ package ru.adaptionwheel.test;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.data.Extras;
@@ -134,9 +134,9 @@ public class DisableTests {
         // Prove it by round trip. Asserting a codec is "non-null", which is what the first version
         // of this test did, would pass even if the set were dropped from the record entirely.
         var encoded = PlayerAdaption.CODEC.encodeStart(
-                com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
+                com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(
-                com.mojang.serialization.JsonOps.INSTANCE, encoded).getOrThrow();
+                com.mojang.serialization.JsonOps.INSTANCE, encoded).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         helper.assertTrue(!reloaded.active(Concepts.ENV_LAVA),
                 "the adaptation came back active after a save/load: the disabled set did not"
                         + " persist, so every switch silently resets on relog");

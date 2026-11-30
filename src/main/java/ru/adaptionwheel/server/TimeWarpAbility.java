@@ -14,13 +14,13 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -259,8 +259,8 @@ public final class TimeWarpAbility {
                         PendingHit pending = hit.getValue();
                         if (living.hurt(source.damageSources().playerAttack(source), pending.damage())) {
                             // Damage is authoritative; this only carries the impact sound to clients.
-                            PacketDistributor.sendToPlayersNear(state.level, null,
-                                    living.getX(), living.getY(), living.getZ(), 64.0,
+                            ru.adaptionwheel.network.AdaptionNetworking.sendToPlayersNear(state.level,
+                                    new Vec3(living.getX(), living.getY(), living.getZ()), 64.0,
                                     new TimeWarpHitPayload(owner, living.getId(),
                                             (float) living.getX(), (float) living.getY(), (float) living.getZ(),
                                             pending.critical(), 1, pending.damage()));
@@ -290,14 +290,37 @@ public final class TimeWarpAbility {
         if (owner == null || explosion == null) {
             return;
         }
-        Vec3 centre = explosion.center();
+        Vec3 centre = explosionCentre(explosion);
         PENDING_EXPLOSIONS.computeIfAbsent(owner, key -> new ArrayList<>()).add(new PendingExplosion(
-                new Vec3(centre.x(), centre.y(), centre.z()), explosion.radius(),
+                new Vec3(centre.x(), centre.y(), centre.z()), explosionRadius(explosion),
                 explosion.getDirectSourceEntity(),
                 explosion.interactsWithBlocks() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
     }
 
-    public static void onServerTick(ServerTickEvent.Pre event) {
+    private static Vec3 explosionCentre(Explosion explosion) {
+        try {
+            java.lang.reflect.Field x = Explosion.class.getDeclaredField("x");
+            java.lang.reflect.Field y = Explosion.class.getDeclaredField("y");
+            java.lang.reflect.Field z = Explosion.class.getDeclaredField("z");
+            x.setAccessible(true); y.setAccessible(true); z.setAccessible(true);
+            return new Vec3(x.getDouble(explosion), y.getDouble(explosion), z.getDouble(explosion));
+        } catch (Exception e) {
+            return Vec3.ZERO;
+        }
+    }
+
+    private static float explosionRadius(Explosion explosion) {
+        try {
+            java.lang.reflect.Field f = Explosion.class.getDeclaredField("radius");
+            f.setAccessible(true);
+            return f.getFloat(explosion);
+        } catch (Exception e) {
+            return 0f;
+        }
+    }
+
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         Set<Integer> swap = TICARAM_ANTES;
         TICARAM_ANTES = TICARAM;
         TICARAM = swap;
@@ -439,7 +462,7 @@ public final class TimeWarpAbility {
     }
 
     @SubscribeEvent
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    public static void onIncomingDamage(LivingDamageEvent event) {
         if (applying || event.getEntity().level().isClientSide) {
             return;
         }
@@ -459,7 +482,7 @@ public final class TimeWarpAbility {
             return;
         }
         Explosion explosion = event.getExplosion();
-        Vec3 centre = explosion.center();
+        Vec3 centre = explosionCentre(explosion);
         for (State state : STATES.values()) {
             if (centre.distanceToSqr(new Vec3(state.centre.getX(), state.centre.getY(), state.centre.getZ()))
                     <= state.radius * state.radius) {

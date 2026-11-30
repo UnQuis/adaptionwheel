@@ -3,11 +3,7 @@ package ru.adaptionwheel.network;
 import java.util.List;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 import ru.adaptionwheel.data.AdaptionTask;
@@ -42,17 +38,14 @@ import ru.adaptionwheel.data.AdaptionTask;
  */
 public record TaskProgressPayload(List<AdaptionTask> tasks,
                                   java.util.Map<String, Integer> existenceProgress)
-        implements CustomPacketPayload {
+        {
 
     /** 5 Hz. Fast enough that no discrete change reads as late, and a handful of bytes. */
     public static final int PUSH_EVERY_TICKS = 4;
 
-    public static final Type<TaskProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "task_progress"));
 
-    public static final StreamCodec<FriendlyByteBuf, TaskProgressPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.tasks().size());
+        public static void encode(TaskProgressPayload payload, FriendlyByteBuf buf) {
+        buf.writeVarInt(payload.tasks().size());
                 for (AdaptionTask task : payload.tasks()) {
                     buf.writeUtf(task.concept, 256);
                     buf.writeVarInt(task.timer);
@@ -63,9 +56,10 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
                     buf.writeUtf(boss, 256);
                     buf.writeVarInt(ticks);
                 });
-            },
-            buf -> {
-                int taskCount = buf.readVarInt();
+    }
+
+    public static TaskProgressPayload decode(FriendlyByteBuf buf) {
+        int taskCount = buf.readVarInt();
                 List<AdaptionTask> tasks = new java.util.ArrayList<>(taskCount);
                 for (int i = 0; i < taskCount; i++) {
                     tasks.add(new AdaptionTask(buf.readUtf(256), buf.readVarInt(), buf.readVarInt()));
@@ -76,17 +70,13 @@ public record TaskProgressPayload(List<AdaptionTask> tasks,
                     existence.put(buf.readUtf(256), buf.readVarInt());
                 }
                 return new TaskProgressPayload(tasks, existence);
-            });
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
     }
+
+
 
     public static void send(ServerPlayer player, List<AdaptionTask> tasks,
                             java.util.Map<String, Integer> existenceProgress) {
-        PacketDistributor.sendToPlayer(player,
-                new TaskProgressPayload(List.copyOf(tasks), java.util.Map.copyOf(existenceProgress)));
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new TaskProgressPayload(List.copyOf(tasks), java.util.Map.copyOf(existenceProgress)));
     }
 
     public static void apply(TaskProgressPayload payload) {

@@ -1,6 +1,5 @@
 package ru.adaptionwheel.data;
 
-import org.jetbrains.annotations.Nullable;
 
 /** The ids stored in {@link ModDataComponents#WHEEL_SKIN}, and the one place that validates them. */
 public final class WheelSkins {
@@ -16,7 +15,7 @@ public final class WheelSkins {
     }
 
     /** An absent or unknown id reads as the default rather than leaking a bad value to the renderer. */
-    public static String normalize(@Nullable String skin) {
+    public static String normalize(String skin) {
         return isValid(skin) ? skin : DHARMA;
     }
 

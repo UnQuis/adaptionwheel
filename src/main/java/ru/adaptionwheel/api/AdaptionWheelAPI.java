@@ -3,7 +3,6 @@ package ru.adaptionwheel.api;
 import java.util.List;
 import java.util.Locale;
 
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -69,7 +68,6 @@ public final class AdaptionWheelAPI {
         AdaptationRegistry.register(definition);
     }
 
-    @Nullable
     public static AdaptationDefinition getDefinition(String concept) {
         return AdaptationRegistry.get(concept);
     }

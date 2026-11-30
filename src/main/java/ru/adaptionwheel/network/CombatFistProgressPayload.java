@@ -1,11 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
@@ -16,26 +12,23 @@ import ru.adaptionwheel.client.ClientAdaption;
  * its tier, so sending this feature's counters through it would draw the wrong fist's row — and
  * would draw it even for a player who has never unlocked the other one. Two fists, two rows.
  */
-public record CombatFistProgressPayload(int done, int total, int tier) implements CustomPacketPayload {
+public record CombatFistProgressPayload(int done, int total, int tier) {
 
-    public static final Type<CombatFistProgressPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "combat_fist_progress"));
 
-    public static final StreamCodec<FriendlyByteBuf, CombatFistProgressPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.done);
+        public static void encode(CombatFistProgressPayload payload, FriendlyByteBuf buf) {
+        buf.writeVarInt(payload.done);
                 buf.writeVarInt(payload.total);
                 buf.writeVarInt(payload.tier);
-            },
-            buf -> new CombatFistProgressPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
     }
 
+    public static CombatFistProgressPayload decode(FriendlyByteBuf buf) {
+        return new CombatFistProgressPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+    }
+
+
+
     public static void send(ServerPlayer player, int done, int total, int tier) {
-        PacketDistributor.sendToPlayer(player, new CombatFistProgressPayload(done, total, tier));
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new CombatFistProgressPayload(done, total, tier));
     }
 
     public static void apply(CombatFistProgressPayload payload) {

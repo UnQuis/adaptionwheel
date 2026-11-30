@@ -3,8 +3,8 @@ package ru.adaptionwheel.entity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 import ru.adaptionwheel.AdaptionWheel;
 
 public class ModEntities {
@@ -12,7 +12,7 @@ public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, AdaptionWheel.MODID);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<CursedSlashProjectile>> CURSED_SLASH =
+    public static final RegistryObject<EntityType<CursedSlashProjectile>> CURSED_SLASH =
             ENTITIES.register("cursed_slash", () -> EntityType.Builder.<CursedSlashProjectile>of(
                             CursedSlashProjectile::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)
@@ -20,7 +20,7 @@ public class ModEntities {
                     .updateInterval(20)
                     .build("cursed_slash"));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<DiscipleEntity>> DISCIPLE =
+    public static final RegistryObject<EntityType<DiscipleEntity>> DISCIPLE =
             ENTITIES.register("disciple", () -> EntityType.Builder.<DiscipleEntity>of(
                             DiscipleEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f)
@@ -28,7 +28,7 @@ public class ModEntities {
                     .fireImmune()
                     .build("disciple"));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<SpatialRiftProjectile>> SPATIAL_RIFT =
+    public static final RegistryObject<EntityType<SpatialRiftProjectile>> SPATIAL_RIFT =
             ENTITIES.register("spatial_rift", () -> EntityType.Builder.<SpatialRiftProjectile>of(
                             SpatialRiftProjectile::new, MobCategory.MISC)
                     .sized(0.6f, 0.6f)

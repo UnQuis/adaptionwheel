@@ -20,14 +20,10 @@ import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.server.CacheService;
 
@@ -51,7 +47,7 @@ import java.util.Optional;
  * attachment is not a {@code Container}. It is written back on every broadcast and on close, which
  * is what makes a stack survive a crash or a logout while the screen is open.
  */
-public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
+public class CacheMenu extends RecipeBookMenu<CraftingContainer> {
 
     public static final int COLUMNS = CacheService.COLUMNS;
 
@@ -116,13 +112,13 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
 
         // Offhand. The setByPlayer override is what tells the player about the equipment change.
         addSlot(new Slot(inventory, 40, 77, 62) {
-            @Override
+        // 1.20.1 Slot has a different setByPlayer signature
             public void setByPlayer(ItemStack next, ItemStack previous) {
                 owner.onEquipItem(EquipmentSlot.OFFHAND, previous, next);
-                super.setByPlayer(next, previous);
+                super.setByPlayer(next);
             }
 
-            @Override
+        // 1.20.1 Slot has a different setByPlayer signature
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
                 return Pair.of(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS,
                         net.minecraft.world.inventory.InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
@@ -188,15 +184,15 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         if (level.isClientSide) {
             return;
         }
-        CraftingInput input = craftSlots.asCraftInput();
+        CraftingContainer input = craftSlots;
         ServerPlayer serverPlayer = (ServerPlayer) player;
         ItemStack result = ItemStack.EMPTY;
-        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getServer().getRecipeManager()
+        Optional<CraftingRecipe> recipe = level.getServer().getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, input, level);
         if (recipe.isPresent()) {
-            RecipeHolder<CraftingRecipe> holder = recipe.get();
+            CraftingRecipe holder = recipe.get();
             if (resultSlots.setRecipeUsed(level, serverPlayer, holder)) {
-                ItemStack assembled = holder.value().assemble(input, level.registryAccess());
+                ItemStack assembled = holder.assemble(input, level.registryAccess());
                 if (assembled.isItemEnabled(level.enabledFeatures())) {
                     result = assembled;
                 }
@@ -248,7 +244,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
             if (!moveItemStackTo(stack, INV_START, HOTBAR_END, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (equipment.getType() == EquipmentSlot.Type.HUMANOID_ARMOR
+        } else if (equipment.getType() == EquipmentSlot.Type.ARMOR
                 && !slots.get(8 - equipment.getIndex()).hasItem()) {
             int target = 8 - equipment.getIndex();
             if (!moveItemStackTo(stack, target, target + 1, false)) {
@@ -277,7 +273,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         }
 
         if (stack.isEmpty()) {
-            slot.setByPlayer(ItemStack.EMPTY, copy);
+            slot.set(ItemStack.EMPTY);
         } else {
             slot.setChanged();
         }
@@ -317,8 +313,8 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
-        return recipe.value().matches(craftSlots.asCraftInput(), owner.level());
+    public boolean recipeMatches(net.minecraft.world.item.crafting.Recipe<? super CraftingContainer> recipe) {
+        return recipe.matches(craftSlots, owner.level());
     }
 
     @Override
@@ -367,21 +363,19 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     private static final class CacheArmorSlot extends Slot {
         private final LivingEntity owner;
         private final EquipmentSlot equipment;
-        @Nullable
         private final ResourceLocation emptyIcon;
 
         private CacheArmorSlot(Container container, LivingEntity owner, EquipmentSlot equipment,
-                               int slotIndex, int x, int y, @Nullable ResourceLocation emptyIcon) {
+                               int slotIndex, int x, int y, ResourceLocation emptyIcon) {
             super(container, slotIndex, x, y);
             this.owner = owner;
             this.equipment = equipment;
             this.emptyIcon = emptyIcon;
         }
 
-        @Override
-        public void setByPlayer(ItemStack next, ItemStack previous) {
-            owner.onEquipItem(equipment, previous, next);
-            super.setByPlayer(next, previous);
+        public void setByPlayer(ItemStack next) {
+            owner.onEquipItem(equipment, getItem(), next);
+            super.setByPlayer(next);
         }
 
         @Override
@@ -398,7 +392,7 @@ public class CacheMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
         public boolean mayPickup(Player player) {
             ItemStack stack = getItem();
             return !stack.isEmpty() && !player.isCreative()
-                    && EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
+                    && EnchantmentHelper.hasBindingCurse(stack)
                     ? false
                     : super.mayPickup(player);
         }

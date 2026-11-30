@@ -2,12 +2,11 @@ package ru.adaptionwheel.server;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 
@@ -18,7 +17,7 @@ import java.util.UUID;
 /**
  * Drives {@link AdaptionEvents#tickWearer} for mobs that wear a wheel in a Curios {@code wheel} slot.
  *
- * <p>Players are driven from {@code PlayerTickEvent.Post} in AdaptionEvents; this class deliberately
+ * <p>Players are driven from {@code TickEvent.PlayerTickEvent} in AdaptionEvents; this class deliberately
  * skips them so no player can be ticked twice. Everything a mob needs is already in the shared
  * wearer tick: equip/unequip/swap merging, active analysis timers, environment effects and
  * regeneration. The only extra bookkeeping here is remembering which mobs were seen wearing so
@@ -37,12 +36,15 @@ public final class MobWearerTick {
     private static boolean scanDueThisTick;
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
-            return;
+    public static void onEntityTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || event.level.isClientSide) return;
+        for (net.minecraft.world.entity.Entity candidate : ((net.minecraft.server.level.ServerLevel) event.level).getEntities().getAll()) {
+
+        if (!(candidate instanceof LivingEntity entity) || entity instanceof Player) {
+            continue;
         }
         if (entity.level().isClientSide) {
-            return;
+            continue;
         }
 
         UUID id = entity.getUUID();
@@ -52,19 +54,19 @@ public final class MobWearerTick {
             scanDueThisTick = true;
         }
         if (!SEEN_WEARERS.contains(id) && !scanDueThisTick) {
-            return;
+            continue;
         }
         boolean wearing = Wearers.isWearer(entity);
         if (!wearing) {
             if (SEEN_WEARERS.remove(id)) {
                 AdaptionEvents.clearWearerCaches(id);
             }
-            return;
+            continue;
         }
 
         PlayerAdaption data = Wearers.data(entity);
         if (data == null) {
-            return;
+            continue;
         }
         if (!entity.isAlive() || entity.isRemoved() || entity.isDeadOrDying()) {
             // One last pass runs the death branch in tickWearer, which writes the mob's analyses
@@ -73,22 +75,25 @@ public final class MobWearerTick {
                 AdaptionEvents.tickWearer(entity, data, true);
                 AdaptionEvents.clearWearerCaches(id);
             }
-            return;
+            continue;
         }
 
         SEEN_WEARERS.add(id);
         AdaptionEvents.tickWearer(entity, data, true);
+        }
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         scanDueThisTick = false;
     }
 
-    /** EntityTickEvent.Post never runs for an entity in an unloaded chunk; this hook does. */
+    /** TickEvent.LevelTickEvent never runs for an entity in an unloaded chunk; this hook does. */
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+        net.minecraft.world.entity.Entity candidate = event.getEntity();
+        if (!(candidate instanceof LivingEntity entity) || entity instanceof Player) {
             return;
         }
         if (event.getLevel().isClientSide()) {
@@ -102,7 +107,8 @@ public final class MobWearerTick {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+        net.minecraft.world.entity.Entity candidate = event.getEntity();
+        if (!(candidate instanceof LivingEntity entity) || entity instanceof Player) {
             return;
         }
         // Curios drops the actual stack object, so write the attachment's latest analyses back onto

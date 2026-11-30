@@ -95,10 +95,10 @@ public final class Shedding {
 
     private static void applyRelease(ServerPlayer player, int amplifier, int ticks) {
 
-        if (player.getEffect(ModEffects.WILD_RELEASE) != null) {
-            player.removeEffect(ModEffects.WILD_RELEASE);
+        if (player.getEffect(ModEffects.WILD_RELEASE.get()) != null) {
+            player.removeEffect(ModEffects.WILD_RELEASE.get());
         }
-        player.addEffect(new MobEffectInstance(ModEffects.WILD_RELEASE, ticks, amplifier,
+        player.addEffect(new MobEffectInstance(ModEffects.WILD_RELEASE.get(), ticks, amplifier,
                 true, true, true));
     }
 

@@ -1,12 +1,8 @@
 package ru.adaptionwheel.network;
+import net.minecraft.network.FriendlyByteBuf;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.CacheService;
 
@@ -18,24 +14,23 @@ import ru.adaptionwheel.server.CacheService;
  * server performs the move against the menu's carried stack. The carried stack is server-owned, so
  * this is the same authority split as every other payload here: the client asks, the server decides.
  */
-public record CacheClickPayload(int index, int button, boolean shift) implements CustomPacketPayload {
+public record CacheClickPayload(int index, int button, boolean shift) {
 
-    public static final Type<CacheClickPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "cache_click"));
 
-    public static final StreamCodec<ByteBuf, CacheClickPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, CacheClickPayload::index,
-            ByteBufCodecs.VAR_INT, CacheClickPayload::button,
-            ByteBufCodecs.BOOL, CacheClickPayload::shift,
-            CacheClickPayload::new);
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+        public static void encode(CacheClickPayload payload, FriendlyByteBuf buf) {
+        buf.writeVarInt(payload.index());
+        buf.writeVarInt(payload.button());
+        buf.writeBoolean(payload.shift());
     }
 
+    public static CacheClickPayload decode(FriendlyByteBuf buf) {
+        return new CacheClickPayload(buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+    }
+
+
+
     public static void send(int index, int button, boolean shift) {
-        PacketDistributor.sendToServer(new CacheClickPayload(index, button, shift));
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.sendToServer(new CacheClickPayload(index, button, shift));
     }
 
     public static void handle(CacheClickPayload payload, ServerPlayer player) {

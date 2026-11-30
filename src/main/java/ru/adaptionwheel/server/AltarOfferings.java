@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
 public final class AltarOfferings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("adaptionwheel/domain_altar");
@@ -36,13 +36,13 @@ public final class AltarOfferings {
         index = null;
     }
 
-    @net.neoforged.bus.api.SubscribeEvent
-    public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
         allMobs(event.getServer());
     }
 
-    @net.neoforged.bus.api.SubscribeEvent
-    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent event) {
         forget();
     }
 
@@ -113,7 +113,7 @@ public final class AltarOfferings {
         BY_MOB.put(mob, List.copyOf(items));
         for (String itemId : items) {
 
-            ResourceLocation key = ResourceLocation.parse(itemId);
+            ResourceLocation key = new ResourceLocation(itemId);
             Item item = BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.get(key) : null;
             if (item != null) {
                 built.computeIfAbsent(item, k -> new ArrayList<>()).add(mob);

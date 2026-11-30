@@ -12,13 +12,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import org.joml.Matrix4f;
 import ru.adaptionwheel.AdaptionWheel;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
 public final class AdversityOverlay {
 
     private static final int ADVERSITY_TOTAL_TICKS = ru.adaptionwheel.AdaptionTimings.ADVERSITY_TICKS;
@@ -40,7 +40,7 @@ public final class AdversityOverlay {
 
         GuiGraphics graphics = event.getGuiGraphics();
         Font font = mc.font;
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = event.getPartialTick();
         float time = ClientAdaption.gameTime() + partialTick;
         float pulse = Mth.abs(Mth.sin(time * 0.2f));
         int screenW = graphics.guiWidth();
@@ -130,12 +130,13 @@ public final class AdversityOverlay {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, AdaptionHud.WHEEL_TEXTURE);
         Matrix4f matrix = pose.last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.addVertex(matrix, x, y, 0).setUv(0f, 0f).setColor(argb);
-        buffer.addVertex(matrix, x, y + size, 0).setUv(0f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y + size, 0).setUv(1f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y, 0).setUv(1f, 0f).setColor(argb);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        buffer.vertex(matrix, x, y, 0).uv(0f, 0f).color(argb);
+        buffer.vertex(matrix, x, y + size, 0).uv(0f, 1f).color(argb);
+        buffer.vertex(matrix, x + size, y + size, 0).uv(1f, 1f).color(argb);
+        buffer.vertex(matrix, x + size, y, 0).uv(1f, 0f).color(argb);
+        BufferUploader.drawWithShader(buffer.end());
         RenderSystem.disableBlend();
     }
 

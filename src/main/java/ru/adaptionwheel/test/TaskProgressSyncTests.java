@@ -6,8 +6,8 @@ import java.util.List;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;
 import ru.adaptionwheel.data.Extras;
@@ -66,8 +66,8 @@ public class TaskProgressSyncTests {
             java.util.Map<String, Integer> bosses = new HashMap<>();
             bosses.put("minecraft:wither", 240);
 
-            TaskProgressPayload.STREAM_CODEC.encode(buf, new TaskProgressPayload(tasks, bosses));
-            TaskProgressPayload decoded = TaskProgressPayload.STREAM_CODEC.decode(buf);
+            TaskProgressPayload.encode(new TaskProgressPayload(tasks, bosses), buf);
+            TaskProgressPayload decoded = TaskProgressPayload.decode(buf);
 
             helper.assertTrue(decoded.tasks().size() == 2,
                     "both tasks must survive, got " + decoded.tasks().size());
@@ -102,9 +102,9 @@ public class TaskProgressSyncTests {
         net.minecraft.network.FriendlyByteBuf buf =
                 new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
-            TaskProgressPayload.STREAM_CODEC.encode(buf,
-                    new TaskProgressPayload(List.of(), java.util.Map.of()));
-            TaskProgressPayload decoded = TaskProgressPayload.STREAM_CODEC.decode(buf);
+            TaskProgressPayload.encode(
+                    new TaskProgressPayload(List.of(), java.util.Map.of()), buf);
+            TaskProgressPayload decoded = TaskProgressPayload.decode(buf);
             helper.assertTrue(decoded.tasks().isEmpty(),
                     "an empty push produced " + decoded.tasks().size() + " tasks");
             helper.assertTrue(decoded.existenceProgress().isEmpty(),

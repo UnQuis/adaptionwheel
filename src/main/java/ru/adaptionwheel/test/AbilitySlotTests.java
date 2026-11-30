@@ -5,8 +5,8 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.network.AdaptionSyncPayload;
@@ -36,9 +36,9 @@ public class AbilitySlotTests {
         data.selectAbility(DiveAbility.ID);
 
         var encoded = PlayerAdaption.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data)
-                .getOrThrow();
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded)
-                .getOrThrow();
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         helper.assertTrue(DiveAbility.ID.equals(reloaded.selectedAbility()),
                 "the chosen ability was lost on a save/load: the HUD would fall back to a different"
@@ -85,8 +85,8 @@ public class AbilitySlotTests {
                 DiveAbility.ID);
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        AdaptionSyncPayload.STREAM_CODEC.encode(buf, original);
-        AdaptionSyncPayload decoded = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
+        AdaptionSyncPayload.encode(original, buf);
+        AdaptionSyncPayload decoded = AdaptionSyncPayload.decode(buf);
 
         helper.assertTrue(DiveAbility.ID.equals(decoded.selectedAbility()),
                 "the selected ability did not survive the sync: the HUD would draw Dive's card"

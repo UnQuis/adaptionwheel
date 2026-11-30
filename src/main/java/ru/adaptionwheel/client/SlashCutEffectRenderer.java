@@ -1,11 +1,11 @@
 package ru.adaptionwheel.client;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.slashcut.CapturaCorpo;
 import ru.adaptionwheel.client.slashcut.Metades;
@@ -28,11 +28,12 @@ public final class SlashCutEffectRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
-        Metades.desenhar(event.getPoseStack(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        Metades.desenhar(event.getPoseStack(), event.getPartialTick());
     }
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         Metades.tick();
         CapturaCorpo.prune();
     }

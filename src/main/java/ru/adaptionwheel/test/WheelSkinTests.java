@@ -3,8 +3,8 @@ package ru.adaptionwheel.test;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelSkins;
@@ -23,12 +23,12 @@ public class WheelSkinTests {
     public static void theSkinComponentRoundTrips(GameTestHelper helper) {
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
 
-        String current = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        String current = WheelSkins.normalize(ru.adaptionwheel.data.ModDataComponents.getWheelSkin(stack));
         helper.assertTrue(WheelSkins.DHARMA.equals(current),
                 "an absent WHEEL_SKIN component must read back as dharma, got " + current);
 
-        stack.set(ModDataComponents.WHEEL_SKIN.get(), WheelSkins.ORBITAL);
-        String readBack = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
+        ru.adaptionwheel.data.ModDataComponents.setWheelSkin(stack, WheelSkins.ORBITAL);
+        String readBack = WheelSkins.normalize(ru.adaptionwheel.data.ModDataComponents.getWheelSkin(stack));
         helper.assertTrue(WheelSkins.ORBITAL.equals(readBack),
                 "a stored WHEEL_SKIN component must round trip as orbital, got " + readBack);
 

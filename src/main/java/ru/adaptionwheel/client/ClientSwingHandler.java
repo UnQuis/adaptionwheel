@@ -2,10 +2,10 @@ package ru.adaptionwheel.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;import ru.adaptionwheel.AdaptionWheel;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.item.SwordOfExterminationItem;
 import ru.adaptionwheel.network.FireSlashPayload;
 

@@ -4,9 +4,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.FistTiers;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -21,37 +20,30 @@ public final class FistLuck {
     private FistLuck() {
     }
 
-    @SubscribeEvent
-    public static void onBlockDrops(BlockDropsEvent event) {
-        if (!AdaptionConfig.FIST_LUCK_ENABLED.get()) {
-            return;
-        }
-        if (!(event.getBreaker() instanceof ServerPlayer player)) {
-            return;
-        }
-        BlockState state = event.getState();
-        if (!state.is(FistTiers.luckTag())) {
-            return;
-        }
+    public static int multiplier(ru.adaptionwheel.category.FistTiers unused, ServerPlayer player, BlockState state) {
+        return multiplier(player, state);
+    }
+
+    public static int multiplier(ServerPlayer player, BlockState state) {
+        if (!AdaptionConfig.FIST_LUCK_ENABLED.get() || !state.is(FistTiers.luckTag())) return 1;
         PlayerAdaption data = AdaptionEvents.dataOf(player);
-        // currentTier answers "which stage did the player reach", which is permanent, so the
-        // switch is applied here instead: luck is an effect and must stop when the fist is off.
-        // isEnabled(), not active(): the tier concept is LEVELED and active(Fist_*) is always
-        // false (leveled concepts never enter the adapted set, see applyGrant), so the old gate
-        // dead-listed this whole method to a x1 multiplier while the fist was visibly on.
         int tier = FistMastery.currentTier(data);
         int multiplier = FistTiers.luckMultiplier(
                 tier >= 0 && data.isEnabled(FistTiers.concept(tier)) ? tier : -1);
-        if (multiplier <= 1 || event.getDrops().isEmpty()) {
-            return;
-        }
-        multiplyDrops(event, multiplier);
-
-        event.setDroppedExperience(event.getDroppedExperience() * multiplier);
+        return Math.max(1, multiplier);
     }
 
-    private static void multiplyDrops(BlockDropsEvent event, int multiplier) {
-        List<ItemEntity> drops = event.getDrops();
+    public static void onDrops(ServerPlayer player, BlockState state, List<ItemEntity> drops) {
+        if (!AdaptionConfig.FIST_LUCK_ENABLED.get() || !state.is(FistTiers.luckTag())) return;
+        PlayerAdaption data = AdaptionEvents.dataOf(player);
+        int tier = FistMastery.currentTier(data);
+        int multiplier = FistTiers.luckMultiplier(
+                tier >= 0 && data.isEnabled(FistTiers.concept(tier)) ? tier : -1);
+        if (multiplier <= 1 || drops.isEmpty()) return;
+        multiplyDrops(drops, multiplier);
+    }
+
+    private static void multiplyDrops(List<ItemEntity> drops, int multiplier) {
         List<ItemEntity> originals = new ArrayList<>(drops);
         List<ItemEntity> result = new ArrayList<>(originals.size());
         for (ItemEntity drop : originals) {

@@ -1,6 +1,5 @@
 package ru.adaptionwheel.client;
 
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.ability.ActiveAbilities;
 
@@ -20,7 +19,7 @@ public final class AbilityAvailability {
     private AbilityAvailability() {
     }
 
-    public static boolean unlocked(@Nullable ActiveAbility ability) {
+    public static boolean unlocked(ActiveAbility ability) {
         return ability != null && ClientAdaption.hasAbility(ability.id());
     }
 
@@ -38,7 +37,6 @@ public final class AbilityAvailability {
      * The ability in the single slot. The server's persisted choice wins; the local selection is a
      * fallback for the first second before the sync arrives, and for a pick the server refused.
      */
-    @Nullable
     public static ActiveAbility selected() {
         String chosen = ClientAdaption.selectedAbility;
         if (chosen != null && !chosen.isBlank()) {

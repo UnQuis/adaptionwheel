@@ -1,30 +1,25 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.FistMastery;
 
-public record FistInstabreakPayload(boolean active) implements CustomPacketPayload {
+public record FistInstabreakPayload(boolean active) {
 
-    public static final Type<FistInstabreakPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "fist_instabreak"));
 
-    public static final StreamCodec<FriendlyByteBuf, FistInstabreakPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> buf.writeBoolean(payload.active),
-            buf -> new FistInstabreakPayload(buf.readBoolean()));
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+        public static void encode(FistInstabreakPayload payload, FriendlyByteBuf buf) {
+        buf.writeBoolean(payload.active);
     }
 
+    public static FistInstabreakPayload decode(FriendlyByteBuf buf) {
+        return new FistInstabreakPayload(buf.readBoolean());
+    }
+
+
+
     public static void send(boolean active) {
-        PacketDistributor.sendToServer(new FistInstabreakPayload(active));
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.sendToServer(new FistInstabreakPayload(active));
     }
 
     public static void handle(FistInstabreakPayload payload, ServerPlayer player) {

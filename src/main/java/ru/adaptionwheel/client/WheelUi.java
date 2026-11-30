@@ -52,7 +52,7 @@ final class WheelUi {
     }
 
     static ResourceLocation font(String name) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, name);
+        return new ResourceLocation(AdaptionWheel.MODID, name);
     }
 
     static Component mono(ResourceLocation font, String text) {

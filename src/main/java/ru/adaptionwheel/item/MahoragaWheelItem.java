@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.Level;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelData;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -32,19 +32,15 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
      * command, a swap, a mob dying) leaves every wearer check stale until the next tick. The
      * dedicated slot is the only place this item can legally be worn anyway.
      */
-    @Nullable
     public static ItemStack equippedWheel(LivingEntity entity) {
-        if (entity == null) {
+        if (entity == null || !ru.adaptionwheel.client.CuriosPresence.loaded()) {
             return null;
         }
-        var handler = CuriosApi.getCuriosInventory(entity)
-                .flatMap(inv -> inv.getStacksHandler(WHEEL_SLOT))
+        // findFirstCurio keeps the answer in java.util.Optional (the LazyOptional-returning
+        // getCuriosInventory is Forge 1.20.1-only and pulls a class NeoForge 20.2 removed).
+        return CuriosApi.getCuriosHelper().findFirstCurio(entity, thisType -> isWheel(thisType))
+                .map(result -> result.stack())
                 .orElse(null);
-        if (handler == null) {
-            return null;
-        }
-        ItemStack stack = handler.getStacks().getStackInSlot(0);
-        return isWheel(stack) ? stack : null;
     }
 
     public MahoragaWheelItem(Properties properties) {
@@ -62,12 +58,12 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip").withStyle(ChatFormatting.GOLD));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip2").withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip3").withStyle(ChatFormatting.DARK_GRAY));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip5").withStyle(ChatFormatting.GRAY));
-        WheelData wd = stack.get(ModDataComponents.WHEEL_DATA);
+        WheelData wd = ru.adaptionwheel.data.ModDataComponents.getWheelData(stack);
         if (wd != null) {
             int count = wd.adaptCount();
             if (count > 0) {
@@ -76,7 +72,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
             }
         }
 
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             net.minecraft.client.KeyMapping menu = ru.adaptionwheel.client.AdaptionKeybinds.OPEN_SCREEN_KEY;
             if (menu != null) {
                 tooltipComponents.add(Component.translatable(

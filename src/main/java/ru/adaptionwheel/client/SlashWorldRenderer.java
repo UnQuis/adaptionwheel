@@ -7,10 +7,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.CursedSlashProjectile;
@@ -59,9 +59,9 @@ public final class SlashWorldRenderer {
 
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = event.getPartialTick();
         Matrix4f viewProjection = new Matrix4f(event.getProjectionMatrix())
-                .mul(event.getModelViewMatrix());
+                .mul(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix());
 
         for (Entity entity : level.entitiesForRendering()) {
             if (entity instanceof CursedSlashProjectile slash) {

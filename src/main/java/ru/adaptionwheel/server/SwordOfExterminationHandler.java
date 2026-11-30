@@ -9,12 +9,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.config.AdaptionConfig;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -74,7 +74,7 @@ public final class SwordOfExterminationHandler {
         if (last != null && now - last < SLASH_COOLDOWN_TICKS) return;
         LAST_SLASH_TIME.put(player.getUUID(), now);
 
-        PlayerAdaption data = serverPlayer.getData(AttachmentTypes.ADAPTION);
+        PlayerAdaption data = ru.adaptionwheel.data.AttachmentTypes.get(serverPlayer);
         int adaptCount = data.getAdaptCount();
         float damage = BASE_SLASH_DAMAGE * (1f + adaptCount * 0.005f);
         float speed = Math.min(1.2f + adaptCount * 0.04f, 4f);
@@ -98,7 +98,7 @@ public final class SwordOfExterminationHandler {
         if (!AdaptionConfig.DIMENSION_DESTROY_ENABLED.get()) {
             return;
         }
-        PlayerAdaption data = player.getData(AttachmentTypes.ADAPTION);
+        PlayerAdaption data = ru.adaptionwheel.data.AttachmentTypes.get(player);
         if (!data.active(ru.adaptionwheel.category.Concepts.DIMENSION_DESTROY)) {
             return;
         }
@@ -131,7 +131,7 @@ public final class SwordOfExterminationHandler {
     }
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onDamage(LivingDamageEvent event) {
         Entity attacker = event.getSource().getEntity();
         if (!(attacker instanceof ServerPlayer player)) return;
         LivingEntity target = event.getEntity();
@@ -148,7 +148,7 @@ public final class SwordOfExterminationHandler {
             return;
         }
 
-        event.setNewDamage(event.getNewDamage() + target.getHealth() * 0.01f);
+        event.setAmount(event.getAmount() + target.getHealth() * 0.01f);
         if (player.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.END_ROD,
                     target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),

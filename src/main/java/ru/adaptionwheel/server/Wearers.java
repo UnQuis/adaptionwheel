@@ -6,7 +6,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.item.MahoragaWheelItem;
@@ -31,16 +30,14 @@ public final class Wearers {
         return MahoragaWheelItem.equippedWheel(e) != null;
     }
 
-    @Nullable
     public static ItemStack wheelStack(LivingEntity e) {
         return MahoragaWheelItem.equippedWheel(e);
     }
 
     public static PlayerAdaption data(LivingEntity e) {
-        return e.getData(AttachmentTypes.ADAPTION.get());
+        return ru.adaptionwheel.data.AttachmentTypes.get(e);
     }
 
-    @Nullable
     public static ServerPlayer asPlayer(LivingEntity e) {
         return e instanceof ServerPlayer player ? player : null;
     }

@@ -1,7 +1,6 @@
 package ru.adaptionwheel.server;
 
 import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.ability.ActiveAbilities;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -54,7 +53,6 @@ public final class AbilityDispatch {
      * ability. The fallback matters for old saves (empty selection) and for a switch being turned
      * off: the slot must not go dead when its ability closes its own gate.
      */
-    @Nullable
     public static String resolveSelected(PlayerAdaption data) {
         if (data == null) {
             return null;

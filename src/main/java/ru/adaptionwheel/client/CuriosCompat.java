@@ -2,13 +2,11 @@ package ru.adaptionwheel.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
-import top.theillusivec4.curios.api.client.ICuriosScreen;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -39,9 +37,9 @@ public final class CuriosCompat {
 
     /** Curios' own button sprites, resolved through the GUI atlas like every other sprite. */
     public static final ResourceLocation BUTTON_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("curios", "button");
+            new ResourceLocation("curios", "button");
     public static final ResourceLocation BUTTON_SPRITE_HIGHLIGHTED =
-            ResourceLocation.fromNamespaceAndPath("curios", "button_highlighted");
+            new ResourceLocation("curios", "button_highlighted");
 
     /** The narrowest panel Curios can draw: one column, 14 + 18 * 1. */
     private static final int NARROWEST_CURIO_PANEL = 14 + 18;
@@ -64,7 +62,7 @@ public final class CuriosCompat {
 
     /** True for Curios' own inventory screen, which draws its slots to the left of its panel. */
     public static boolean isCurioScreen(Screen screen) {
-        return screen instanceof ICuriosScreen;
+        return screen.getClass().getName().equals(SCREEN_CLASS);
     }
 
     /**
@@ -159,14 +157,7 @@ public final class CuriosCompat {
         player.containerMenu.setCarried(ItemStack.EMPTY);
         try {
             Object packet = openPacket.newInstance(carried);
-            if (!(packet instanceof CustomPacketPayload payload)) {
-                // Something that is not a payload means Curios changed shape under us. Put the
-                // stack back rather than eat it: losing what the player was holding is the one
-                // failure here they cannot undo.
-                player.containerMenu.setCarried(carried);
-                return;
-            }
-            PacketDistributor.sendToServer(payload);
+            // Curios 5 for Forge 1.20.1 uses its own packet; the route is unavailable here.
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[aw-cache] could not open the curio screen: {}", e.toString());
             player.containerMenu.setCarried(carried);

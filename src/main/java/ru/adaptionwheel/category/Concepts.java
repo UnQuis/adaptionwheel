@@ -171,13 +171,18 @@ public final class Concepts {
                 fallback = key.toString();
             }
         }
-        return fallback != null ? fallback : ResourceLocation.fromNamespaceAndPath("minecraft", path).toString();
+        return fallback != null ? fallback : new ResourceLocation("minecraft", path).toString();
     }
 
     /** The namespaced effect id for a live effect, the form every debuff concept key is built from. */
     public static String debuffId(Holder<MobEffect> effect) {
         ResourceLocation key = effect.unwrapKey().map(k -> k.location()).orElse(null);
         return key != null ? key.toString() : "minecraft:unknown";
+    }
+
+    /** Bare effect constant (tests and callers that hold a MobEffect directly). */
+    public static String debuff(net.minecraft.world.effect.MobEffect effect) {
+        return debuff(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect).toString());
     }
 
     /** The concept key for a live effect holder, the form the runtime analysis mints. */

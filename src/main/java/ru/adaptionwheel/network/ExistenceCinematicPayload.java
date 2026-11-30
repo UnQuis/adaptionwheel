@@ -1,11 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -19,10 +15,8 @@ import ru.adaptionwheel.AdaptionWheel;
  * @param bossEntityId entity id of the boss the lines are addressed to, or {@code -1} if it is gone
  * @param bossName     the boss's display name, so the client need not resolve a missing entity
  */
-public record ExistenceCinematicPayload(int bossEntityId, String bossName) implements CustomPacketPayload {
+public record ExistenceCinematicPayload(int bossEntityId, String bossName) {
 
-    public static final Type<ExistenceCinematicPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "existence_cinematic"));
 
     /**
      * The codec limit, in characters. {@code FriendlyByteBuf.writeUtf(String, int)} does not
@@ -72,17 +66,16 @@ public record ExistenceCinematicPayload(int bossEntityId, String bossName) imple
         return name.substring(0, i);
     }
 
-    public static final StreamCodec<FriendlyByteBuf, ExistenceCinematicPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> {
-                buf.writeVarInt(payload.bossEntityId());
+        public static void encode(ExistenceCinematicPayload payload, FriendlyByteBuf buf) {
+        buf.writeVarInt(payload.bossEntityId());
                 buf.writeUtf(clampName(payload.bossName()), MAX_NAME_CHARS);
-            },
-            buf -> new ExistenceCinematicPayload(buf.readVarInt(), buf.readUtf(128)));
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
     }
+
+    public static ExistenceCinematicPayload decode(FriendlyByteBuf buf) {
+        return new ExistenceCinematicPayload(buf.readVarInt(), buf.readUtf(128));
+    }
+
+
 
     /**
      * Best-effort by design. A cinematic is cosmetic, and a failure here must never be able to take
@@ -90,8 +83,7 @@ public record ExistenceCinematicPayload(int bossEntityId, String bossName) imple
      */
     public static void send(ServerPlayer player, int bossEntityId, String bossName) {
         try {
-            PacketDistributor.sendToPlayer(player,
-                    new ExistenceCinematicPayload(bossEntityId, clampName(bossName)));
+            ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new ExistenceCinematicPayload(bossEntityId, clampName(bossName)));
         } catch (RuntimeException e) {
             LOGGER.warn("Existence cinematic send failed for {}; the adaptation itself is unaffected",
                     player.getName().getString(), e);

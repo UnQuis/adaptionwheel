@@ -2,8 +2,8 @@ package ru.adaptionwheel.test;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
 import ru.adaptionwheel.cinematic.ExistenceCinematicTiming;
 
@@ -120,9 +120,9 @@ public class ExistenceCinematicTests {
             var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
             String note = "name of " + name.codePointCount(0, name.length()) + " code points threw";
             try {
-                ru.adaptionwheel.network.ExistenceCinematicPayload.STREAM_CODEC.encode(buf,
-                        new ru.adaptionwheel.network.ExistenceCinematicPayload(7, name));
-                var back = ru.adaptionwheel.network.ExistenceCinematicPayload.STREAM_CODEC.decode(buf);
+                ru.adaptionwheel.network.ExistenceCinematicPayload.encode(
+                        new ru.adaptionwheel.network.ExistenceCinematicPayload(7, name), buf);
+                var back = ru.adaptionwheel.network.ExistenceCinematicPayload.decode(buf);
                 helper.assertTrue(back.bossEntityId() == 7,
                         "the entity id must survive alongside the clamped name");
                 helper.assertTrue(back.bossName().length() <= 128,
@@ -141,9 +141,9 @@ public class ExistenceCinematicTests {
         // The clamped prefix must still be the name, not a mangled half of a surrogate pair.
         var buf2 = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
-            ru.adaptionwheel.network.ExistenceCinematicPayload.STREAM_CODEC.encode(buf2,
-                    new ru.adaptionwheel.network.ExistenceCinematicPayload(1, "\uD83D\uDE00".repeat(200)));
-            var back = ru.adaptionwheel.network.ExistenceCinematicPayload.STREAM_CODEC.decode(buf2);
+            ru.adaptionwheel.network.ExistenceCinematicPayload.encode(
+                    new ru.adaptionwheel.network.ExistenceCinematicPayload(1, "\uD83D\uDE00".repeat(200)), buf2);
+            var back = ru.adaptionwheel.network.ExistenceCinematicPayload.decode(buf2);
             helper.assertTrue(back.bossName().codePoints().allMatch(
                             cp -> cp == 0x1F600),
                     "truncation must cut on a code point boundary, not split an emoji");

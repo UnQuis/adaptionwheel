@@ -11,7 +11,7 @@ import ru.adaptionwheel.AdaptionWheel;
 public final class DharmaChakraModel {
 
     public static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "textures/entity/dharma_chakra.png");
+            new ResourceLocation(AdaptionWheel.MODID, "textures/entity/dharma_chakra.png");
 
     private static ModelPart bakedRoot;
 

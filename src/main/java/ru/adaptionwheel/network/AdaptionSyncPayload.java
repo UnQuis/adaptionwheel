@@ -1,11 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;
 
@@ -36,63 +32,61 @@ public record AdaptionSyncPayload(
         List<String> disabled,
         List<String> abilities,
         String selectedAbility
-) implements CustomPacketPayload {
+) {
 
-    public static final Type<AdaptionSyncPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "adaption_sync"));
 
-    public static final StreamCodec<FriendlyByteBuf, AdaptionSyncPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, p) -> {
-                buf.writeBoolean(p.wearingWheel);
-                buf.writeBoolean(p.adversityActive);
-                buf.writeVarInt(p.adaptedCount);
-                buf.writeVarInt(p.adversityTimer);
-                buf.writeVarInt(p.adversityCooldownTimer);
-                buf.writeFloat(p.wheelRotation);
-                buf.writeVarInt(p.tasks.size());
-                for (AdaptionTask task : p.tasks) {
+        public static void encode(AdaptionSyncPayload payload, FriendlyByteBuf buf) {
+        buf.writeBoolean(payload.wearingWheel);
+                buf.writeBoolean(payload.adversityActive);
+                buf.writeVarInt(payload.adaptedCount);
+                buf.writeVarInt(payload.adversityTimer);
+                buf.writeVarInt(payload.adversityCooldownTimer);
+                buf.writeFloat(payload.wheelRotation);
+                buf.writeVarInt(payload.tasks.size());
+                for (AdaptionTask task : payload.tasks) {
                     buf.writeUtf(task.concept);
                     buf.writeVarInt(task.timer);
                     buf.writeVarInt(task.maxTimer);
                 }
-                buf.writeVarInt(p.levels.size());
-                p.levels.forEach((key, value) -> {
+                buf.writeVarInt(payload.levels.size());
+                payload.levels.forEach((key, value) -> {
                     buf.writeUtf(key);
                     buf.writeVarInt(value);
                 });
-                buf.writeVarInt(p.adapted.size());
-                for (String concept : p.adapted) {
+                buf.writeVarInt(payload.adapted.size());
+                for (String concept : payload.adapted) {
                     buf.writeUtf(concept);
                 }
-                buf.writeVarInt(p.history.size());
-                for (String entry : p.history) {
+                buf.writeVarInt(payload.history.size());
+                for (String entry : payload.history) {
                     buf.writeUtf(entry);
                 }
 
-                buf.writeVarInt(p.existenceProgress.size());
-                p.existenceProgress.forEach((key, value) -> {
+                buf.writeVarInt(payload.existenceProgress.size());
+                payload.existenceProgress.forEach((key, value) -> {
                     buf.writeUtf(key);
                     buf.writeVarInt(value);
                 });
-                buf.writeVarInt(p.existenceThreshold);
-                buf.writeBoolean(p.instabreakActive);
-                buf.writeBoolean(p.instabreakUnlocked);
-                buf.writeVarInt(p.fistProgressDone);
-                buf.writeVarInt(p.fistProgressTotal);
-                buf.writeVarInt(p.combatFistDone);
-                buf.writeVarInt(p.combatFistTotal);
-                buf.writeVarInt(p.disabled.size());
-                for (String concept : p.disabled) {
+                buf.writeVarInt(payload.existenceThreshold);
+                buf.writeBoolean(payload.instabreakActive);
+                buf.writeBoolean(payload.instabreakUnlocked);
+                buf.writeVarInt(payload.fistProgressDone);
+                buf.writeVarInt(payload.fistProgressTotal);
+                buf.writeVarInt(payload.combatFistDone);
+                buf.writeVarInt(payload.combatFistTotal);
+                buf.writeVarInt(payload.disabled.size());
+                for (String concept : payload.disabled) {
                     buf.writeUtf(concept);
                 }
-                buf.writeVarInt(p.abilities.size());
-                for (String id : p.abilities) {
+                buf.writeVarInt(payload.abilities.size());
+                for (String id : payload.abilities) {
                     buf.writeUtf(id);
                 }
-                buf.writeUtf(p.selectedAbility() == null ? "" : p.selectedAbility());
-            },
-            buf -> {
-                boolean wearing = buf.readBoolean();
+                buf.writeUtf(payload.selectedAbility() == null ? "" : payload.selectedAbility());
+    }
+
+    public static AdaptionSyncPayload decode(FriendlyByteBuf buf) {
+        boolean wearing = buf.readBoolean();
                 boolean adversity = buf.readBoolean();
                 int count = buf.readVarInt();
                 int advTimer = buf.readVarInt();
@@ -145,15 +139,11 @@ public record AdaptionSyncPayload(
                         rotation, tasks, levels, adapted, history, existenceProgress, existenceThreshold,
                         instabreakActive, instabreakUnlocked, fistProgressDone, fistProgressTotal,
                         combatFistDone, combatFistTotal, disabled, abilities, selectedAbility);
-            }
-    );
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
     }
 
+
+
     public static void sendTo(ServerPlayer player, AdaptionSyncPayload payload) {
-        PacketDistributor.sendToPlayer(player, payload);
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), payload);
     }
 }

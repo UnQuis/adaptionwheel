@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.0.192'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.91'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -15,6 +15,22 @@ tasks.named('wrapper', Wrapper).configure {
 // neoforge.mods.toml, так что подставить руками расхождение нельзя.
 version = "${mod_version}+mc${minecraft_version}"
 group = mod_group_id
+
+legacyForge {
+    enable {
+        neoForgeVersion = "1.20.1-47.1.106"
+    }
+    runs {
+        server {
+            server()
+        }
+    }
+    mods {
+        adaptionwheel {
+            sourceSet sourceSets.main
+        }
+    }
+}
 
 base {
     archivesName = mod_id
@@ -29,48 +45,13 @@ tasks.named('jar') {
                 'Implementation-Vendor' : mod_authors,
                 'Minecraft-Version'     : minecraft_version,
                 'NeoForge-Version'      : neo_version,
-                'FMLLoader-Type'        : 'NEOFORGE',
+                'FMLLoader-Type'        : 'FORGE',
         ])
     }
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-        modSource project.sourceSets.main
-    }
-
-    client {
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-        // Optional quick-play hook for automated visual smoke tests:
-        // AW_QUICKPLAY="singleplayer/New World"            ./gradlew runClient
-        // AW_QUICKPLAY="multiplayer/127.0.0.1:25565"       ./gradlew runClient
-        if (System.getenv('AW_QUICKPLAY')?.startsWith('multiplayer/')) {
-            programArguments '--quickPlayMultiplayer', System.getenv('AW_QUICKPLAY').replaceFirst('^multiplayer/', '')
-        } else if (System.getenv('AW_QUICKPLAY')) {
-            programArguments '--quickPlaySingleplayer', System.getenv('AW_QUICKPLAY').replaceFirst('^singleplayer/', '')
-        }
-    }
-
-    server {
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-        argument '--nogui'
-    }
-
-    gameTestServer {
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-        // Gametest classes live in main, but the OBJ/FRRB equivalence fixture is test-only data.
-        // Run classpaths contain only main resources, so mount it explicitly.
-        runtimeClasspath.from 'src/test/resources'
-    }
-
-    data {
-        arguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-    }
-}
 
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
@@ -85,10 +66,9 @@ repositories {
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
+    
 
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    compileOnly "top.theillusivec4.curios:curios-forge:${curios_version}:api"
 
     // Mixin annotations + MixinExtras (both provided at runtime by NeoForge)
     compileOnly 'org.spongepowered:mixin:0.8.5'

@@ -8,8 +8,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
 import ru.adaptionwheel.adapt.AdaptationRegistry;
@@ -246,7 +246,7 @@ public class AllAdaptationTests {
 
         String disciple = "adaptionwheel:disciple";
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(
-                        ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple")),
+                        new ResourceLocation("adaptionwheel", "disciple")),
                 "the mod's own mob is not registered, so this test would not prove anything about"
                         + " modded types");
 

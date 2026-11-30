@@ -14,8 +14,8 @@ public class AllAdaptionItem extends Item {
     public AllAdaptionItem(Properties properties) {
         super(properties.food(new FoodProperties.Builder()
                 .nutrition(0)
-                .saturationModifier(0f)
-                .alwaysEdible()
+                .saturationMod(0f)
+                .alwaysEat()
                 .build()));
     }
 
@@ -25,7 +25,7 @@ public class AllAdaptionItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) {
         return 20;
     }
 

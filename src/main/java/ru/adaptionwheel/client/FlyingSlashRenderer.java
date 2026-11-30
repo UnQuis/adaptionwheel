@@ -32,7 +32,7 @@ public final class FlyingSlashRenderer {
 
         poseStack.pushPose();
         poseStack.mulPose(aimRotation(direction));
-        poseStack.mulPose(SlashBladeMesh.viewFrame(animatedRoll));
+        poseStack.mulPoseMatrix(SlashBladeMesh.viewFrame(animatedRoll));
 
         // SlashBladeMesh.build() lays the centreline out as X: 0 -> length (the tail-to-tip
         // axis) and Y: 0 -> curveAmount*length (the arc, 0 at both tips, max at the belly).

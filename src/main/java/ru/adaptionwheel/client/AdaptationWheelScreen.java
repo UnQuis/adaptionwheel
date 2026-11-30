@@ -330,7 +330,7 @@ public final class AdaptationWheelScreen extends Screen {
         updateScrollAnimation();
         updateHover(mouseX, mouseY);
 
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        renderBackground(graphics);
         drawHeader(graphics);
         drawModeTabs(graphics);
         drawSearch(graphics);
@@ -351,7 +351,7 @@ public final class AdaptationWheelScreen extends Screen {
         drawFooter(graphics);
     }
 
-    @Override
+    // 1.20.1 override set differs; kept as a plain method
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         final int bands = 32;
         for (int i = 0; i < bands; i++) {
@@ -512,7 +512,7 @@ public final class AdaptationWheelScreen extends Screen {
      */
     private static WheelData readWheel(LivingEntity entity) {
         ItemStack stack = MahoragaWheelItem.equippedWheel(entity);
-        return stack == null ? null : stack.get(ModDataComponents.WHEEL_DATA.get());
+        return stack == null ? null : ru.adaptionwheel.data.ModDataComponents.getWheelData(stack);
     }
 
     /**
@@ -554,7 +554,7 @@ public final class AdaptationWheelScreen extends Screen {
     }
 
     private static MobFace face(String path, int width, int height) {
-        return new MobFace(ResourceLocation.fromNamespaceAndPath("minecraft", path), width, height);
+        return new MobFace(new ResourceLocation("minecraft", path), width, height);
     }
 
     /**
@@ -1343,14 +1343,7 @@ public final class AdaptationWheelScreen extends Screen {
         if (Minecraft.getInstance().player == null) {
             return null;
         }
-        var handler = CuriosApi.getCuriosInventory(Minecraft.getInstance().player)
-                .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
-                .orElse(null);
-        if (handler == null) {
-            return null;
-        }
-        ItemStack stack = handler.getStacks().getStackInSlot(0);
-        return MahoragaWheelItem.isWheel(stack) ? stack : null;
+        return MahoragaWheelItem.equippedWheel(Minecraft.getInstance().player);
     }
 
     private void drawLeftCard(GuiGraphics graphics) {
@@ -1436,7 +1429,7 @@ public final class AdaptationWheelScreen extends Screen {
         ItemStack wornWheel = equippedWheel();
         boolean wheelWorn = wornWheel != null;
         String currentSkin = WheelSkins.normalize(
-                wheelWorn ? wornWheel.get(ModDataComponents.WHEEL_SKIN.get()) : null);
+                wheelWorn ? ru.adaptionwheel.data.ModDataComponents.getWheelSkin(wornWheel) : null);
         int skinY = y + 204;
         int skinH = 11;
         String skinLabel = WheelUi.upper(tr("adaptionwheel.gui.menu_skin"));
@@ -2651,7 +2644,7 @@ public final class AdaptationWheelScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (mouseX >= tabX - 3 && mouseX < tabX + tabW + 4
                 && mouseY >= tabY && mouseY < tabY + tabViewportH) {
             tabScroll = Mth.clamp(tabScroll - scrollY * 24.0, 0, maxTabScroll());
@@ -2662,7 +2655,7 @@ public final class AdaptationWheelScreen extends Screen {
             scrollTarget = Mth.clamp(scrollTarget - scrollY * 36.0, 0, maxScroll());
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override

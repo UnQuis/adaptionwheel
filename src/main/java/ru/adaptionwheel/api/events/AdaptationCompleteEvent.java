@@ -1,7 +1,7 @@
 package ru.adaptionwheel.api.events;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.Event;
+import net.minecraftforge.eventbus.api.Event;
 import ru.adaptionwheel.data.PlayerAdaption;
 
 public class AdaptationCompleteEvent extends Event {
@@ -29,10 +29,10 @@ public class AdaptationCompleteEvent extends Event {
     }
 
     public PlayerAdaption getData() {
-        return player.getData(ru.adaptionwheel.data.AttachmentTypes.ADAPTION);
+        return ru.adaptionwheel.data.AttachmentTypes.get(player);
     }
 
     public static void post(ServerPlayer player, String concept, int level) {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new AdaptationCompleteEvent(player, concept, level));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new AdaptationCompleteEvent(player, concept, level));
     }
 }

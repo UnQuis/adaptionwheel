@@ -1,45 +1,64 @@
 package ru.adaptionwheel.data;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import ru.adaptionwheel.AdaptionWheel;
+import com.mojang.serialization.DataResult;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
 
-public class ModDataComponents {
+/** 1.20.x item components are plain NBT on the stack; one place to read and write them. */
+public final class ModDataComponents {
+    private static final String WHEEL_DATA_KEY = "adaptionwheel:wheel_data";
+    private static final String WHEEL_SKIN_KEY = "adaptionwheel:wheel_skin";
+    private static final String SWORD_MODE_KEY = "adaptionwheel:sword_mode";
 
-    public static final DeferredRegister<DataComponentType<?>> COMPONENTS =
-            DeferredRegister.create(BuiltInRegistries.DATA_COMPONENT_TYPE, AdaptionWheel.MODID);
+    public static WheelData getWheelData(ItemStack stack) {
+        if (stack == null || stack.getTag() == null || !stack.getTag().contains(WHEEL_DATA_KEY, Tag.TAG_COMPOUND)) {
+            return null;
+        }
+        return WheelData.CODEC.parse(NbtOps.INSTANCE, stack.getTag().getCompound(WHEEL_DATA_KEY))
+                .result().orElse(null);
+    }
 
-    @SuppressWarnings("unchecked")
-    public static final DeferredHolder<DataComponentType<WheelData>, DataComponentType<WheelData>> WHEEL_DATA =
-            (DeferredHolder<DataComponentType<WheelData>, DataComponentType<WheelData>>)
-            (DeferredHolder<?, ?>) COMPONENTS.register("wheel_data", () ->
-                    DataComponentType.<WheelData>builder()
-                            .persistent(WheelData.CODEC)
-                            .build());
+    public static boolean hasWheelData(ItemStack stack) {
+        return stack != null && stack.getTag() != null && stack.getTag().contains(WHEEL_DATA_KEY, Tag.TAG_COMPOUND);
+    }
 
-    @SuppressWarnings("unchecked")
-    public static final DeferredHolder<DataComponentType<Boolean>, DataComponentType<Boolean>> SWORD_MODE =
-            (DeferredHolder<DataComponentType<Boolean>, DataComponentType<Boolean>>)
-            (DeferredHolder<?, ?>) COMPONENTS.register("sword_mode", () ->
-                    DataComponentType.<Boolean>builder()
-                            .persistent(Codec.BOOL)
-                            .networkSynchronized(ByteBufCodecs.BOOL)
-                            .build());
+    public static void setWheelData(ItemStack stack, WheelData data) {
+        if (data == null) {
+            if (stack.getTag() != null) stack.getTag().remove(WHEEL_DATA_KEY);
+            return;
+        }
+        DataResult<Tag> encoded = WheelData.CODEC.encodeStart(NbtOps.INSTANCE, data);
+        Tag tag = encoded.result().orElse(null);
+        if (tag instanceof CompoundTag compound) stack.getOrCreateTag().put(WHEEL_DATA_KEY, compound);
+    }
 
-    // Deliberately separate from WheelData: saveToStack rebuilds that component and would erase a
-    // skin choice carried inside it. The choice has to survive a save and be synced on its own.
-    @SuppressWarnings("unchecked")
-    public static final DeferredHolder<DataComponentType<String>, DataComponentType<String>> WHEEL_SKIN =
-            (DeferredHolder<DataComponentType<String>, DataComponentType<String>>)
-            (DeferredHolder<?, ?>) COMPONENTS.register("wheel_skin", () ->
-                    DataComponentType.<String>builder()
-                            .persistent(Codec.STRING)
-                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
-                            .build());
+    public static String getWheelSkin(ItemStack stack) {
+        return stack != null && stack.getTag() != null && stack.getTag().contains(WHEEL_SKIN_KEY, Tag.TAG_STRING)
+                ? stack.getTag().getString(WHEEL_SKIN_KEY) : null;
+    }
+
+    public static void setWheelSkin(ItemStack stack, String skin) {
+        if (skin == null) {
+            if (stack.getTag() != null) stack.getTag().remove(WHEEL_SKIN_KEY);
+        } else {
+            stack.getOrCreateTag().putString(WHEEL_SKIN_KEY, skin);
+        }
+    }
+
+    public static boolean getSwordMode(ItemStack stack) {
+        return stack != null && stack.getTag() != null && stack.getTag().getBoolean(SWORD_MODE_KEY);
+    }
+
+    public static void setSwordMode(ItemStack stack, boolean cursed) {
+        stack.getOrCreateTag().putBoolean(SWORD_MODE_KEY, cursed);
+    }
+
+    /** 1.20.x identifies attribute modifiers by UUID; derive a stable one from the id. */
+    public static java.util.UUID modifierId(net.minecraft.resources.ResourceLocation id) {
+        return java.util.UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
 
     private ModDataComponents() {
     }

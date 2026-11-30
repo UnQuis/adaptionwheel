@@ -52,7 +52,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     private static final int TEXT_HEADER = 0xFF3F3F3F;
     private static final int TEXT_SHORT = 0xFFA02020;
 
-    private static final ResourceLocation WHEEL_SLOT_ICON = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation WHEEL_SLOT_ICON = new ResourceLocation(
             ru.adaptionwheel.AdaptionWheel.MODID, "textures/slot/empty_wheel_slot.png");
 
     private static final int BAR_H = 5;
@@ -423,13 +423,13 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mx, double my, double scrollY) {
         if (mx >= this.leftPos + TradeMenu.LIST_X
                 && mx < this.leftPos + TradeMenu.LIST_X + TradeMenu.LIST_W) {
             scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(scrollY)));
             return true;
         }
-        return super.mouseScrolled(mx, my, scrollX, scrollY);
+        return super.mouseScrolled(mx, my, scrollY);
     }
 
     private int maxScroll() {

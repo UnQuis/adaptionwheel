@@ -3,8 +3,8 @@ package ru.adaptionwheel.sound;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import ru.adaptionwheel.AdaptionWheel;
 
 public final class ModSounds {
@@ -12,30 +12,30 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, AdaptionWheel.MODID);
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> ADAPT_VOICE =
+    public static final RegistryObject<SoundEvent> ADAPT_VOICE =
             register("adapt_voice");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> ADAPT_VOICE_FULL =
+    public static final RegistryObject<SoundEvent> ADAPT_VOICE_FULL =
             register("adapt_voice_full");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> DIMENSION_CUT =
+    public static final RegistryObject<SoundEvent> DIMENSION_CUT =
             register("dimension_cut");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> SWING =
+    public static final RegistryObject<SoundEvent> SWING =
             register("swing");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> SOE_HIT_1 =
+    public static final RegistryObject<SoundEvent> SOE_HIT_1 =
             register("soe_hit1");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> SOE_HIT_2 =
+    public static final RegistryObject<SoundEvent> SOE_HIT_2 =
             register("soe_hit2");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> REF =
+    public static final RegistryObject<SoundEvent> REF =
             register("ref");
 
-    private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
+    private static RegistryObject<SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
-                ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, name)));
+                new ResourceLocation(AdaptionWheel.MODID, name)));
     }
 
     private ModSounds() {

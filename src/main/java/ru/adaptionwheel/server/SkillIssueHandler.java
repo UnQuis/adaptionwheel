@@ -7,10 +7,10 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.ArrowLooseEvent;
+import net.minecraftforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -35,41 +35,45 @@ public final class SkillIssueHandler {
     }
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)
+    public static void onEntityTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || event.level.isClientSide) return;
+        for (net.minecraft.world.entity.Entity candidate : ((net.minecraft.server.level.ServerLevel) event.level).getEntities().getAll()) {
+
+        if (!(candidate instanceof AbstractArrow arrow)
                 || !(arrow.level() instanceof ServerLevel level)
                 || arrow.tickCount > 400) {
-            return;
+            continue;
         }
         if (!(arrow.getOwner() instanceof ServerPlayer shooter) || shooter.level().isClientSide) {
-            return;
+            continue;
         }
         if (!AdaptionConfig.SKILL_ISSUE_ENABLED.get()
                 || !AdaptionEvents.isWearingWheel(shooter)
                 || !AdaptionEvents.dataOf(shooter).active(Concepts.COMBAT_SKILL_ISSUE)) {
-            return;
+            continue;
         }
 
         Vec3 motion = arrow.getDeltaMovement();
         double speed = motion.length();
         if (speed < 0.05) {
-            return;
+            continue;
         }
         Vec3 dir = motion.scale(1.0 / speed);
 
         LivingEntity target = findPathCandidate(arrow, shooter, level, dir);
         if (target == null) {
-            return;
+            continue;
         }
 
         Vec3 aim = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(arrow.position()).normalize();
         double strength = AdaptionConfig.SKILL_ISSUE_STRENGTH.get();
         Vec3 steered = dir.scale(1.0 - strength).add(aim.scale(strength));
         if (steered.lengthSqr() < 1.0E-4) {
-            return;
+            continue;
         }
         arrow.setDeltaMovement(steered.normalize().scale(speed));
         arrow.hasImpulse = true;
+        }
     }
 
     private static LivingEntity findPathCandidate(AbstractArrow arrow, ServerPlayer shooter,

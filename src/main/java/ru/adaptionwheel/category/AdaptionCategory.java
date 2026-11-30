@@ -52,14 +52,14 @@ public enum AdaptionCategory {
     private static final TagKey<DamageType> IS_PROJECTILE = tag("is_projectile");
 
     private static TagKey<DamageType> tag(String name) {
-        return TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("minecraft", name));
+        return TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("minecraft", name));
     }
 
     private static final java.util.concurrent.ConcurrentHashMap<String, AdaptionCategory> MATCH_CACHE =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     public static AdaptionCategory match(DamageSource source) {
-        String registered = source.typeHolder().getRegisteredName();
+        String registered = source.typeHolder().unwrapKey().map(k -> k.location().toString()).orElse(source.type().msgId());
         AdaptionCategory cached = MATCH_CACHE.get(registered);
         if (cached != null) {
             return cached;

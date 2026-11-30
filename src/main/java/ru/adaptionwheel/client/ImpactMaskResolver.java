@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.AdaptionWheel;
 
 import java.io.IOException;
@@ -41,7 +40,6 @@ public final class ImpactMaskResolver {
      * this mod's. {@code frame < 0} and missing masks are normal cases and return {@code null}, in
      * which case the caller keeps the procedural panel.
      */
-    @Nullable
     public static Mask resolve(Minecraft minecraft, int frame) {
         if (frame < 0) {
             return null;
@@ -49,15 +47,14 @@ public final class ImpactMaskResolver {
 
         String path = TEXTURE_PATH_PREFIX + frame + ".png";
         for (String namespace : EXTERNAL_NAMESPACES) {
-            Mask mask = load(minecraft, ResourceLocation.fromNamespaceAndPath(namespace, path));
+            Mask mask = load(minecraft, new ResourceLocation(namespace, path));
             if (mask != null) {
                 return mask;
             }
         }
-        return load(minecraft, ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, path));
+        return load(minecraft, new ResourceLocation(AdaptionWheel.MODID, path));
     }
 
-    @Nullable
     private static Mask load(Minecraft minecraft, ResourceLocation id) {
         Optional<Resource> resource = minecraft.getResourceManager().getResource(id);
         if (resource.isEmpty()) {

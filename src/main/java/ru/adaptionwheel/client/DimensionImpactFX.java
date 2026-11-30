@@ -14,13 +14,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import org.jetbrains.annotations.Nullable;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import org.slf4j.Logger;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -51,7 +50,7 @@ public final class DimensionImpactFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "post/dimension_impact");
+            new ResourceLocation(AdaptionWheel.MODID, "post/dimension_impact");
 
     private static final float HOLD = 0.06f;
     private static final float FADE = 0.39f;
@@ -104,9 +103,7 @@ public final class DimensionImpactFX {
     private static final float BURST_SCREENTONE_CRAWL = 2.5f;
     private static final float BURST_INK_DARKNESS = 1.0f;
 
-    @Nullable
     private static ShaderInstance shader;
-    @Nullable
     private static TextureTarget scratch;
 
     /**
@@ -238,7 +235,6 @@ public final class DimensionImpactFX {
      * and a 24-byte header read, it only happens while the panel is on screen, and a cache would
      * hold a released {@code AbstractTexture} across a resource-pack reload.
      */
-    @Nullable
     private static ImpactMaskResolver.Mask currentMask() {
         if (!AdaptionConfig.DIMENSION_IMPACT_TEXTURE_MASKS.get()) {
             return null;
@@ -399,12 +395,13 @@ public final class DimensionImpactFX {
                 mask != null ? (float) mask.height() : 1f);
         active.apply();
 
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(0f, 0f, 0f).setUv(0f, 0f);
-        buffer.addVertex((float) width, 0f, 0f).setUv(1f, 0f);
-        buffer.addVertex((float) width, (float) height, 0f).setUv(1f, 1f);
-        buffer.addVertex(0f, (float) height, 0f).setUv(0f, 1f);
-        BufferUploader.draw(buffer.buildOrThrow());
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        buffer.vertex(0f, 0f, 0f).uv(0f, 0f);
+        buffer.vertex((float) width, 0f, 0f).uv(1f, 0f);
+        buffer.vertex((float) width, (float) height, 0f).uv(1f, 1f);
+        buffer.vertex(0f, (float) height, 0f).uv(0f, 1f);
+        BufferUploader.draw(buffer.end());
 
         active.clear();
         RenderSystem.depthMask(true);

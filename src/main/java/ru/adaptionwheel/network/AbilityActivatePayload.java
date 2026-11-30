@@ -1,11 +1,7 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.server.AbilityDispatch;
 
@@ -17,23 +13,21 @@ import ru.adaptionwheel.server.AbilityDispatch;
  * activate the wrong one. All gates (wheel worn, adaptation present and enabled, cooldown) stay in
  * the server handler.
  */
-public record AbilityActivatePayload() implements CustomPacketPayload {
+public record AbilityActivatePayload() {
 
     public static final AbilityActivatePayload INSTANCE = new AbilityActivatePayload();
 
-    public static final Type<AbilityActivatePayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "ability_activate"));
 
-    public static final StreamCodec<FriendlyByteBuf, AbilityActivatePayload> STREAM_CODEC =
-            StreamCodec.unit(INSTANCE);
+        public static void encode(AbilityActivatePayload payload, FriendlyByteBuf buf) {}
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static AbilityActivatePayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
     }
 
+
+
     public static void send() {
-        PacketDistributor.sendToServer(INSTANCE);
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.sendToServer(INSTANCE);
     }
 
     public static void handle(AbilityActivatePayload payload, ServerPlayer player) {

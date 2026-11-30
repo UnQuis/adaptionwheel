@@ -1,30 +1,24 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 
-public record FireSlashPayload() implements CustomPacketPayload {
+public record FireSlashPayload() {
 
     public static final FireSlashPayload INSTANCE = new FireSlashPayload();
 
-    public static final Type<FireSlashPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "fire_slash"));
 
-    public static final StreamCodec<FriendlyByteBuf, FireSlashPayload> STREAM_CODEC =
-            StreamCodec.unit(INSTANCE);
+        public static void encode(FireSlashPayload payload, FriendlyByteBuf buf) {}
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static FireSlashPayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
     }
 
+
+
     public static void send() {
-        PacketDistributor.sendToServer(INSTANCE);
+        ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.sendToServer(INSTANCE);
     }
 
     public static void handle(FireSlashPayload payload, ServerPlayer player) {

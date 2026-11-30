@@ -13,16 +13,16 @@ description='''${mod_description}'''
 authors="${mod_authors}"
 
 [[dependencies.${mod_id}]]
-    modId="neoforge"
+    modId="forge"
     versionRange="${neo_version_range}"
     ordering="NONE"
     type="required"
 
 [[dependencies.${mod_id}]]
     modId="curios"
-    versionRange="[9.5.0,)"
+    versionRange="[5.14.0,)"
     ordering="NONE"
-    type="required"
+    type="optional"
 
 # Soft integration: dedicated Chaos Guardian adaptation (existence + all attacks).
 # Everything degrades gracefully when the mod is absent.

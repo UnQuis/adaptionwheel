@@ -3,9 +3,6 @@ package ru.adaptionwheel.network;
 import java.util.UUID;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -15,23 +12,22 @@ import ru.adaptionwheel.AdaptionWheel;
  * impact sound where the hit happened. It is deliberately small and carries no damage to apply.
  */
 public record TimeWarpHitPayload(UUID owner, int targetId, float x, float y, float z,
-                                 boolean critical, int hits, float damage) implements CustomPacketPayload {
+                                 boolean critical, int hits, float damage) {
 
-    public static final Type<TimeWarpHitPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "time_warp_hit"));
 
-    public static final StreamCodec<FriendlyByteBuf, TimeWarpHitPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, p) -> {
-                buf.writeUUID(p.owner);
-                buf.writeVarInt(p.targetId);
-                buf.writeFloat(p.x);
-                buf.writeFloat(p.y);
-                buf.writeFloat(p.z);
-                buf.writeBoolean(p.critical);
-                buf.writeVarInt(p.hits);
-                buf.writeFloat(p.damage);
-            },
-            buf -> new TimeWarpHitPayload(
+        public static void encode(TimeWarpHitPayload payload, FriendlyByteBuf buf) {
+        buf.writeUUID(payload.owner);
+                buf.writeVarInt(payload.targetId);
+                buf.writeFloat(payload.x);
+                buf.writeFloat(payload.y);
+                buf.writeFloat(payload.z);
+                buf.writeBoolean(payload.critical);
+                buf.writeVarInt(payload.hits);
+                buf.writeFloat(payload.damage);
+    }
+
+    public static TimeWarpHitPayload decode(FriendlyByteBuf buf) {
+        return new TimeWarpHitPayload(
                     buf.readUUID(),
                     buf.readVarInt(),
                     buf.readFloat(),
@@ -39,12 +35,10 @@ public record TimeWarpHitPayload(UUID owner, int targetId, float x, float y, flo
                     buf.readFloat(),
                     buf.readBoolean(),
                     buf.readVarInt(),
-                    buf.readFloat()));
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+                    buf.readFloat());
     }
+
+
 
     public static void apply(TimeWarpHitPayload payload) {
         ru.adaptionwheel.client.TimeWarpClient.playHit(payload);

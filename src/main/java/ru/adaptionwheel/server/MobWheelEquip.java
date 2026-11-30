@@ -8,9 +8,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelData;
@@ -30,6 +30,14 @@ public final class MobWheelEquip {
 
     private MobWheelEquip() {
     }
+
+    private static void setCurio(net.minecraft.world.entity.LivingEntity mob, String slot, int index,
+                                 net.minecraft.world.item.ItemStack stack) {
+        if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
+            top.theillusivec4.curios.api.CuriosApi.getCuriosHelper().setEquippedCurio(mob, slot, index, stack);
+        }
+    }
+
 
     @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -75,14 +83,6 @@ public final class MobWheelEquip {
      * wheel would destroy its data with no way to recover it.
      */
     public static boolean equip(ServerPlayer player, LivingEntity mob, ItemStack held) {
-        var handler = CuriosApi.getCuriosInventory(mob)
-                .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
-                .orElse(null);
-        if (handler == null) {
-            player.displayClientMessage(Component.translatableWithFallback(
-                    "adaptionwheel.msg.mobwheel_no_slot", "This entity has no 'wheel' Curios slot"), false);
-            return false;
-        }
         if (MahoragaWheelItem.equippedWheel(mob) != null) {
             player.displayClientMessage(Component.translatable(
                     "adaptionwheel.msg.mobwheel_occupied", mob.getName()), false);
@@ -91,10 +91,10 @@ public final class MobWheelEquip {
 
         ItemStack toEquip = held.copy();
         toEquip.setCount(1);
-        if (!toEquip.has(ModDataComponents.WHEEL_DATA.get())) {
-            toEquip.set(ModDataComponents.WHEEL_DATA.get(), WheelData.EMPTY);
+        if (!ru.adaptionwheel.data.ModDataComponents.hasWheelData(toEquip)) {
+            ru.adaptionwheel.data.ModDataComponents.setWheelData(toEquip, WheelData.EMPTY);
         }
-        handler.getStacks().setStackInSlot(0, toEquip);
+        setCurio(mob, MahoragaWheelItem.WHEEL_SLOT, 0, toEquip);
         if (!player.getAbilities().instabuild) {
             held.shrink(1);
         }
@@ -105,16 +105,13 @@ public final class MobWheelEquip {
 
     /** Shift + right click with an empty hand takes the wheel back, saving its data first. */
     public static boolean unequip(ServerPlayer player, LivingEntity mob) {
-        var handler = CuriosApi.getCuriosInventory(mob)
-                .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
-                .orElse(null);
-        ItemStack worn = handler == null ? null : handler.getStacks().getStackInSlot(0);
+        ItemStack worn = MahoragaWheelItem.equippedWheel(mob);
         if (worn == null || !MahoragaWheelItem.isWheel(worn)) {
             return false;
         }
         // The attachment is the live copy; the stack is what survives the mob. Write before removal.
         AdaptionEvents.saveToStack(worn, Wearers.data(mob));
-        handler.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+        setCurio(mob, MahoragaWheelItem.WHEEL_SLOT, 0, ItemStack.EMPTY);
         if (!player.getInventory().add(worn)) {
             player.drop(worn, false);
         }

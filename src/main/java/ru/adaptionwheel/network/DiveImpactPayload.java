@@ -1,12 +1,8 @@
 package ru.adaptionwheel.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.DimensionImpactFX;
 
@@ -17,20 +13,18 @@ import ru.adaptionwheel.client.DimensionImpactFX;
  * Nearby players get it too — a slam that only punched the diver's screen would look like a
  * private effect rather than something that happened in the world.
  */
-public record DiveImpactPayload() implements CustomPacketPayload {
+public record DiveImpactPayload() {
 
     public static final DiveImpactPayload INSTANCE = new DiveImpactPayload();
 
-    public static final Type<DiveImpactPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "dive_impact"));
 
-    public static final StreamCodec<FriendlyByteBuf, DiveImpactPayload> STREAM_CODEC =
-            StreamCodec.unit(INSTANCE);
+        public static void encode(DiveImpactPayload payload, FriendlyByteBuf buf) {}
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static DiveImpactPayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
     }
+
+
 
     public static void sendNear(ServerPlayer source) {
         if (!(source.level() instanceof ServerLevel level)) {
@@ -39,7 +33,7 @@ public record DiveImpactPayload() implements CustomPacketPayload {
         double radiusSq = 64.0 * 64.0;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(source) <= radiusSq) {
-                PacketDistributor.sendToPlayer(player, INSTANCE);
+                ru.adaptionwheel.network.AdaptionNetworking.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), INSTANCE);
             }
         }
     }

@@ -21,15 +21,20 @@ import java.util.List;
 public class SwordOfExterminationItem extends SwordItem {
 
     public SwordOfExterminationItem(Tier tier, Properties properties) {
-        super(tier, properties);
+        super(tier, 12, -2.4f, properties);
+    }
+
+    @Override
+    public boolean canBeDepleted() {
+        return false;
     }
 
     public static boolean isCursed(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.SWORD_MODE.get(), false);
+        return ru.adaptionwheel.data.ModDataComponents.getSwordMode(stack);
     }
 
     private static void setMode(ItemStack stack, boolean cursed) {
-        stack.set(ModDataComponents.SWORD_MODE.get(), cursed);
+        ru.adaptionwheel.data.ModDataComponents.setSwordMode(stack, cursed);
     }
 
     @Override
@@ -47,7 +52,7 @@ public class SwordOfExterminationItem extends SwordItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("adaptionwheel.sword.switch_hint").withStyle(ChatFormatting.GRAY));
         if (isCursed(stack)) {
             tooltip.add(Component.translatable("adaptionwheel.sword.cursed_info").withStyle(ChatFormatting.AQUA));

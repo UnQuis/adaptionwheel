@@ -13,7 +13,7 @@ public class AdaptionMixinPlugin implements IMixinConfigPlugin {
 
     private static boolean isDraconicEvolutionLoaded() {
         try {
-            net.neoforged.fml.loading.LoadingModList list = net.neoforged.fml.loading.FMLLoader.getLoadingModList();
+            net.minecraftforge.fml.loading.LoadingModList list = net.minecraftforge.fml.loading.FMLLoader.getLoadingModList();
             return list != null && list.getModFileById("draconicevolution") != null;
         } catch (Throwable ignored) {
             return false;

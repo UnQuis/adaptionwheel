@@ -11,8 +11,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.adapt.AdaptationDomain;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
 import ru.adaptionwheel.adapt.AdaptationRegistry;
@@ -51,7 +51,7 @@ public final class FistGameTests {
         BlockState reference = Blocks.STONE.defaultBlockState();
         float previous = 0f;
         for (int tier = 0; tier < FistTiers.TIER_COUNT; tier++) {
-            Item tool = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(FistTiers.toolId(tier)))
+            Item tool = BuiltInRegistries.ITEM.getOptional(new ResourceLocation(FistTiers.toolId(tier)))
                     .orElse(null);
             float actual = FistTiers.vanillaMiningSpeed(tier);
             if (tool != null) {
@@ -310,7 +310,7 @@ public final class FistGameTests {
                     {"axe", "oak_planks"}, {"hoe", "wheat"}, {"pickaxe", "stone"},
                     {"pickaxe", "deepslate"}, {"pickaxe", "coal_ore"}}) {
                 var block = BuiltInRegistries.BLOCK.getOptional(
-                                ResourceLocation.parse("minecraft:" + pair[1]))
+                                new ResourceLocation("minecraft:" + pair[1]))
                         .orElse(null);
                 helper.assertTrue(block != null, pair[1] + " must exist in this version");
                 BlockState state = block.defaultBlockState();
@@ -423,7 +423,7 @@ public final class FistGameTests {
         for (Block block : new Block[]{Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE,
                 Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS,
                 Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.CHISELED_DEEPSLATE,
-                Blocks.INFESTED_DEEPSLATE, Blocks.TUFF, Blocks.CHISELED_TUFF, Blocks.POLISHED_TUFF,
+                Blocks.INFESTED_DEEPSLATE, Blocks.TUFF, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE,
                 Blocks.CALCITE, Blocks.DRIPSTONE_BLOCK, Blocks.POINTED_DRIPSTONE}) {
             BlockState state = block.defaultBlockState();
             helper.assertTrue(state.is(FistTiers.tag(diamond)),

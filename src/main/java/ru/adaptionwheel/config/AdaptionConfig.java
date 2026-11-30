@@ -1,6 +1,6 @@
 package ru.adaptionwheel.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
 
@@ -52,207 +52,207 @@ public final class AdaptionConfig {
 
     private static final double[] DEFAULT_FIST_DAMAGE_TIER_MULTIPLIER = {1.0, 2.0, 4.0, 8.0, 16.0};
 
-    public static final ModConfigSpec.ConfigValue<Integer> MAX_SIMULTANEOUS_ADAPTATIONS;
-    public static final ModConfigSpec.ConfigValue<Integer> ADAPTATION_HEAL_AMOUNT;
-    public static final ModConfigSpec.ConfigValue<Boolean> RESET_ADAPTATIONS_ON_DEATH;
-    public static final ModConfigSpec.ConfigValue<Boolean> KEEP_DATA_ON_UNEQUIP;
+    public static final ForgeConfigSpec.ConfigValue<Integer> MAX_SIMULTANEOUS_ADAPTATIONS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> ADAPTATION_HEAL_AMOUNT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> RESET_ADAPTATIONS_ON_DEATH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> KEEP_DATA_ON_UNEQUIP;
 
-    public static final ModConfigSpec.ConfigValue<Double> ENV_ANALYSIS_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> DEBUFF_ANALYSIS_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> DEFENSE_ANALYSIS_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> DEFENSE_ACCELERATION_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> OFFENSE_ANALYSIS_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> OFFENSE_ACCELERATION_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> ADVERSITY_COOLDOWN_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> EXISTENCE_REQUIRED_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Double> EXISTENCE_PROXIMITY_BLOCKS;
-    public static final ModConfigSpec.ConfigValue<Double> FALL_ANALYSIS_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> ENV_ANALYSIS_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DEBUFF_ANALYSIS_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DEFENSE_ANALYSIS_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DEFENSE_ACCELERATION_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> OFFENSE_ANALYSIS_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> OFFENSE_ACCELERATION_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> ADVERSITY_COOLDOWN_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> EXISTENCE_REQUIRED_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Double> EXISTENCE_PROXIMITY_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<Double> FALL_ANALYSIS_SECONDS;
 
     /**
      * Horizontal fraction of water pace while swimming in lava with {@code Env_Lava}.
      * Vertical control is left exactly at water strength: lava used to have no usable rise at
      * all, so "slower than water" must apply to the part that was already fine.
      */
-    public static final ModConfigSpec.ConfigValue<Double> LAVA_SWIM_SPEED_SCALE;
+    public static final ForgeConfigSpec.ConfigValue<Double> LAVA_SWIM_SPEED_SCALE;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_DEFENSE;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_OFFENSE;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_ENVIRONMENT;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_DEBUFF;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_ADVERSITY;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_EXISTENCE;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_LOOT;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_CHAOS_GUARDIAN;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MOVEMENT;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MINING;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_COMBAT;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_PERCEPTION;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_AQUATIC;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_IMPACT;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_SEA_EYE;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_FLIGHT;
-    public static final ModConfigSpec.DoubleValue FLIGHT_ALTITUDE;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_INVENTORY_ADAPTATION;
-    public static final ModConfigSpec.DoubleValue INVENTORY_ADAPTATION_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_DEFENSE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_OFFENSE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_ENVIRONMENT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_DEBUFF;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_ADVERSITY;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_EXISTENCE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_LOOT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_CHAOS_GUARDIAN;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MOVEMENT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MINING;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_COMBAT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_PERCEPTION;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_AQUATIC;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_IMPACT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_SEA_EYE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_MUTATION_FLIGHT;
+    public static final ForgeConfigSpec.DoubleValue FLIGHT_ALTITUDE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_INVENTORY_ADAPTATION;
+    public static final ForgeConfigSpec.DoubleValue INVENTORY_ADAPTATION_SECONDS;
 
 
-    public static final ModConfigSpec.ConfigValue<Boolean> BRAZIER_HEAL_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> BRAZIER_HEAL_PER_SECOND;
-    public static final ModConfigSpec.ConfigValue<Boolean> TOTEM_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Integer> TOTEM_ACCELERATION_TICKS;
-    public static final ModConfigSpec.ConfigValue<Boolean> ALTAR_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Boolean> ALTAR_TRADE_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> TRADE_COST_GROWTH;
-    public static final ModConfigSpec.ConfigValue<Integer> TRADE_MAX_ITEMS;
-    public static final ModConfigSpec.ConfigValue<Integer> TRADE_MAX_XP;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> BRAZIER_HEAL_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> BRAZIER_HEAL_PER_SECOND;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> TOTEM_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Integer> TOTEM_ACCELERATION_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ALTAR_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ALTAR_TRADE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> TRADE_COST_GROWTH;
+    public static final ForgeConfigSpec.ConfigValue<Integer> TRADE_MAX_ITEMS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> TRADE_MAX_XP;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> TRANSFER_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> TRANSFER_ENABLED;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> RESONANCE_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> RESONANCE_BLOCKS;
-    public static final ModConfigSpec.ConfigValue<Boolean> RESONANCE_PARTICLES;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> RESONANCE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> RESONANCE_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> RESONANCE_PARTICLES;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> SHEDDING_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Integer> SHEDDING_RELEASE_BASE_TICKS;
-    public static final ModConfigSpec.ConfigValue<Integer> SHEDDING_RELEASE_TICKS_PER_LEVEL;
-    public static final ModConfigSpec.ConfigValue<Double> SHEDDING_REATTACH_TIMER_FACTOR;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> SHEDDING_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Integer> SHEDDING_RELEASE_BASE_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> SHEDDING_RELEASE_TICKS_PER_LEVEL;
+    public static final ForgeConfigSpec.ConfigValue<Double> SHEDDING_REATTACH_TIMER_FACTOR;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_DAMAGE_ENABLED;
-    public static final ModConfigSpec.DoubleValue FIST_DAMAGE_BASE;
-    public static final ModConfigSpec.DoubleValue FIST_DAMAGE_PER_LEVEL;
-    public static final ModConfigSpec.DoubleValue FIST_DAMAGE_PER_ADAPTATION;
-    public static final ModConfigSpec.DoubleValue FIST_DAMAGE_FIRST_KILLS;
-    public static final ModConfigSpec.DoubleValue FIST_DAMAGE_KILL_GROWTH;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> FIST_DAMAGE_TIER_KILL_COST;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> FIST_DAMAGE_TIER_MULTIPLIER;
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_HARVEST_WITHOUT_TOOL;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> FIST_TIER_COST_MULTIPLIER;
-    public static final ModConfigSpec.ConfigValue<Double> FIST_SPEED_SCALE;
-    public static final ModConfigSpec.ConfigValue<Integer> FIST_FIRST_LEVEL_BLOCKS;
-    public static final ModConfigSpec.ConfigValue<Double> FIST_LEVEL_COST_GROWTH;
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_INSTABREAK_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> FIST_INSTABREAK_SPEED;
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_INSTABREAK_DEFAULT_ON;
-    public static final ModConfigSpec.ConfigValue<Boolean> FIST_LUCK_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_DAMAGE_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue FIST_DAMAGE_BASE;
+    public static final ForgeConfigSpec.DoubleValue FIST_DAMAGE_PER_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue FIST_DAMAGE_PER_ADAPTATION;
+    public static final ForgeConfigSpec.DoubleValue FIST_DAMAGE_FIRST_KILLS;
+    public static final ForgeConfigSpec.DoubleValue FIST_DAMAGE_KILL_GROWTH;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> FIST_DAMAGE_TIER_KILL_COST;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> FIST_DAMAGE_TIER_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_HARVEST_WITHOUT_TOOL;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> FIST_TIER_COST_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<Double> FIST_SPEED_SCALE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> FIST_FIRST_LEVEL_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<Double> FIST_LEVEL_COST_GROWTH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_INSTABREAK_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> FIST_INSTABREAK_SPEED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_INSTABREAK_DEFAULT_ON;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FIST_LUCK_ENABLED;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> DARKNESS_LIGHTMAP_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> DARKNESS_LIGHTMAP_FLOOR;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DARKNESS_LIGHTMAP_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> DARKNESS_LIGHTMAP_FLOOR;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FRAME_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_STYLE;
-    public static final ModConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_MODE;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_STRENGTH;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_ABERRATION;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_ZOOM;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_SHAKE_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_SHAKE_STRENGTH;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FLASH_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_FLASH_FRAMES;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FLASH_MS;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FLASH_STRENGTH;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_MASKS;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_STRETCH;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_SMOOTH_INVERT;
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FOV_PUNCH_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FOV_PUNCH_STRENGTH;
-    public static final ModConfigSpec.ConfigValue<Boolean> EXISTENCE_CINEMATIC_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FRAME_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_STYLE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_MODE;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_STRENGTH;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_ABERRATION;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_ZOOM;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_SHAKE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_SHAKE_STRENGTH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FLASH_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIMENSION_IMPACT_FLASH_FRAMES;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FLASH_MS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FLASH_STRENGTH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_MASKS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_STRETCH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_TEXTURE_SMOOTH_INVERT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FOV_PUNCH_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FOV_PUNCH_STRENGTH;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> EXISTENCE_CINEMATIC_ENABLED;
 
     
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> MINING_SPEED_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> MINING_SPEED_LEVELS;
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> COOLDOWN_RECOVERY_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> COOLDOWN_RECOVERY_LEVELS;
 
-    public static final ModConfigSpec.ConfigValue<Double> IMPACT_STOMP_MIN_FALL;
-    public static final ModConfigSpec.ConfigValue<Double> IMPACT_STOMP_DAMAGE_PER_BLOCK;
-    public static final ModConfigSpec.ConfigValue<Double> IMPACT_STOMP_RADIUS;
+    public static final ForgeConfigSpec.ConfigValue<Double> IMPACT_STOMP_MIN_FALL;
+    public static final ForgeConfigSpec.ConfigValue<Double> IMPACT_STOMP_DAMAGE_PER_BLOCK;
+    public static final ForgeConfigSpec.ConfigValue<Double> IMPACT_STOMP_RADIUS;
 
-    public static final ModConfigSpec.ConfigValue<Double> AQUATIC_SWIM_SPEED_BONUS;
+    public static final ForgeConfigSpec.ConfigValue<Double> AQUATIC_SWIM_SPEED_BONUS;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> DIVE_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> DIVE_RADIUS;
-    public static final ModConfigSpec.ConfigValue<Double> DIVE_DAMAGE;
-    public static final ModConfigSpec.ConfigValue<Double> DIVE_SPEED;
-    public static final ModConfigSpec.ConfigValue<Double> DIVE_MIN_FALL;
-    public static final ModConfigSpec.ConfigValue<Integer> DIVE_COOLDOWN_TICKS;
-    public static final ModConfigSpec.ConfigValue<Integer> DIVE_MAX_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIVE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIVE_RADIUS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIVE_DAMAGE;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIVE_SPEED;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIVE_MIN_FALL;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIVE_COOLDOWN_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIVE_MAX_BLOCKS;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> TIME_WARP_SPEED;
-    public static final ModConfigSpec.ConfigValue<Double> TIME_WARP_RADIUS;
-    public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_DURATION_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_COOLDOWN_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_PLAYERS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> TIME_WARP_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> TIME_WARP_SPEED;
+    public static final ForgeConfigSpec.ConfigValue<Double> TIME_WARP_RADIUS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> TIME_WARP_DURATION_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> TIME_WARP_COOLDOWN_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> TIME_WARP_PLAYERS;
 
-    public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MIN;
-    public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MAX;
-    public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_SCRATCH_DAMAGE;
-    public static final ModConfigSpec.ConfigValue<Integer> SLASH_CUT_SCRATCH_FIRE_SECONDS;
-    public static final ModConfigSpec.ConfigValue<Integer> SLASH_CUT_SCRATCH_THROTTLE_TICKS;
-    public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_NOTIFY_RADIUS;
+    public static final ForgeConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MIN;
+    public static final ForgeConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MAX;
+    public static final ForgeConfigSpec.ConfigValue<Double> SLASH_CUT_SCRATCH_DAMAGE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> SLASH_CUT_SCRATCH_FIRE_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> SLASH_CUT_SCRATCH_THROTTLE_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Double> SLASH_CUT_NOTIFY_RADIUS;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> SKILL_ISSUE_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> SKILL_ISSUE_RADIUS;
-    public static final ModConfigSpec.ConfigValue<Double> SKILL_ISSUE_STRENGTH;
-    public static final ModConfigSpec.ConfigValue<Double> SKILL_ISSUE_MAX_DISTANCE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> SKILL_ISSUE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> SKILL_ISSUE_RADIUS;
+    public static final ForgeConfigSpec.ConfigValue<Double> SKILL_ISSUE_STRENGTH;
+    public static final ForgeConfigSpec.ConfigValue<Double> SKILL_ISSUE_MAX_DISTANCE;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> DIMENSION_DESTROY_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Integer> DIMENSION_DESTROY_PERCENT;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_DESTROY_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DIMENSION_DESTROY_PERCENT;
 
-    public static final ModConfigSpec.ConfigValue<Integer> CONTACT_IMMUNITY_LEVEL;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> CONTACT_PROTECTION_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> CONTACT_IMMUNITY_LEVEL;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> CONTACT_PROTECTION_LEVELS;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> INSTANT_STARVE;
-    public static final ModConfigSpec.ConfigValue<Integer> STARVE_HUNGER_FLOOR;
-    public static final ModConfigSpec.ConfigValue<Boolean> RAPID_FALL_ANALYSIS;
-    public static final ModConfigSpec.ConfigValue<Integer> VOICE_VOLUME;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> INSTANT_STARVE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> STARVE_HUNGER_FLOOR;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> RAPID_FALL_ANALYSIS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> VOICE_VOLUME;
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> DEFENSE_REDUCTION_LEVELS;
-    public static final ModConfigSpec.ConfigValue<Boolean> FULL_IMMUNITY_AT_MAX;
-    public static final ModConfigSpec.ConfigValue<Boolean> FULL_IMMUNITY_MIGRATION_DONE;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> DEFENSE_HEAL_RATIO_LEVELS;
-    public static final ModConfigSpec.ConfigValue<Integer> DEFENSE_LV8_IFRAMES_TICKS;
-    public static final ModConfigSpec.ConfigValue<Integer> EXISTENCE_REFLECT_IFRAMES_TICKS;
-    public static final ModConfigSpec.ConfigValue<Boolean> LV8_IFRAMES_MIGRATION_DONE;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> DEFENSE_REDUCTION_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FULL_IMMUNITY_AT_MAX;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> FULL_IMMUNITY_MIGRATION_DONE;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> DEFENSE_HEAL_RATIO_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> DEFENSE_LV8_IFRAMES_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Integer> EXISTENCE_REFLECT_IFRAMES_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> LV8_IFRAMES_MIGRATION_DONE;
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> REGEN_SPEED_LEVELS;
-    public static final ModConfigSpec.ConfigValue<Double> REGEN_HP_THRESHOLD;
-    public static final ModConfigSpec.ConfigValue<Boolean> THERMAL_REGEN_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> THERMAL_REGEN_HP_PER_SECOND;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> REGEN_SPEED_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<Double> REGEN_HP_THRESHOLD;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> THERMAL_REGEN_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> THERMAL_REGEN_HP_PER_SECOND;
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_DAMAGE_LEVELS;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_CRIT_LEVELS;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_ARMOR_PEN_LEVELS;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_SLASH_HP_PERCENT;
-    public static final ModConfigSpec.ConfigValue<Double> DIMENSION_SLASH_CHANCE;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_DAMAGE_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_CRIT_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> OFFENSE_ARMOR_PEN_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_SLASH_HP_PERCENT;
+    public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_SLASH_CHANCE;
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> LOOT_BONUS_LEVELS;
-    public static final ModConfigSpec.ConfigValue<List<? extends Double>> LOOT_KILL_THRESHOLDS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> LOOT_BONUS_LEVELS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> LOOT_KILL_THRESHOLDS;
 
-    public static final ModConfigSpec.ConfigValue<Double> BONUS_DAMAGE_PCT;
-    public static final ModConfigSpec.ConfigValue<Double> BONUS_CRIT_PCT;
-    public static final ModConfigSpec.ConfigValue<Double> BONUS_HP_PCT;
-    public static final ModConfigSpec.ConfigValue<Double> BONUS_ARMOR_FLAT;
+    public static final ForgeConfigSpec.ConfigValue<Double> BONUS_DAMAGE_PCT;
+    public static final ForgeConfigSpec.ConfigValue<Double> BONUS_CRIT_PCT;
+    public static final ForgeConfigSpec.ConfigValue<Double> BONUS_HP_PCT;
+    public static final ForgeConfigSpec.ConfigValue<Double> BONUS_ARMOR_FLAT;
 
-    public static final ModConfigSpec.ConfigValue<Double> EXISTENCE_REFLECT_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<Double> EXISTENCE_REFLECT_MULTIPLIER;
 
-    public static final ModConfigSpec.ConfigValue<Boolean> HUD_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Boolean> ABILITY_HUD_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Double> HUD_SCALE;
-    public static final ModConfigSpec.ConfigValue<Integer> HUD_OFFSET_X;
-    public static final ModConfigSpec.ConfigValue<Integer> HUD_OFFSET_Y;
-    public static final ModConfigSpec.ConfigValue<Integer> HUD_OPACITY;
-    public static final ModConfigSpec.ConfigValue<Boolean> WHEEL_ABOVE_HEAD;
-    public static final ModConfigSpec.ConfigValue<Double> WHEEL_SIZE;
-    public static final ModConfigSpec.ConfigValue<Boolean> WHEEL_SHADER_ENABLED;
-    public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_WHEEL_PARTICLES;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> HUD_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ABILITY_HUD_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Double> HUD_SCALE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> HUD_OFFSET_X;
+    public static final ForgeConfigSpec.ConfigValue<Integer> HUD_OFFSET_Y;
+    public static final ForgeConfigSpec.ConfigValue<Integer> HUD_OPACITY;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> WHEEL_ABOVE_HEAD;
+    public static final ForgeConfigSpec.ConfigValue<Double> WHEEL_SIZE;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> WHEEL_SHADER_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLE_WHEEL_PARTICLES;
 
-    public static final ModConfigSpec SERVER_SPEC;
-    public static final ModConfigSpec CLIENT_SPEC;
+    public static final ForgeConfigSpec SERVER_SPEC;
+    public static final ForgeConfigSpec CLIENT_SPEC;
 
     static {
-        ModConfigSpec.Builder s = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder s = new ForgeConfigSpec.Builder();
 
         s.comment("--- Wheel of Adaptation: Core ---").push("core");
 
@@ -855,7 +855,7 @@ public final class AdaptionConfig {
 
         SERVER_SPEC = s.build();
 
-        ModConfigSpec.Builder c = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder c = new ForgeConfigSpec.Builder();
 
         c.comment("--- Visual Settings ---").push("visual");
 
@@ -1104,14 +1104,14 @@ public final class AdaptionConfig {
         return level;
     }
 
-    private static double table(ModConfigSpec.ConfigValue<List<? extends Double>> config, int level, double[] fallback) {
+    private static double table(ForgeConfigSpec.ConfigValue<List<? extends Double>> config, int level, double[] fallback) {
         if (level < 1) {
             return 0;
         }
         return listValue(config, level - 1, fallback);
     }
 
-    private static double listValue(ModConfigSpec.ConfigValue<List<? extends Double>> config, int index, double[] fallback) {
+    private static double listValue(ForgeConfigSpec.ConfigValue<List<? extends Double>> config, int index, double[] fallback) {
         if (index < 0) {
             return 0;
         }

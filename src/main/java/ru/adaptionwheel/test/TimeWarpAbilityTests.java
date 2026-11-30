@@ -7,9 +7,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.GameRules;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbilities;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -67,7 +67,7 @@ public class TimeWarpAbilityTests {
         TimeWarpAbility.activate(owner, level, new BlockPos(0, 100, 0), 4f, 0.2f,
                 level.getGameTime() + 2000L);
         for (int i = 0; i < 5; i++) {
-            TimeWarpAbility.onServerTick(new ServerTickEvent.Pre(() -> true, level.getServer()));
+            TimeWarpAbility.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.START, () -> true, level.getServer()));
             boolean skipped = TimeWarpAbility.pular(inside);
             if (i < 4) {
                 helper.assertTrue(skipped, "tick " + (i + 1) + " must be skipped inside the sphere");
@@ -94,7 +94,7 @@ public class TimeWarpAbilityTests {
         TimeWarpAbility.activate(owner, level, centre, 4f, 0.2f, endsAt);
         // Four ticks stay inside the first logical second; the fifth is the one that runs.
         for (int i = 0; i < 4; i++) {
-            TimeWarpAbility.onServerTick(new ServerTickEvent.Pre(() -> true, level.getServer()));
+            TimeWarpAbility.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.START, () -> true, level.getServer()));
         }
 
         helper.assertTrue(!TimeWarpAbility.pular(outside), "an entity outside the radius keeps every tick");
@@ -160,7 +160,7 @@ public class TimeWarpAbilityTests {
         TimeWarpAbility.activate(owner, level, new BlockPos(0, 100, 0), 64f, 0.2f,
                 level.getGameTime() + 2000L);
         for (int i = 0; i < 10; i++) {
-            TimeWarpAbility.onServerTick(new ServerTickEvent.Pre(() -> true, level.getServer()));
+            TimeWarpAbility.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.START, () -> true, level.getServer()));
             // Vanilla's own dayTime increment for this tick.
             if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
                 level.setDayTime(level.getDayTime() + 1L);

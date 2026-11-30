@@ -7,16 +7,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import ru.adaptionwheel.config.AdaptionConfig;
 import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.data.ModDataComponents;
@@ -33,7 +33,7 @@ public class AdaptionWheel {
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    private static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("adaptionwheel",
+    private static final RegistryObject<CreativeModeTab> TAB = CREATIVE_TABS.register("adaptionwheel",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.adaptionwheel"))
                     .icon(() -> ModItems.MAHORAGA_WHEEL.get().getDefaultInstance())
@@ -51,11 +51,8 @@ public class AdaptionWheel {
                     .build());
 
     public AdaptionWheel(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
-        modContainer.registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
-        AttachmentTypes.ATTACHMENTS.register(modEventBus);
-        ru.adaptionwheel.advancement.AdaptationTrigger.TRIGGERS.register(modEventBus);
-        ModDataComponents.COMPONENTS.register(modEventBus);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ru.adaptionwheel.menu.ModMenus.register(modEventBus);
@@ -65,13 +62,17 @@ public class AdaptionWheel {
         ru.adaptionwheel.entity.ModEntities.ENTITIES.register(modEventBus);
         ru.adaptionwheel.entity.ModSpawnEggs.EGGS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(ru.adaptionwheel.data.AttachmentTypes.class);
+        ru.adaptionwheel.network.AdaptionNetworking.register();
         modEventBus.addListener(this::commonSetup);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             Item item = ModItems.MAHORAGA_WHEEL.get();
-            CuriosApi.registerCurio(item, (ICurioItem) item);
+            if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
+                CuriosApi.registerCurio(item, (ICurioItem) item);
+            }
 
             ru.adaptionwheel.ability.ActiveAbilities.register(
                     ru.adaptionwheel.server.DiveAbility.definition());
@@ -95,22 +96,14 @@ public class AdaptionWheel {
     public static class ModBusEvents {
 
         private static boolean isTab(ResourceKey<CreativeModeTab> key, String id) {
-            return key != null && key.location().equals(ResourceLocation.withDefaultNamespace(id));
+            return key != null && key.location().equals(new ResourceLocation(id));
         }
 
-        @SubscribeEvent
-        public static void onRegisterScreens(
-                net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
 
-            event.register(ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE.get(),
-                    ru.adaptionwheel.TradeScreen::new);
-            event.register(ru.adaptionwheel.menu.ModMenus.CACHE.get(),
-                    ru.adaptionwheel.client.CacheScreen::new);
-        }
 
         @SubscribeEvent
         public static void onRegisterShaders(
-                net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+                net.minecraftforge.client.event.RegisterShadersEvent event) {
 
             ru.adaptionwheel.client.DimensionImpactFX.register(event);
         }

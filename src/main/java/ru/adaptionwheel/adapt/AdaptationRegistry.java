@@ -1,6 +1,5 @@
 package ru.adaptionwheel.adapt;
 
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -94,7 +93,6 @@ public final class AdaptationRegistry {
         DEFINITIONS.put(definition.concept(), definition);
     }
 
-    @Nullable
     public static AdaptationDefinition get(String concept) {
         return concept == null ? null : DEFINITIONS.get(concept);
     }

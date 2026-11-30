@@ -28,11 +28,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import org.jetbrains.annotations.Nullable;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
 import ru.adaptionwheel.adapt.AdaptationDomain;
@@ -717,7 +716,6 @@ public final class AdaptionCommand {
      * ("what is this concept and what does it cap at"), and refusing to answer from the console
      * would be a limitation with nothing behind it.
      */
-    @Nullable
     private static ServerPlayer selfOrNull(CommandContext<CommandSourceStack> ctx) {
         try {
             return ctx.getSource().getPlayerOrException();
@@ -910,7 +908,6 @@ public final class AdaptionCommand {
         return 1;
     }
 
-    @Nullable
     private static Component truncationHint(String concept) {
         for (String namespace : knownNamespaces()) {
             if (concept.endsWith("_" + namespace)) {
@@ -983,7 +980,7 @@ public final class AdaptionCommand {
                     + "Creative, spectator, dead, or explicitly invulnerable."), false);
         }
         String effects = target.getActiveEffects().stream()
-                .map(effect -> effect.getEffect().getRegisteredName() + " " + (effect.getAmplifier() + 1))
+                .map(effect -> net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect()).toString() + " " + (effect.getAmplifier() + 1))
                 .reduce((a, b) -> a + ", " + b).orElse("(none)");
         source.sendSuccess(() -> Component.literal("effects: " + effects), false);
 
@@ -1023,7 +1020,7 @@ public final class AdaptionCommand {
                 + " equippedStack=" + (data.equippedStack == null ? "null" : "tracked")), false);
 
         WheelData onItem = AdaptionEvents.getWheelStack(target)
-                .map(s -> s.get(ModDataComponents.WHEEL_DATA))
+                .map(s -> ru.adaptionwheel.data.ModDataComponents.getWheelData(s))
                 .orElse(null);
         source.sendSuccess(() -> Component.literal("attachment: adapted=" + data.adapted.size()
                 + " levels=" + data.levels.size()
@@ -1081,7 +1078,7 @@ public final class AdaptionCommand {
                 + ": adapted=" + data.isAdapted(concept) + " enabled=" + data.isEnabled(concept)), false);
 
         WheelData onItem = AdaptionEvents.getWheelStack(target)
-                .map(s -> s.get(ModDataComponents.WHEEL_DATA))
+                .map(s -> ru.adaptionwheel.data.ModDataComponents.getWheelData(s))
                 .orElse(null);
         int itemCount = onItem == null ? -1 : onItem.adaptCount();
         source.sendSuccess(() -> Component.literal("attachment adaptCount=" + data.getAdaptCount()
@@ -1176,6 +1173,13 @@ public final class AdaptionCommand {
         return Math.max(1, mobs.size());
     }
 
+
+    private static void setCurio(net.minecraft.world.entity.LivingEntity mob, String slot, int index,
+                                 net.minecraft.world.item.ItemStack stack) {
+        if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
+            top.theillusivec4.curios.api.CuriosApi.getCuriosHelper().setEquippedCurio(mob, slot, index, stack);
+        }
+    }
     /** Give a mob an empty wheel in its dedicated Curios slot. */
     private static int mobwheelEquip(CommandContext<CommandSourceStack> ctx, Entity target) {
         CommandSourceStack source = ctx.getSource();
@@ -1183,15 +1187,9 @@ public final class AdaptionCommand {
             source.sendFailure(Component.literal("mobwheel equip: target must be a living entity"));
             return 0;
         }
-        var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
-            source.sendFailure(Component.literal("mobwheel equip: " + mob.getName().getString()
-                    + " has no 'wheel' Curios slot"));
-            return 0;
-        }
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
-        stack.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
-        inv.get().setEquippedCurio("wheel", 0, stack);
+        ru.adaptionwheel.data.ModDataComponents.setWheelData(stack, WheelData.EMPTY);
+        setCurio(mob, "wheel", 0, stack);
         source.sendSuccess(() -> Component.literal("Equipped an empty Mahoraga Wheel on "
                 + mob.getName().getString()), false);
         return 1;
@@ -1204,13 +1202,7 @@ public final class AdaptionCommand {
             source.sendFailure(Component.literal("mobwheel unequip: target must be a living entity"));
             return 0;
         }
-        var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
-            source.sendFailure(Component.literal("mobwheel unequip: " + mob.getName().getString()
-                    + " has no 'wheel' Curios slot"));
-            return 0;
-        }
-        inv.get().setEquippedCurio("wheel", 0, ItemStack.EMPTY);
+        setCurio(mob, "wheel", 0, ItemStack.EMPTY);
         source.sendSuccess(() -> Component.literal("Removed the Mahoraga Wheel from "
                 + mob.getName().getString()), false);
         return 1;
@@ -1224,7 +1216,7 @@ public final class AdaptionCommand {
             return 0;
         }
         ItemStack stack = Wearers.wheelStack(mob);
-        WheelData data = stack == null ? null : stack.get(ModDataComponents.WHEEL_DATA);
+        WheelData data = stack == null ? null : ru.adaptionwheel.data.ModDataComponents.getWheelData(stack);
         source.sendSuccess(() -> Component.literal("mobwheel " + mob.getName().getString()
                 + ": wearer=" + Wearers.isWearer(mob)
                 + " wheel=" + (stack == null ? "none" : "present")

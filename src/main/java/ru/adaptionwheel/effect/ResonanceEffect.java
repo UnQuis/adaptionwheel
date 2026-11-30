@@ -14,16 +14,16 @@ public class ResonanceEffect extends MobEffect {
     public ResonanceEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xFF3D8B8B);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, id("damage"),
-                0.06, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                0.06, AttributeModifier.Operation.MULTIPLY_BASE);
         addAttributeModifier(Attributes.ARMOR, id("armor"),
-                1.5, AttributeModifier.Operation.ADD_VALUE);
+                1.5, AttributeModifier.Operation.ADDITION);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, id("move"),
-                0.02, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                0.02, AttributeModifier.Operation.MULTIPLY_BASE);
         addAttributeModifier(Attributes.MAX_HEALTH, id("health"),
-                1.0, AttributeModifier.Operation.ADD_VALUE);
+                1.0, AttributeModifier.Operation.ADDITION);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_" + suffix);
+    private static String id(String suffix) {
+        return new ResourceLocation(AdaptionWheel.MODID, "resonance_" + suffix).toString();
     }
 }
