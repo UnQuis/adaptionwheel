@@ -7,6 +7,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ObjMesh;
 
+import org.joml.Vector3f;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,6 +38,7 @@ public class ObjMeshTests {
 
     private static final String WHEEL_OBJ = "/assets/adaptionwheel/models/entity/dharma_chakra.bin";
     private static final String ORBITAL_OBJ = "/assets/adaptionwheel/models/entity/orbital_ring.bin";
+    private static final String SWORD_BIN = "/assets/adaptionwheel/models/entity/soe.bin";
 
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theShippedWheelParses(GameTestHelper helper) {
@@ -603,6 +606,46 @@ public class ObjMeshTests {
         buffer.putFloat(1.0f).putFloat(1.0f); // radius, height
         buffer.putInt(0); // reserved
         return buffer.array();
+    }
+
+    @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
+    public static void theSwordCarriesItsAssemblyCentre(GameTestHelper helper) {
+        ObjMesh mesh = load(SWORD_BIN);
+        helper.assertTrue(mesh != null, "the sword bin must be readable from the classpath");
+        if (mesh == null) {
+            return;
+        }
+
+        Vector3f centre = mesh.centre();
+        helper.assertTrue(Math.abs(centre.x() - 0.16660f) < 0.01f
+                        && Math.abs(centre.y() - 0.03365f) < 0.01f
+                        && Math.abs(centre.z() + 0.04860f) < 0.01f,
+                "the sword bin must expose the assembly bbox centre so the renderer can undo it; got "
+                        + centre);
+
+        boolean blade = false, bandage = false, guard = false;
+        float[] c = mesh.corners();
+        for (int i = 0; i < c.length; i += ObjMesh.STRIDE) {
+            float r = c[i + 8], g = c[i + 9], b = c[i + 10];
+            if (near(r, 0.72f) && near(g, 0.78f) && near(b, 0.88f)) {
+                blade = true;
+            }
+            if (near(r, 0.95f) && near(g, 0.88f) && near(b, 0.72f)) {
+                bandage = true;
+            }
+            if (near(r, 0.38f) && near(g, 0.44f) && near(b, 0.52f)) {
+                guard = true;
+            }
+        }
+        helper.assertTrue(blade && bandage && guard,
+                "the three shipped meshes must keep distinct vertex-colour material ids; found blade="
+                        + blade + " bandage=" + bandage + " guard=" + guard);
+
+        helper.succeed();
+    }
+
+    private static boolean near(float a, float b) {
+        return Math.abs(a - b) < 0.01f;
     }
 
     private static byte[] bytes(String path) {

@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import org.joml.Vector3f;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -51,6 +53,8 @@ public final class ObjMesh {
     private final int faceCount;
     private final float radius;
     private final float height;
+    /** Source-space bbox centre from the FRRB metadata (or the OBJ parse), kept for placement. */
+    private final Vector3f centre;
 
     /**
      * {@link #corners()} repacked as quads, built on first use. Held so the per-frame draw does not
@@ -58,11 +62,17 @@ public final class ObjMesh {
      */
     private volatile float[] quadCorners;
 
-    private ObjMesh(float[] corners, int faceCount, float radius, float height) {
+    private ObjMesh(float[] corners, int faceCount, float radius, float height, Vector3f centre) {
         this.corners = corners;
         this.faceCount = faceCount;
         this.radius = radius;
         this.height = height;
+        this.centre = centre;
+    }
+
+    /** The bbox centre that the converter subtracted from every position; read-only. */
+    public Vector3f centre() {
+        return this.centre;
     }
 
     /**
@@ -244,7 +254,7 @@ public final class ObjMesh {
             }
         }
 
-        return new ObjMesh(corners, faces, radius, maxY - minY);
+        return new ObjMesh(corners, faces, radius, maxY - minY, new Vector3f(cx, cy, cz));
     }
 
     /** Little-endian FRRB v1 header: magic(4), then seven uint32 fields. */
@@ -364,9 +374,9 @@ public final class ObjMesh {
         if (faceCount <= 0) {
             throw new IOException("invalid FRRB faceCount " + faceCount + " in the metadata layer");
         }
-        buffer.getInt(); // centre xyz: reporting only, positions are already centred
-        buffer.getInt();
-        buffer.getInt();
+        float centreX = buffer.getFloat(); // source-space bbox centre; positions are already centred
+        float centreY = buffer.getFloat();
+        float centreZ = buffer.getFloat();
         float radius = buffer.getFloat();
         float height = buffer.getFloat();
         buffer.getInt(); // reserved
@@ -379,7 +389,7 @@ public final class ObjMesh {
         if (buffer.remaining() != 0) {
             throw new IOException("FRRB has " + buffer.remaining() + " trailing bytes beyond byteCount " + byteCount);
         }
-        return new ObjMesh(corners, faceCount, radius, height);
+        return new ObjMesh(corners, faceCount, radius, height, new Vector3f(centreX, centreY, centreZ));
     }
 
     /** Skips one length-prefixed UTF-8 name from layer 2 or 3, with a bounds check. */
