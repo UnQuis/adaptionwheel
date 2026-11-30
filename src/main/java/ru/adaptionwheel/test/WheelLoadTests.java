@@ -1,15 +1,16 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.CombatFistTiers;
 import ru.adaptionwheel.data.AdaptionTask;
@@ -55,13 +56,10 @@ public class WheelLoadTests {
         } catch (RuntimeException e) {
             thrown = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
-        helper.assertTrue(thrown == null,
-                "equipping a wheel threw, which killed the world: " + thrown);
+        helper.assertTrue(thrown == null, Component.literal("equipping a wheel threw, which killed the world: " + thrown));
 
-        helper.assertTrue(data.levels.getOrDefault("Type_Magic", 0) == 5,
-                "the wheel's levels must reach the player, got " + data.levels);
-        helper.assertTrue(data.adapted.contains("Env_Lava"),
-                "one-time adaptations must reach the player, got " + data.adapted);
+        helper.assertTrue(data.levels.getOrDefault("Type_Magic", 0) == 5, Component.literal("the wheel's levels must reach the player, got " + data.levels));
+        helper.assertTrue(data.adapted.contains("Env_Lava"), Component.literal("one-time adaptations must reach the player, got " + data.adapted));
         helper.succeed();
     }
 
@@ -80,9 +78,8 @@ public class WheelLoadTests {
         } catch (RuntimeException e) {
             thrown = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
-        helper.assertTrue(thrown == null,
-                "the empty wheel is immutable by construction and loadInto must not mutate it: "
-                        + thrown);
+        helper.assertTrue(thrown == null, Component.literal("the empty wheel is immutable by construction and loadInto must not mutate it: "
+                        + thrown));
         helper.succeed();
     }
 
@@ -104,13 +101,10 @@ public class WheelLoadTests {
         WheelData wd = WheelData.fromPlayer(populated());
         wd.loadInto(data);
 
-        helper.assertTrue(data.levels.get("Type_Magic") == 7,
-                "a hand-over must not walk a concept backwards: the item had 5, the player had 7,"
-                        + " got " + data.levels.get("Type_Magic"));
-        helper.assertTrue(data.adapted.contains("Env_Void"),
-                "an adaptation granted while the wheel was off must survive the equip");
-        helper.assertTrue(data.progress.getOrDefault("punch:0", 0) == 3,
-                "the fist's kill counter must survive the equip, it is persisted progress");
+        helper.assertTrue(data.levels.get("Type_Magic") == 7, Component.literal("a hand-over must not walk a concept backwards: the item had 5, the player had 7,"
+                        + " got " + data.levels.get("Type_Magic")));
+        helper.assertTrue(data.adapted.contains("Env_Void"), Component.literal("an adaptation granted while the wheel was off must survive the equip"));
+        helper.assertTrue(data.progress.getOrDefault("punch:0", 0) == 3, Component.literal("the fist's kill counter must survive the equip, it is persisted progress"));
         helper.succeed();
     }
 
@@ -133,14 +127,10 @@ public class WheelLoadTests {
         data.adapted.add("Debuff_poison");
         LegacyConcepts.migrate(data);
 
-        helper.assertTrue(!data.levels.containsKey("Fist_Copper"),
-                "there is no copper tier; the key must not survive the migration");
-        helper.assertTrue(data.levels.getOrDefault(ru.adaptionwheel.category.FistTiers.concept(2), 0) == 3,
-                "copper folds into iron, got " + data.levels);
-        helper.assertTrue(!data.levels.containsKey("Combat_FistDamage"),
-                "the flat punching fist is now a five-stage ladder, got " + data.levels);
-        helper.assertTrue(data.levels.getOrDefault(CombatFistTiers.concept(0), 0) == 4,
-                "the flat punching fist folds into the first stage, got " + data.levels);
+        helper.assertTrue(!data.levels.containsKey("Fist_Copper"), Component.literal("there is no copper tier; the key must not survive the migration"));
+        helper.assertTrue(data.levels.getOrDefault(ru.adaptionwheel.category.FistTiers.concept(2), 0) == 3, Component.literal("copper folds into iron, got " + data.levels));
+        helper.assertTrue(!data.levels.containsKey("Combat_FistDamage"), Component.literal("the flat punching fist is now a five-stage ladder, got " + data.levels));
+        helper.assertTrue(data.levels.getOrDefault(CombatFistTiers.concept(0), 0) == 4, Component.literal("the flat punching fist folds into the first stage, got " + data.levels));
         helper.succeed();
     }
 
@@ -160,8 +150,7 @@ public class WheelLoadTests {
         data.bossCombatTicks.put("minecraft:warden", 240);
 
         WheelData wd = WheelData.fromPlayer(data);
-        helper.assertTrue(wd.existenceProgress().getOrDefault("minecraft:warden", 0) == 240,
-                "the wheel must carry the boss counters, got " + wd.existenceProgress());
+        helper.assertTrue(wd.existenceProgress().getOrDefault("minecraft:warden", 0) == 240, Component.literal("the wheel must carry the boss counters, got " + wd.existenceProgress()));
 
         // The round trip the item actually makes, through the codec.
         var encoded = WheelData.CODEC.encodeStart(NbtOps.INSTANCE, wd)
@@ -174,15 +163,13 @@ public class WheelLoadTests {
         reloaded.bossCombatTicks.clear();
         decoded.loadInto(reloaded);
 
-        helper.assertTrue(reloaded.bossCombatTicks.getOrDefault("minecraft:warden", 0) == 240,
-                "a boss analysis must survive leaving and re-equipping the wheel, got "
-                        + reloaded.bossCombatTicks);
+        helper.assertTrue(reloaded.bossCombatTicks.getOrDefault("minecraft:warden", 0) == 240, Component.literal("a boss analysis must survive leaving and re-equipping the wheel, got "
+                        + reloaded.bossCombatTicks));
 
         // A hand-over must not walk it backwards either.
         reloaded.bossCombatTicks.put("minecraft:warden", 500);
         decoded.loadInto(reloaded);
-        helper.assertTrue(reloaded.bossCombatTicks.get("minecraft:warden") == 500,
-                "loading must take the higher count, got " + reloaded.bossCombatTicks);
+        helper.assertTrue(reloaded.bossCombatTicks.get("minecraft:warden") == 500, Component.literal("loading must take the higher count, got " + reloaded.bossCombatTicks));
         helper.succeed();
     }
 

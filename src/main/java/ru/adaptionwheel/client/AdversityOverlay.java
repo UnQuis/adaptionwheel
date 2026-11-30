@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import ru.adaptionwheel.compat.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -122,22 +122,14 @@ public final class AdversityOverlay {
 
         int size = (int) (screenH * sizeFrac);
         int argb = (int) (alpha * 255f) << 24 | (white ? 0xFFFFFF : 0x777777);
-        drawTexturedQuad(graphics.pose(), screenW / 2 - size / 2, screenH / 2 - size / 2, size, argb);
+        drawTexturedQuad(graphics, screenW / 2 - size / 2, screenH / 2 - size / 2, size, argb);
     }
 
-    private static void drawTexturedQuad(PoseStack pose, int x, int y, int size, int argb) {
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, AdaptionHud.WHEEL_TEXTURE);
-        Matrix4f matrix = pose.last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.addVertex(matrix, x, y, 0).setUv(0f, 0f).setColor(argb);
-        buffer.addVertex(matrix, x, y + size, 0).setUv(0f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y + size, 0).setUv(1f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y, 0).setUv(1f, 0f).setColor(argb);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.disableBlend();
+    private static void drawTexturedQuad(GuiGraphics graphics, int x, int y, int size, int argb) {
+        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured,
+                AdaptionHud.WHEEL_TEXTURE, x, y, 0, 0, size, size, 16, 16, argb);
     }
+
 
     private static int lerpColor(int from, int to, float t) {
         int r = (int) Mth.lerp(t, (from >> 16) & 0xFF, (to >> 16) & 0xFF);

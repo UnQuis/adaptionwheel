@@ -5,8 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import ru.adaptionwheel.compat.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -65,6 +66,21 @@ import java.util.Optional;
  * item's face everywhere else.
  */
 public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelRenderer {
+
+    public static final SpecialModelRenderer.Unbaked UNBAKED = new SpecialModelRenderer.Unbaked() {
+        @Override
+        public SpecialModelRenderer<?> bake(net.minecraft.client.model.geom.EntityModelSet models) {
+            return get();
+        }
+        @Override
+        public com.mojang.serialization.MapCodec<? extends SpecialModelRenderer.Unbaked> type() {
+            return CODEC;
+        }
+    };
+
+    public static final com.mojang.serialization.MapCodec<SpecialModelRenderer.Unbaked> CODEC =
+            com.mojang.serialization.MapCodec.unit(UNBAKED);
+
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -148,7 +164,6 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
     private static final float AMBIENT = 0.50F;
 
     private SwordOfExterminationRenderer() {
-        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
 
     /** Lazily built on the render thread, the first time an item is drawn. */

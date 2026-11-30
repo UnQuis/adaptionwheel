@@ -1,10 +1,11 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelSkins;
@@ -24,32 +25,24 @@ public class WheelSkinTests {
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
 
         String current = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
-        helper.assertTrue(WheelSkins.DHARMA.equals(current),
-                "an absent WHEEL_SKIN component must read back as dharma, got " + current);
+        helper.assertTrue(WheelSkins.DHARMA.equals(current), Component.literal("an absent WHEEL_SKIN component must read back as dharma, got " + current));
 
         stack.set(ModDataComponents.WHEEL_SKIN.get(), WheelSkins.ORBITAL);
         String readBack = WheelSkins.normalize(stack.get(ModDataComponents.WHEEL_SKIN.get()));
-        helper.assertTrue(WheelSkins.ORBITAL.equals(readBack),
-                "a stored WHEEL_SKIN component must round trip as orbital, got " + readBack);
+        helper.assertTrue(WheelSkins.ORBITAL.equals(readBack), Component.literal("a stored WHEEL_SKIN component must round trip as orbital, got " + readBack));
 
-        helper.assertTrue(!WheelSkins.isValid("nope"),
-                "an unknown skin id must be rejected by the whitelist");
-        helper.assertTrue(WheelSkins.isValid("orbital"),
-                "the orbital id must be accepted by the whitelist");
+        helper.assertTrue(!WheelSkins.isValid("nope"), Component.literal("an unknown skin id must be rejected by the whitelist"));
+        helper.assertTrue(WheelSkins.isValid("orbital"), Component.literal("the orbital id must be accepted by the whitelist"));
 
         helper.succeed();
     }
 
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theSkinWhitelistRejectsUnknownIds(GameTestHelper helper) {
-        helper.assertTrue(WheelSkins.isValid("dharma"),
-                "the dharma id must be accepted by the whitelist");
-        helper.assertTrue(WheelSkins.isValid("orbital"),
-                "the orbital id must be accepted by the whitelist");
-        helper.assertTrue(!WheelSkins.isValid("orbital:else"),
-                "a namespaced/unknown skin id must be rejected by the whitelist");
-        helper.assertTrue(!WheelSkins.isValid(""),
-                "an empty skin id must be rejected by the whitelist");
+        helper.assertTrue(WheelSkins.isValid("dharma"), Component.literal("the dharma id must be accepted by the whitelist"));
+        helper.assertTrue(WheelSkins.isValid("orbital"), Component.literal("the orbital id must be accepted by the whitelist"));
+        helper.assertTrue(!WheelSkins.isValid("orbital:else"), Component.literal("a namespaced/unknown skin id must be rejected by the whitelist"));
+        helper.assertTrue(!WheelSkins.isValid(""), Component.literal("an empty skin id must be rejected by the whitelist"));
 
         helper.succeed();
     }
@@ -76,27 +69,22 @@ public class WheelSkinTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void orbitalFallbackDoesNotApplyTheAdaptationTint(GameTestHelper helper) {
         float adaptation = 0.29f; // a partly-adapted wheel's grey
-        helper.assertTrue(WheelSkins.fallbackTint(true, 0.05f, adaptation) == 0.05f,
-                "orbital must keep the decoded material tint, not multiply by the adaptation tint");
-        helper.assertTrue(WheelSkins.fallbackTint(true, 1.00f, adaptation) == 1.00f,
-                "an orbital fabric shell must stay white regardless of the adaptation tint");
-        helper.assertTrue(Math.abs(WheelSkins.fallbackTint(false, 1.0f, adaptation) - adaptation) < 0.001f,
-                "dharma must still multiply the material by the adaptation tint");
+        helper.assertTrue(WheelSkins.fallbackTint(true, 0.05f, adaptation) == 0.05f, Component.literal("orbital must keep the decoded material tint, not multiply by the adaptation tint"));
+        helper.assertTrue(WheelSkins.fallbackTint(true, 1.00f, adaptation) == 1.00f, Component.literal("an orbital fabric shell must stay white regardless of the adaptation tint"));
+        helper.assertTrue(Math.abs(WheelSkins.fallbackTint(false, 1.0f, adaptation) - adaptation) < 0.001f, Component.literal("dharma must still multiply the material by the adaptation tint"));
 
         helper.succeed();
     }
 
     private static void assertTint(GameTestHelper helper, float[] actual,
                                    float r, float g, float b, String material) {
-        helper.assertTrue(actual != null && actual.length == 3,
-                "tintForMaterial must return three channels for " + material);
+        helper.assertTrue(actual != null && actual.length == 3, Component.literal("tintForMaterial must return three channels for " + material));
         if (actual == null || actual.length != 3) {
             return;
         }
         helper.assertTrue(Math.abs(actual[0] - r) < 0.001f
                         && Math.abs(actual[1] - g) < 0.001f
-                        && Math.abs(actual[2] - b) < 0.001f,
-                "the fallback tint for " + material + " must be (" + r + ", " + g + ", " + b
-                        + "), got (" + actual[0] + ", " + actual[1] + ", " + actual[2] + ")");
+                        && Math.abs(actual[2] - b) < 0.001f, Component.literal("the fallback tint for " + material + " must be (" + r + ", " + g + ", " + b
+                        + "), got (" + actual[0] + ", " + actual[1] + ", " + actual[2] + ")"));
     }
 }

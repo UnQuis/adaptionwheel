@@ -90,7 +90,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
         if (!menu.hasWheel()) {
             wheelHint(g, ox + TradeMenu.WHEEL_X - 1, oy + TradeMenu.WHEEL_Y - 1);
 
-            g.blit(WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
+            g.blit(net.minecraft.client.renderer.RenderType::guiTextured, WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
                     0, 0, 16, 16, 32, 32);
         }
 

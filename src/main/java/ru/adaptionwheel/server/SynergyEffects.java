@@ -167,7 +167,7 @@ public final class SynergyEffects {
         if (active.contains(Synergies.GLACIERBLOOD.id())) {
             double power = strength(attacker, Synergies.GLACIERBLOOD);
             int amplifier = Math.min(4, (int) Math.round(power));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,
                     Math.max(20, (int) Math.round(20 * power)), amplifier, true, false));
         }
         if (active.contains(Synergies.STORMCALL.id())) {

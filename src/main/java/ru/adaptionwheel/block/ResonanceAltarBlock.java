@@ -21,7 +21,7 @@ public class ResonanceAltarBlock extends Block {
     public static final double RANGE = 8.0D;
 
     public ResonanceAltarBlock() {
-        super(ModBlocks.base(MapColor.COLOR_CYAN, 4.5F, 9.0F).lightLevel(state -> 7));
+        super(ModBlocks.base(ModBlocks.RESONANCE_ALTAR.getKey(), MapColor.COLOR_CYAN, 4.5F, 9.0F).lightLevel(state -> 7));
     }
 
     public static boolean isAltar(BlockState state) {

@@ -1,10 +1,11 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.data.Extras;
@@ -29,25 +30,19 @@ public class DisableTests {
 
         PlayerAdaption data = holding(Concepts.ENV_LAVA);
 
-        helper.assertTrue(data.isAdapted(Concepts.ENV_LAVA),
-                "test setup: the adaptation must be present before it can be switched off");
-        helper.assertTrue(data.active(Concepts.ENV_LAVA),
-                "test setup: an enabled adaptation must be active");
+        helper.assertTrue(data.isAdapted(Concepts.ENV_LAVA), Component.literal("test setup: the adaptation must be present before it can be switched off"));
+        helper.assertTrue(data.active(Concepts.ENV_LAVA), Component.literal("test setup: an enabled adaptation must be active"));
 
         data.toggleEnabled(Concepts.ENV_LAVA);
 
-        helper.assertTrue(data.isAdapted(Concepts.ENV_LAVA),
-                "switching an adaptation off must not forget that you have it -- the altar and the "
+        helper.assertTrue(data.isAdapted(Concepts.ENV_LAVA), Component.literal("switching an adaptation off must not forget that you have it -- the altar and the "
                         + "shedding command both read isAdapted, so losing it would let the player "
-                        + "buy it again and shed it");
-        helper.assertTrue(!data.active(Concepts.ENV_LAVA),
-                "a switched-off adaptation is still reported active, which is the whole bug: every "
-                        + "effect site reading isAdapted keeps granting the effect");
-        helper.assertTrue(data.levelOrZero(Concepts.ENV_LAVA) == 0,
-                "levelOrZero must report zero while off, or a disabled leveled adaptation keeps "
-                        + "scaling");
-        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 0 || data.level(Concepts.ENV_LAVA) >= 0,
-                "level must stay readable, since the panel shows it greyed");
+                        + "buy it again and shed it"));
+        helper.assertTrue(!data.active(Concepts.ENV_LAVA), Component.literal("a switched-off adaptation is still reported active, which is the whole bug: every "
+                        + "effect site reading isAdapted keeps granting the effect"));
+        helper.assertTrue(data.levelOrZero(Concepts.ENV_LAVA) == 0, Component.literal("levelOrZero must report zero while off, or a disabled leveled adaptation keeps "
+                        + "scaling"));
+        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 0 || data.level(Concepts.ENV_LAVA) >= 0, Component.literal("level must stay readable, since the panel shows it greyed"));
         helper.succeed();
     }
 
@@ -56,11 +51,10 @@ public class DisableTests {
 
         PlayerAdaption data = holding(Concepts.ENV_LAVA);
         data.toggleEnabled(Concepts.ENV_LAVA);
-        helper.assertTrue(!data.active(Concepts.ENV_LAVA), "test setup: must be off first");
+        helper.assertTrue(!data.active(Concepts.ENV_LAVA), Component.literal("test setup: must be off first"));
 
         data.toggleEnabled(Concepts.ENV_LAVA);
-        helper.assertTrue(data.active(Concepts.ENV_LAVA),
-                "switching an adaptation back on did not restore it");
+        helper.assertTrue(data.active(Concepts.ENV_LAVA), Component.literal("switching an adaptation back on did not restore it"));
         helper.succeed();
     }
 
@@ -72,13 +66,11 @@ public class DisableTests {
         data.levels.put(Concepts.ENV_LAVA, 5);
         data.invalidateAdaptCount();
 
-        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 5, "test setup: level must be stored");
+        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 5, Component.literal("test setup: level must be stored"));
         data.toggleEnabled(Concepts.ENV_LAVA);
-        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 5,
-                "switching off erased the level, so re-enabling would drop the player back to zero "
-                        + "and every level they earned would be unrecoverable");
-        helper.assertTrue(data.levelOrZero(Concepts.ENV_LAVA) == 0,
-                "and levelOrZero must report zero while off, so no effect reads it");
+        helper.assertTrue(data.level(Concepts.ENV_LAVA) == 5, Component.literal("switching off erased the level, so re-enabling would drop the player back to zero "
+                        + "and every level they earned would be unrecoverable"));
+        helper.assertTrue(data.levelOrZero(Concepts.ENV_LAVA) == 0, Component.literal("and levelOrZero must report zero while off, so no effect reads it"));
         helper.succeed();
     }
 
@@ -107,17 +99,13 @@ public class DisableTests {
                         new java.util.ArrayList<>(), new java.util.HashMap<>()));
         data.adapted.add(concept);
 
-        helper.assertTrue(data.isAdapted(concept),
-                "the adaptation is owned, which is what the altar and the panel must keep seeing");
-        helper.assertTrue(data.active(concept),
-                "and it applies while it is switched on");
+        helper.assertTrue(data.isAdapted(concept), Component.literal("the adaptation is owned, which is what the altar and the panel must keep seeing"));
+        helper.assertTrue(data.active(concept), Component.literal("and it applies while it is switched on"));
 
         data.disabled.add(concept);
-        helper.assertTrue(data.isAdapted(concept),
-                "switching it off must not erase the adaptation, or the altar would sell it again");
-        helper.assertTrue(!data.active(concept),
-                "the effect must read false once it is off -- this is what the debuff denial asks,"
-                        + " and it used to ask isAdapted instead, so the switch did nothing");
+        helper.assertTrue(data.isAdapted(concept), Component.literal("switching it off must not erase the adaptation, or the altar would sell it again"));
+        helper.assertTrue(!data.active(concept), Component.literal("the effect must read false once it is off -- this is what the debuff denial asks,"
+                        + " and it used to ask isAdapted instead, so the switch did nothing"));
         helper.succeed();
     }
 
@@ -127,21 +115,17 @@ public class DisableTests {
         PlayerAdaption data = holding(Concepts.ENV_LAVA);
         data.toggleEnabled(Concepts.ENV_LAVA);
 
-        helper.assertTrue(!data.disabled.isEmpty(),
-                "toggleEnabled did not record anything in the persisted disabled set");
-        helper.assertTrue(data.disabled.contains(Concepts.ENV_LAVA),
-                "the disabled set must hold the concept key, not an index: " + data.disabled);
+        helper.assertTrue(!data.disabled.isEmpty(), Component.literal("toggleEnabled did not record anything in the persisted disabled set"));
+        helper.assertTrue(data.disabled.contains(Concepts.ENV_LAVA), Component.literal("the disabled set must hold the concept key, not an index: " + data.disabled));
         // Prove it by round trip. Asserting a codec is "non-null", which is what the first version
         // of this test did, would pass even if the set were dropped from the record entirely.
         var encoded = PlayerAdaption.CODEC.encodeStart(
                 com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(
                 com.mojang.serialization.JsonOps.INSTANCE, encoded).getOrThrow();
-        helper.assertTrue(!reloaded.active(Concepts.ENV_LAVA),
-                "the adaptation came back active after a save/load: the disabled set did not"
-                        + " persist, so every switch silently resets on relog");
-        helper.assertTrue(reloaded.disabled.contains(Concepts.ENV_LAVA),
-                "the disabled set must round trip, not just be absent: " + reloaded.disabled);
+        helper.assertTrue(!reloaded.active(Concepts.ENV_LAVA), Component.literal("the adaptation came back active after a save/load: the disabled set did not"
+                        + " persist, so every switch silently resets on relog"));
+        helper.assertTrue(reloaded.disabled.contains(Concepts.ENV_LAVA), Component.literal("the disabled set must round trip, not just be absent: " + reloaded.disabled));
         helper.succeed();
     }
 
@@ -168,19 +152,15 @@ public class DisableTests {
         data.levels.put(stage, 2);
         data.invalidateAdaptCount();
 
-        helper.assertTrue(data.level(stage) == 2, "test setup: the stage must be leveled and stored");
-        helper.assertTrue(!data.active(stage),
-                "active() is false for a leveled stage (the adapted set only ever holds one-time "
-                        + "concepts) -- the gate that speeds the fist must NOT be active()");
-        helper.assertTrue(data.isEnabled(stage),
-                "isEnabled() is the switch check that works for a leveled stage");
+        helper.assertTrue(data.level(stage) == 2, Component.literal("test setup: the stage must be leveled and stored"));
+        helper.assertTrue(!data.active(stage), Component.literal("active() is false for a leveled stage (the adapted set only ever holds one-time "
+                        + "concepts) -- the gate that speeds the fist must NOT be active()"));
+        helper.assertTrue(data.isEnabled(stage), Component.literal("isEnabled() is the switch check that works for a leveled stage"));
 
         data.toggleEnabled(stage);
-        helper.assertTrue(!data.isEnabled(stage),
-                "switching the stage off must be visible to isEnabled(), or the speed keeps running "
-                        + "while the row shows off");
-        helper.assertTrue(data.level(stage) == 2,
-                "and the level must survive the switch, like leveledKeepsItsNumberWhileOff");
+        helper.assertTrue(!data.isEnabled(stage), Component.literal("switching the stage off must be visible to isEnabled(), or the speed keeps running "
+                        + "while the row shows off"));
+        helper.assertTrue(data.level(stage) == 2, Component.literal("and the level must survive the switch, like leveledKeepsItsNumberWhileOff"));
         helper.succeed();
     }
 

@@ -62,16 +62,16 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip").withStyle(ChatFormatting.GOLD));
-        tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip2").withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip3").withStyle(ChatFormatting.DARK_GRAY));
-        tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip5").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.accept(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip").withStyle(ChatFormatting.GOLD));
+        tooltipComponents.accept(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip2").withStyle(ChatFormatting.GRAY));
+        tooltipComponents.accept(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip3").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipComponents.accept(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip5").withStyle(ChatFormatting.GRAY));
         WheelData wd = stack.get(ModDataComponents.WHEEL_DATA);
         if (wd != null) {
             int count = wd.adaptCount();
             if (count > 0) {
-                tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.adaptations", count)
+                tooltipComponents.accept(Component.translatable("item.adaptionwheel.mahoraga_wheel.adaptations", count)
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
         }
@@ -79,7 +79,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             net.minecraft.client.KeyMapping menu = ru.adaptionwheel.client.AdaptionKeybinds.OPEN_SCREEN_KEY;
             if (menu != null) {
-                tooltipComponents.add(Component.translatable(
+                tooltipComponents.accept(Component.translatable(
                                 "item.adaptionwheel.mahoraga_wheel.tooltip4",
                                 menu.getTranslatedKeyMessage())
                         .withStyle(ChatFormatting.DARK_GRAY));

@@ -155,10 +155,6 @@ public class SpatialRiftProjectile extends Projectile {
         return true;
     }
 
-    @Override
-    public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(8.0);
-    }
 
     @Override
     public boolean isAttackable() {
@@ -168,8 +164,8 @@ public class SpatialRiftProjectile extends Projectile {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        entityData.set(ROLL, tag.getFloat("Roll"));
-        bladeHalfWidth = tag.getFloat("BladeHalfWidth");
+        entityData.set(ROLL, tag.getFloat("Roll").orElse(0f));
+        bladeHalfWidth = tag.getFloat("BladeHalfWidth").orElse(0.2f);
     }
 
     @Override

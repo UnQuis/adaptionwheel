@@ -1,4 +1,5 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
@@ -6,10 +7,10 @@ import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
 import java.util.List;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.Extras;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -40,13 +41,11 @@ public class ProgressPersistenceTests {
         var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
 
-        helper.assertTrue(reloaded.progress.getOrDefault(Extras.miningKey(4), -1) == 20,
-                "the mining fist's block count did not survive a save/load: "
+        helper.assertTrue(reloaded.progress.getOrDefault(Extras.miningKey(4), -1) == 20, Component.literal("the mining fist's block count did not survive a save/load: "
                         + reloaded.progress + ". It must persist, because the level it counts toward"
                         + " persists -- a counter that resets while its target does not reads as"
-                        + " data loss.");
-        helper.assertTrue(reloaded.progress.getOrDefault(Extras.punchingKey(2), -1) == 3,
-                "the punching fist's kill count did not survive a save/load: " + reloaded.progress);
+                        + " data loss."));
+        helper.assertTrue(reloaded.progress.getOrDefault(Extras.punchingKey(2), -1) == 3, Component.literal("the punching fist's kill count did not survive a save/load: " + reloaded.progress));
         helper.succeed();
     }
 
@@ -63,19 +62,16 @@ public class ProgressPersistenceTests {
         var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
 
-        helper.assertTrue(reloaded.instabreak,
-                "the Instabreak stance was lost on a save/load round trip, which is exactly the"
-                        + " rejoin reset this field exists to fix");
+        helper.assertTrue(reloaded.instabreak, Component.literal("the Instabreak stance was lost on a save/load round trip, which is exactly the"
+                        + " rejoin reset this field exists to fix"));
         data.reset();
-        helper.assertFalse(data.instabreak,
-                "reset() left Instabreak enabled, so a wiped wheel would start with a stance the"
-                        + " player never earned");
+        helper.assertFalse(data.instabreak, Component.literal("reset() left Instabreak enabled, so a wiped wheel would start with a stance the"
+                        + " player never earned"));
 
         DataResult<Extras> old = Extras.CODEC.parse(JsonOps.INSTANCE,
                 JsonParser.parseString("{\"disabled\":[],\"cache\":[]}"));
-        helper.assertTrue(old.result().isPresent() && !old.result().get().instabreak(),
-                "a save written before the Instabreak field existed must default it to off, not"
-                        + " hand the player a free stance");
+        helper.assertTrue(old.result().isPresent() && !old.result().get().instabreak(), Component.literal("a save written before the Instabreak field existed must default it to off, not"
+                        + " hand the player a free stance"));
         helper.succeed();
     }
 
@@ -83,13 +79,10 @@ public class ProgressPersistenceTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theTwoFistsCountSeparately(GameTestHelper helper) {
 
-        helper.assertTrue(!Extras.miningKey(0).equals(Extras.punchingKey(0)),
-                "the breaking and punching fists share a progress key at stage 0, so mining a block"
-                        + " would advance the punch and vice versa");
-        helper.assertTrue(!Extras.miningKey(1).equals(Extras.miningKey(0)),
-                "mining tiers share a progress key");
-        helper.assertTrue(!Extras.punchingKey(1).equals(Extras.punchingKey(0)),
-                "punching stages share a progress key");
+        helper.assertTrue(!Extras.miningKey(0).equals(Extras.punchingKey(0)), Component.literal("the breaking and punching fists share a progress key at stage 0, so mining a block"
+                        + " would advance the punch and vice versa"));
+        helper.assertTrue(!Extras.miningKey(1).equals(Extras.miningKey(0)), Component.literal("mining tiers share a progress key"));
+        helper.assertTrue(!Extras.punchingKey(1).equals(Extras.punchingKey(0)), Component.literal("punching stages share a progress key"));
         helper.succeed();
     }
 
@@ -106,13 +99,11 @@ public class ProgressPersistenceTests {
 
         DataResult<Extras> parsed = Extras.CODEC.parse(JsonOps.INSTANCE,
                 JsonParser.parseString("{\"disabled\":[],\"cache\":[]}"));
-        helper.assertTrue(parsed.result().isPresent(),
-                "extras written before the progress field existed must still parse -- the field is"
-                        + " optionalFieldOf precisely so old worlds keep loading. Got: " + parsed);
-        helper.assertTrue(parsed.result().get().progress().isEmpty(),
-                "an old save produced progress out of nothing: "
+        helper.assertTrue(parsed.result().isPresent(), Component.literal("extras written before the progress field existed must still parse -- the field is"
+                        + " optionalFieldOf precisely so old worlds keep loading. Got: " + parsed));
+        helper.assertTrue(parsed.result().get().progress().isEmpty(), Component.literal("an old save produced progress out of nothing: "
                         + parsed.result().get().progress()
-                        + ", which would hand out a level nobody mined for");
+                        + ", which would hand out a level nobody mined for"));
         helper.succeed();
     }
 
@@ -123,9 +114,8 @@ public class ProgressPersistenceTests {
         PlayerAdaption data = empty();
         data.progress.put(Extras.miningKey(2), 17);
         data.reset();
-        helper.assertTrue(data.progress.isEmpty(),
-                "reset() left " + data.progress + " behind, so a wiped wheel would still be one"
-                        + " block away from a level");
+        helper.assertTrue(data.progress.isEmpty(), Component.literal("reset() left " + data.progress + " behind, so a wiped wheel would still be one"
+                        + " block away from a level"));
         helper.succeed();
     }
 

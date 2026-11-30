@@ -176,9 +176,9 @@ public class CursedSlashProjectile extends Projectile {
     @Override
     protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        damage = tag.getFloat("Damage");
-        maxHits = tag.getInt("MaxHits");
-        entityData.set(ROLL, tag.getFloat("Roll"));
+        damage = tag.getFloat("Damage").orElse(0f);
+        maxHits = tag.getInt("MaxHits").orElse(1);
+        entityData.set(ROLL, tag.getFloat("Roll").orElse(0f));
     }
 
     @Override

@@ -18,7 +18,8 @@
     "LivingEntityTickerAccessor",
     "GuardianLaserMixin",
     "TimeWarpServerLevelMixin",
-    "TimeWarpServerEntityMixin"
+    "TimeWarpServerEntityMixin",
+    "GameTestAssertMixin"
   ],
   "client": [
     "HurtCamMixin",
@@ -28,6 +29,7 @@
     "AbstractContainerScreenAccess",
     "CachePanelClickMixin",
     "EntityRenderDispatcherMixin",
+    "RenderStateEntityMixin",
     "ModelPartMixin",
     "client.TimeWarpClientLevelMixin",
     "client.TimeWarpEntityLerpMixin",

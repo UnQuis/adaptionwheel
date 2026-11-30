@@ -1,16 +1,14 @@
 package ru.adaptionwheel.client;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import ru.adaptionwheel.compat.BlockEntityWithoutLevelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.ModEntities;
-import ru.adaptionwheel.item.ModItems;
 
 @EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
 public final class ModRenderers {
@@ -30,17 +28,12 @@ public final class ModRenderers {
      * relative to the arm, which a display transform cannot express.
      */
     @SubscribeEvent
-    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return SwordOfExterminationRenderer.get();
-            }
-        }, ModItems.SWORD_OF_EXTERMINATION.get());
+    public static void onRegisterSpecialModels(RegisterSpecialModelRendererEvent event) {
+        event.register(ru.adaptionwheel.AdaptionWheel.id("sword"), SwordOfExterminationRenderer.CODEC);
     }
 
     @SubscribeEvent
-    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new SwordOfExterminationRenderer.MeshReloadListener());
+    public static void onRegisterReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(ru.adaptionwheel.AdaptionWheel.id("sword_mesh"), new SwordOfExterminationRenderer.MeshReloadListener());
     }
 }

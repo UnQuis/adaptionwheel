@@ -5,7 +5,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.Level;
 import ru.adaptionwheel.server.AdaptionEvents;
 
@@ -16,12 +17,12 @@ public class AllAdaptionItem extends Item {
                 .nutrition(0)
                 .saturationModifier(0f)
                 .alwaysEdible()
-                .build()));
+                .build(), Consumables.defaultFood().consumeSeconds(1.0F).build()));
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.EAT;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.EAT;
     }
 
     @Override

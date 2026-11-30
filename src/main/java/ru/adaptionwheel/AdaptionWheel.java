@@ -30,6 +30,10 @@ public class AdaptionWheel {
 
     public static final String MODID = "adaptionwheel";
 
+    public static net.minecraft.resources.ResourceLocation id(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -109,8 +113,18 @@ public class AdaptionWheel {
         }
 
         @SubscribeEvent
-        public static void onRegisterShaders(
-                net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+        public static void onRegisterSpawnPlacements(
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+            event.register(ru.adaptionwheel.entity.ModEntities.DISCIPLE.get(),
+                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterPipelines(
+                net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) {
 
             ru.adaptionwheel.client.DimensionImpactFX.register(event);
         }

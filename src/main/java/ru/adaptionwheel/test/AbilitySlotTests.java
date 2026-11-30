@@ -1,12 +1,13 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
 import com.google.gson.JsonParser;
 import io.netty.buffer.Unpooled;
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.network.AdaptionSyncPayload;
@@ -40,9 +41,8 @@ public class AbilitySlotTests {
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded)
                 .getOrThrow();
 
-        helper.assertTrue(DiveAbility.ID.equals(reloaded.selectedAbility()),
-                "the chosen ability was lost on a save/load: the HUD would fall back to a different"
-                        + " ability than the one the player picked");
+        helper.assertTrue(DiveAbility.ID.equals(reloaded.selectedAbility()), Component.literal("the chosen ability was lost on a save/load: the HUD would fall back to a different"
+                        + " ability than the one the player picked"));
         helper.succeed();
     }
 
@@ -54,10 +54,9 @@ public class AbilitySlotTests {
                         + "\"existence\":[],\"healingTimer\":0,\"adversityCooldown\":0,"
                         + "\"adversityTimer\":0,\"adversityActive\":false,\"targetRotation\":0,"
                         + "\"wheelRotation\":0}"));
-        helper.assertTrue(parsed.result().isPresent(), "an old attachment must still parse");
-        helper.assertTrue(parsed.result().get().selectedAbility().isEmpty(),
-                "a save written before the slot existed must come back with no selection, not"
-                        + " with an id that happens to match an ability");
+        helper.assertTrue(parsed.result().isPresent(), Component.literal("an old attachment must still parse"));
+        helper.assertTrue(parsed.result().get().selectedAbility().isEmpty(), Component.literal("a save written before the slot existed must come back with no selection, not"
+                        + " with an id that happens to match an ability"));
         helper.succeed();
     }
 
@@ -66,12 +65,10 @@ public class AbilitySlotTests {
         PlayerAdaption data = new PlayerAdaption();
         data.selectAbility(DiveAbility.ID);
         data.resetForUnequip();
-        helper.assertTrue(DiveAbility.ID.equals(data.selectedAbility()),
-                "taking the wheel off must not forget which ability the player chose");
+        helper.assertTrue(DiveAbility.ID.equals(data.selectedAbility()), Component.literal("taking the wheel off must not forget which ability the player chose"));
 
         data.reset();
-        helper.assertTrue(data.selectedAbility().isEmpty(),
-                "an explicit reset must clear the slot, or a wiped wheel still knows an ability");
+        helper.assertTrue(data.selectedAbility().isEmpty(), Component.literal("an explicit reset must clear the slot, or a wiped wheel still knows an ability"));
         helper.succeed();
     }
 
@@ -88,9 +85,8 @@ public class AbilitySlotTests {
         AdaptionSyncPayload.STREAM_CODEC.encode(buf, original);
         AdaptionSyncPayload decoded = AdaptionSyncPayload.STREAM_CODEC.decode(buf);
 
-        helper.assertTrue(DiveAbility.ID.equals(decoded.selectedAbility()),
-                "the selected ability did not survive the sync: the HUD would draw Dive's card"
-                        + " while the key activated something else");
+        helper.assertTrue(DiveAbility.ID.equals(decoded.selectedAbility()), Component.literal("the selected ability did not survive the sync: the HUD would draw Dive's card"
+                        + " while the key activated something else"));
         helper.succeed();
     }
 
@@ -98,12 +94,10 @@ public class AbilitySlotTests {
     public static void anUnknownIdNeverWinsTheSlot(GameTestHelper helper) {
         PlayerAdaption data = new PlayerAdaption();
         data.selectAbility("not_a_registered_ability");
-        helper.assertTrue(!AbilityDispatch.isUnlocked("not_a_registered_ability", data),
-                "a client-sent ability id that is not registered must never validate");
+        helper.assertTrue(!AbilityDispatch.isUnlocked("not_a_registered_ability", data), Component.literal("a client-sent ability id that is not registered must never validate"));
         String resolved = AbilityDispatch.resolveSelected(data);
-        helper.assertTrue(resolved != null && !resolved.equals("not_a_registered_ability"),
-                "an unknown id must never become the fallback; Time Warp is default-unlocked, "
-                        + "so a real ability resolving here is expected");
+        helper.assertTrue(resolved != null && !resolved.equals("not_a_registered_ability"), Component.literal("an unknown id must never become the fallback; Time Warp is default-unlocked, "
+                        + "so a real ability resolving here is expected"));
         helper.succeed();
     }
 
@@ -116,8 +110,7 @@ public class AbilitySlotTests {
         PlayerAdaption data = new PlayerAdaption();
         data.selectAbility(id);
         String resolved = AbilityDispatch.resolveSelected(data);
-        helper.assertTrue(id.equals(resolved),
-                "the persisted selection was ignored: " + resolved);
+        helper.assertTrue(id.equals(resolved), Component.literal("the persisted selection was ignored: " + resolved));
         helper.succeed();
     }
 }

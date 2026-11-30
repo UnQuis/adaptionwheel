@@ -1156,7 +1156,7 @@ public final class AdaptionCommand {
             source.sendSuccess(() -> Component.literal("no such item: " + itemId), false);
             return 0;
         }
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id).orElseThrow().value());
         List<String> mobs = AltarOfferings.mobsFor(stack, server);
         source.sendSuccess(() -> Component.literal(itemId + " opens: "
                 + (mobs.isEmpty() ? "(nothing - not an offering)"

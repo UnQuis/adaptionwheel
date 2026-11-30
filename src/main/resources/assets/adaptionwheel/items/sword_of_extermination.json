@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "adaptionwheel:item/sword_of_extermination",
+    "model": { "type": "adaptionwheel:sword" }
+  }
+}

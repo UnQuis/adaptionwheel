@@ -3,7 +3,6 @@ package ru.adaptionwheel.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SlimeBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,8 +24,9 @@ public abstract class SlimeBlockMixin {
         }
     }
 
-    @Inject(method = "updateEntityAfterFallOn", at = @At("HEAD"), cancellable = true)
-    private void adaptionwheel$noBounce(BlockGetter level, Entity entity, CallbackInfo ci) {
+    /** 1.21.5 renamed updateEntityAfterFallOn to updateEntityMovementAfterFallOn. */
+    @Inject(method = "updateEntityMovementAfterFallOn", at = @At("HEAD"), cancellable = true)
+    private void adaptionwheel$noBounce(net.minecraft.world.level.BlockGetter level, Entity entity, CallbackInfo ci) {
         if (entity instanceof LivingEntity living && SurfaceAdaptations.ignoresSlimePenalty(living)) {
             ci.cancel();
         }

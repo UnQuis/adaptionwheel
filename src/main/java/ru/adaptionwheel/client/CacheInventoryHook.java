@@ -43,7 +43,7 @@ public final class CacheInventoryHook {
         }
         // Creative's inventory is a different screen with item tabs; replacing it would remove
         // those. Creative players can still open the cache with V.
-        if (minecraft.gameMode.hasInfiniteItems()) {
+        if (minecraft.player.getAbilities().instabuild) {
             return;
         }
         if (!ClientAdaption.active(Concepts.ENV_INVENTORY)) {

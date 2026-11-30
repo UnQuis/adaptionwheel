@@ -573,7 +573,7 @@ public final class AdaptationWheelScreen extends Screen {
         graphics.pose().translate(centerX - size / 2f, centerY - size / 2f, 0f);
         float scale = size / 16f;
         graphics.pose().scale(scale, scale, 1f);
-        graphics.blit(texture, 0, 0, 0, 0, 16, 16, face.width(), face.height());
+        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, 0, 0, 0, 0, 16, 16, 16, 16);
         graphics.pose().popPose();
     }
 

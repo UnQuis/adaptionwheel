@@ -1,4 +1,5 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -6,14 +7,14 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import ru.adaptionwheel.AdaptionWheel;
@@ -49,10 +50,8 @@ public class MobWearerTests {
         Zombie mob = spawn(helper);
 
         var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent(),
-                "Curios must attach an inventory handler to a vanilla mob");
-        helper.assertTrue(inv.get().getStacksHandler(SLOT).isPresent(),
-                "the mobs.json entity assignment must give a Zombie the dedicated 'wheel' slot");
+        helper.assertTrue(inv.isPresent(), Component.literal("Curios must attach an inventory handler to a vanilla mob"));
+        helper.assertTrue(inv.get().getStacksHandler(SLOT).isPresent(), Component.literal("the mobs.json entity assignment must give a Zombie the dedicated 'wheel' slot"));
         helper.succeed();
     }
 
@@ -60,12 +59,9 @@ public class MobWearerTests {
     public static void aMobWithoutAWheelIsNotAWearer(GameTestHelper helper) {
         Zombie mob = spawn(helper);
 
-        helper.assertFalse(Wearers.isWearer(mob),
-                "a zombie with nothing in its wheel slot must not be a wearer");
-        helper.assertFalse(AdaptionEvents.isWearingWheel((LivingEntity) mob),
-                "AdaptionEvents must agree with Wearers for a mob with no wheel");
-        helper.assertTrue(AdaptionEvents.getWheelStack(mob).isEmpty(),
-                "the public wheel lookup must be empty for a mob with no wheel");
+        helper.assertFalse(Wearers.isWearer(mob), Component.literal("a zombie with nothing in its wheel slot must not be a wearer"));
+        helper.assertFalse(AdaptionEvents.isWearingWheel((LivingEntity) mob), Component.literal("AdaptionEvents must agree with Wearers for a mob with no wheel"));
+        helper.assertTrue(AdaptionEvents.getWheelStack(mob).isEmpty(), Component.literal("the public wheel lookup must be empty for a mob with no wheel"));
         helper.succeed();
     }
 
@@ -76,20 +72,15 @@ public class MobWearerTests {
         ItemStack wheel = wheelWith(Map.of(concept, 3), List.of());
         equip(helper, mob, wheel);
 
-        helper.assertTrue(Wearers.isWearer(mob),
-                "a mob with a wheel in the Curios slot must be reported as a wearer");
-        helper.assertTrue(AdaptionEvents.isWearingWheel((LivingEntity) mob),
-                "AdaptionEvents.isWearingWheel must agree with Wearers.isWearer for a mob");
-        helper.assertTrue(AdaptionEvents.getWheelStack(mob).isPresent(),
-                "the public wheel lookup must find the equipped stack");
+        helper.assertTrue(Wearers.isWearer(mob), Component.literal("a mob with a wheel in the Curios slot must be reported as a wearer"));
+        helper.assertTrue(AdaptionEvents.isWearingWheel((LivingEntity) mob), Component.literal("AdaptionEvents.isWearingWheel must agree with Wearers.isWearer for a mob"));
+        helper.assertTrue(AdaptionEvents.getWheelStack(mob).isPresent(), Component.literal("the public wheel lookup must find the equipped stack"));
 
         ItemStack read = Wearers.wheelStack(mob);
-        helper.assertTrue(read != null && read.getItem() == ModItems.MAHORAGA_WHEEL.get(),
-                "the stack in the slot must be the Mahoraga Wheel");
+        helper.assertTrue(read != null && read.getItem() == ModItems.MAHORAGA_WHEEL.get(), Component.literal("the stack in the slot must be the Mahoraga Wheel"));
         WheelData wd = read == null ? null : read.get(ModDataComponents.WHEEL_DATA);
-        helper.assertTrue(wd != null, "the equipped wheel must carry its wheel_data component");
-        helper.assertTrue(wd != null && wd.levels().getOrDefault(concept, 0) == 3,
-                "the level written to wheel_data must be readable back off the equipped stack");
+        helper.assertTrue(wd != null, Component.literal("the equipped wheel must carry its wheel_data component"));
+        helper.assertTrue(wd != null && wd.levels().getOrDefault(concept, 0) == 3, Component.literal("the level written to wheel_data must be readable back off the equipped stack"));
         helper.succeed();
     }
 
@@ -100,7 +91,7 @@ public class MobWearerTests {
         PlayerAdaption data = AdaptionEvents.data(mob);
 
         AdaptionEvents.tickWearer(mob, data, true);
-        helper.assertTrue(Wearers.isWearer(mob), "test setup: the mob must be wearing first");
+        helper.assertTrue(Wearers.isWearer(mob), Component.literal("test setup: the mob must be wearing first"));
 
         unequip(helper, mob);
 
@@ -113,11 +104,9 @@ public class MobWearerTests {
         } catch (RuntimeException e) {
             thrown = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
-        helper.assertTrue(thrown == null, "unequipping a mob's wheel threw: " + thrown);
-        helper.assertFalse(Wearers.isWearer(mob),
-                "after setEquippedCurio(wheel, 0, EMPTY) the mob must stop being a wearer");
-        helper.assertFalse(AdaptionEvents.isWearingWheel((LivingEntity) mob),
-                "AdaptionEvents must also report the mob as no longer wearing");
+        helper.assertTrue(thrown == null, Component.literal("unequipping a mob's wheel threw: " + thrown));
+        helper.assertFalse(Wearers.isWearer(mob), Component.literal("after setEquippedCurio(wheel, 0, EMPTY) the mob must stop being a wearer"));
+        helper.assertFalse(AdaptionEvents.isWearingWheel((LivingEntity) mob), Component.literal("AdaptionEvents must also report the mob as no longer wearing"));
         helper.succeed();
     }
 
@@ -132,8 +121,7 @@ public class MobWearerTests {
         // The mob's own tick loads wheel_data into its attachment through the public tick path.
         PlayerAdaption data = AdaptionEvents.data(wearer);
         AdaptionEvents.tickWearer(wearer, data, true);
-        helper.assertTrue(data.levelOrZero(concept) == 4,
-                "the mob must have loaded the explosion level from the wheel before the hit");
+        helper.assertTrue(data.levelOrZero(concept) == 4, Component.literal("the mob must have loaded the explosion level from the wheel before the hit"));
 
         float wearerMax = wearer.getMaxHealth();
         float controlMax = control.getMaxHealth();
@@ -147,12 +135,10 @@ public class MobWearerTests {
         float wearerLost = wearerMax - wearer.getHealth();
         float controlLost = controlMax - control.getHealth();
 
-        helper.assertTrue(controlLost == raw,
-                "the control mob without a wheel must take the full direct health change, got "
-                        + controlLost);
-        helper.assertTrue(wearerLost > 0f && wearerLost < controlLost,
-                "a mob wearing a wheel with an adapted explosion level must take reduced damage: "
-                        + wearerLost + " vs " + controlLost);
+        helper.assertTrue(controlLost == raw, Component.literal("the control mob without a wheel must take the full direct health change, got "
+                        + controlLost));
+        helper.assertTrue(wearerLost > 0f && wearerLost < controlLost, Component.literal("a mob wearing a wheel with an adapted explosion level must take reduced damage: "
+                        + wearerLost + " vs " + controlLost));
         helper.succeed();
     }
 
@@ -165,8 +151,7 @@ public class MobWearerTests {
         String taskConcept = Concepts.type(AdaptionCategory.MOB);
         PlayerAdaption data = AdaptionEvents.data(mob);
         AdaptionEvents.startTask(mob, data, taskConcept, 200);
-        helper.assertTrue(data.tasks.size() == 1,
-                "the public startTask API must begin an analysis on the mob's attachment");
+        helper.assertTrue(data.tasks.size() == 1, Component.literal("the public startTask API must begin an analysis on the mob's attachment"));
 
         // A level earned in the attachment while the wheel is on must travel with the wheel too.
         String otherConcept = Concepts.type(AdaptionCategory.PROJECTILE);
@@ -176,22 +161,17 @@ public class MobWearerTests {
         // The 1 Hz save path, exposed publicly.
         AdaptionEvents.saveToStack(wheel, data);
         WheelData saved = wheel.get(ModDataComponents.WHEEL_DATA);
-        helper.assertTrue(saved != null && saved.tasks().size() == 1,
-                "a running analysis must be written to the wheel the mob wears");
-        helper.assertTrue(saved != null && saved.tasks().get(0).concept.equals(taskConcept),
-                "the analysis written to the wheel must be the one that was started");
-        helper.assertTrue(saved != null && saved.levels().getOrDefault(otherConcept, 0) == 6,
-                "the wheel must also carry the levels the mob earned");
+        helper.assertTrue(saved != null && saved.tasks().size() == 1, Component.literal("a running analysis must be written to the wheel the mob wears"));
+        helper.assertTrue(saved != null && saved.tasks().get(0).concept.equals(taskConcept), Component.literal("the analysis written to the wheel must be the one that was started"));
+        helper.assertTrue(saved != null && saved.levels().getOrDefault(otherConcept, 0) == 6, Component.literal("the wheel must also carry the levels the mob earned"));
 
         // What a re-equip does: the in-memory task list is gone and a level gained meanwhile wins.
         data.tasks.clear();
         data.levels.put(otherConcept, 8);
         saved.loadInto(data);
 
-        helper.assertTrue(data.tasks.size() == 1 && data.tasks.get(0).concept.equals(taskConcept),
-                "the saved analysis must come back when the wheel is equipped again");
-        helper.assertTrue(data.level(otherConcept) == 8,
-                "the merge must keep the higher level, never walk it backwards");
+        helper.assertTrue(data.tasks.size() == 1 && data.tasks.get(0).concept.equals(taskConcept), Component.literal("the saved analysis must come back when the wheel is equipped again"));
+        helper.assertTrue(data.level(otherConcept) == 8, Component.literal("the merge must keep the higher level, never walk it backwards"));
         helper.succeed();
     }
 
@@ -209,11 +189,9 @@ public class MobWearerTests {
         saved.loadInto(data);
         saved.loadInto(data);
 
-        helper.assertTrue(data.tasks.size() == 1,
-                "loading the same wheel twice must not start the same analysis twice, got "
-                        + data.tasks.size());
-        helper.assertTrue(data.tasks.get(0).timer == 120,
-                "the saved timer must survive the merge unchanged");
+        helper.assertTrue(data.tasks.size() == 1, Component.literal("loading the same wheel twice must not start the same analysis twice, got "
+                        + data.tasks.size()));
+        helper.assertTrue(data.tasks.get(0).timer == 120, Component.literal("the saved timer must survive the merge unchanged"));
         helper.succeed();
     }
 
@@ -225,16 +203,14 @@ public class MobWearerTests {
 
         AdaptionEvents.tickWearer(mob, AdaptionEvents.data(mob), true);
         PlayerAdaption data = AdaptionEvents.data(mob);
-        helper.assertTrue(data.level(concept) == 7,
-                "a wheel loaded with level 8 must be capped to 7 on an untamed mob, got "
-                        + data.level(concept));
+        helper.assertTrue(data.level(concept) == 7, Component.literal("a wheel loaded with level 8 must be capped to 7 on an untamed mob, got "
+                        + data.level(concept)));
 
         for (int i = 0; i < 3; i++) {
             AdaptionEvents.grantConceptLevel(mob, data, concept);
         }
-        helper.assertTrue(data.level(concept) == 7,
-                "further grants must never push a wild mob past the level-7 cap, got "
-                        + data.level(concept));
+        helper.assertTrue(data.level(concept) == 7, Component.literal("further grants must never push a wild mob past the level-7 cap, got "
+                        + data.level(concept)));
         helper.succeed();
     }
 
@@ -246,8 +222,7 @@ public class MobWearerTests {
 
         AdaptionEvents.handleDirectHealthReduction(mob, 0f);
 
-        helper.assertTrue(mob.getHealth() <= 0f,
-                "Adversity is a player mechanic: a wheel-wearing mob must be able to die");
+        helper.assertTrue(mob.getHealth() <= 0f, Component.literal("Adversity is a player mechanic: a wheel-wearing mob must be able to die"));
         helper.succeed();
     }
 
@@ -276,15 +251,13 @@ public class MobWearerTests {
 
     private static void equip(GameTestHelper helper, LivingEntity mob, ItemStack wheel) {
         var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
-                "test setup: the mob must have the dedicated Curios wheel slot");
+        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(), Component.literal("test setup: the mob must have the dedicated Curios wheel slot"));
         inv.get().setEquippedCurio(SLOT, 0, wheel);
     }
 
     private static void unequip(GameTestHelper helper, LivingEntity mob) {
         var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
-                "test setup: the mob must have the dedicated Curios wheel slot");
+        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(), Component.literal("test setup: the mob must have the dedicated Curios wheel slot"));
         inv.get().setEquippedCurio(SLOT, 0, ItemStack.EMPTY);
     }
 }

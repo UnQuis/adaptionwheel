@@ -1,25 +1,25 @@
 package ru.adaptionwheel.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import ru.adaptionwheel.compat.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.renderer.ShaderInstance;
+import ru.adaptionwheel.compat.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import ru.adaptionwheel.AdaptionWheel;
 
-import java.io.IOException;
 
 /**
  * Draws the cursed slash as a real swept volume rather than a camera-facing quad.
@@ -61,21 +61,13 @@ public final class SlashShaderFX {
      * The halo is the marginal part at 1.3x, which is why the ink is what carries the silhouette.
      */
     private static void bladeBlend() {
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
     }
 
     @SubscribeEvent
-    public static void onRegisterShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), SHADER, DefaultVertexFormat.POSITION_TEX),
-                    instance -> shader = instance);
-        } catch (IOException e) {
-            LOGGER.error("[{}] Could not load the slash shader; slashes will not draw",
-                    AdaptionWheel.MODID, e);
-        }
+    public static void onRegisterPipelines(RegisterRenderPipelinesEvent event) {
+        shader = new ShaderInstance(SHADER, DefaultVertexFormat.POSITION_TEX,
+                VertexFormat.Mode.TRIANGLES, true, false, true, true);
+        event.registerPipeline(shader.pipeline());
     }
 
     public static boolean ready() {
@@ -105,14 +97,11 @@ public final class SlashShaderFX {
 
         bladeBlend();
         if (depthTest) {
-            RenderSystem.enableDepthTest();
         } else {
             // Fast graphics renders water into the main target, where it writes depth. Keeping
             // the depth test on would let that water hide the very blade this deferred pass is
             // meant to reveal, so an underwater draw deliberately reads through it.
-            RenderSystem.disableDepthTest();
         }
-        RenderSystem.depthMask(false);
         // Culling is ON, which is the opposite of every other pass in this mod and is correct only
         // for this mesh. The tube is closed and its traversal emits outward-facing normals
         // consistently (measured: 280 of 280 non-degenerate triangles agree), so only the near wall
@@ -120,7 +109,6 @@ public final class SlashShaderFX {
         // 0.6-authored aura lands at 0.84, which reads as a denser, flatter blade. The degenerate
         // rings at the two tips cannot defeat this: a zero-area triangle is culled whatever its
         // winding.
-        RenderSystem.enableCull();
 
         try {
             active.safeGetUniform("SlashProj").set(viewProjection);
@@ -143,9 +131,6 @@ public final class SlashShaderFX {
             // `buildOrThrow` and the uniform lookups can all throw, so the restore cannot sit on
             // the success path either.
             active.clear();
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.disableBlend();
         }
     }
 }

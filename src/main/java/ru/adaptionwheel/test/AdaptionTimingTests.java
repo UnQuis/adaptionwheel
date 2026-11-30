@@ -1,9 +1,10 @@
 package ru.adaptionwheel.test;
+import net.minecraft.network.chat.Component;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.compat.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.compat.gametest.GameTestHolder;
+import ru.adaptionwheel.compat.gametest.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.AdaptionTimings;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -34,15 +35,13 @@ public class AdaptionTimingTests {
 
         int ticks = AdaptionTimings.ADVERSITY_TICKS;
         // 480 Terraria ticks at 60 tps is 8 seconds, so it must be 160 here.
-        helper.assertTrue(ticks == 160,
-                "the adversity countdown is " + ticks + " ticks = " + (ticks / 20.0)
+        helper.assertTrue(ticks == 160, Component.literal("the adversity countdown is " + ticks + " ticks = " + (ticks / 20.0)
                         + "s. The original is 480 Terraria ticks, and its own HUD divides that by 60"
                         + " to render seconds, so it is 8s there and 160 ticks here. Got "
-                        + (ticks / 20.0) + "s, which is " + ((ticks / 20.0) / 8.0) + "x the original.");
+                        + (ticks / 20.0) + "s, which is " + ((ticks / 20.0) / 8.0) + "x the original."));
 
         // The property that actually broke: a duration long enough that its own consumers misbehave.
-        helper.assertTrue(ticks >= 20,
-                "the countdown must be long enough to be a fight, not a single tick");
+        helper.assertTrue(ticks >= 20, Component.literal("the countdown must be long enough to be a fight, not a single tick"));
         helper.succeed();
     }
 
@@ -59,16 +58,14 @@ public class AdaptionTimingTests {
         // every 20 ticks in both games, so a 40-tick window re-arms before it lapses and an Lv8
         // "capstone" silently becomes permanent immunity to that damage category -- which is how it
         // was reported. What has to hold is the property, not the original's number.
-        helper.assertTrue(lv8 < 20,
-                "the Lv8 i-frame window is " + lv8 + " ticks, which is not shorter than a melee"
+        helper.assertTrue(lv8 < 20, Component.literal("the Lv8 i-frame window is " + lv8 + " ticks, which is not shorter than a melee"
                         + " attack interval, so sustained melee can never make it lapse and the"
-                        + " capstone is permanent immunity rather than i-frames");
+                        + " capstone is permanent immunity rather than i-frames"));
 
         int reflect = ru.adaptionwheel.config.AdaptionConfig.EXISTENCE_REFLECT_IFRAMES_TICKS.get();
-        helper.assertTrue(reflect <= 2,
-                "reflected hits grant " + reflect + " ticks; the original grants max(immuneTime, 2),"
+        helper.assertTrue(reflect <= 2, Component.literal("reflected hits grant " + reflect + " ticks; the original grants max(immuneTime, 2),"
                         + " about 33ms, because reflection denies the boss its attack rather than"
-                        + " shielding the player");
+                        + " shielding the player"));
         helper.succeed();
     }
 
@@ -90,23 +87,20 @@ public class AdaptionTimingTests {
 
         // The value that was shipped, and therefore what an old config file actually contains.
         helper.assertTrue(AdaptionConfig.migrateLegacyLv8IFrames(AdaptionConfig.LEGACY_LV8_IFRAMES_TICKS)
-                        == AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS,
-                "a stored " + AdaptionConfig.LEGACY_LV8_IFRAMES_TICKS + " must migrate to "
+                        == AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS, Component.literal("a stored " + AdaptionConfig.LEGACY_LV8_IFRAMES_TICKS + " must migrate to "
                         + AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS + ", got "
-                        + AdaptionConfig.migrateLegacyLv8IFrames(AdaptionConfig.LEGACY_LV8_IFRAMES_TICKS));
+                        + AdaptionConfig.migrateLegacyLv8IFrames(AdaptionConfig.LEGACY_LV8_IFRAMES_TICKS)));
 
         // A fresh install reads the corrected default, not the legacy one.
-        helper.assertTrue(AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS == 10,
-                "the default is " + AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS + "; a fresh config would still be"
-                        + " granting a window that outlasts a melee interval");
+        helper.assertTrue(AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS == 10, Component.literal("the default is " + AdaptionConfig.DEFAULT_LV8_IFRAMES_TICKS + "; a fresh config would still be"
+                        + " granting a window that outlasts a melee interval"));
 
         // Everything else is a player choice and must survive untouched.
         int[] untouched = {0, 1, 5, 9, 11, 20, 39, 41, 60, 1200};
         for (int stored : untouched) {
-            helper.assertTrue(AdaptionConfig.migrateLegacyLv8IFrames(stored) == stored,
-                    "migrateLegacyLv8IFrames(" + stored + ") returned "
+            helper.assertTrue(AdaptionConfig.migrateLegacyLv8IFrames(stored) == stored, Component.literal("migrateLegacyLv8IFrames(" + stored + ") returned "
                             + AdaptionConfig.migrateLegacyLv8IFrames(stored) + "; only the old shipped default"
-                            + " may be rewritten, and 0 must keep meaning no i-frames at all");
+                            + " may be rewritten, and 0 must keep meaning no i-frames at all"));
         }
 
         // And the migration must be one-shot, or a player who deliberately asks for 40 loses it on
@@ -114,9 +108,8 @@ public class AdaptionTimingTests {
         // server fires the migration for real, which sets and saves the flag, so asserting "still
         // false" would only pass on a machine that had never run the mod -- and would then fail for
         // everyone else. The value is the migration's business, not an invariant.
-        helper.assertTrue(AdaptionConfig.LV8_IFRAMES_MIGRATION_DONE != null,
-                "without a stored flag the rewrite would repeat forever and take away a player's"
-                        + " deliberate choice");
+        helper.assertTrue(AdaptionConfig.LV8_IFRAMES_MIGRATION_DONE != null, Component.literal("without a stored flag the rewrite would repeat forever and take away a player's"
+                        + " deliberate choice"));
         helper.succeed();
     }
 }
