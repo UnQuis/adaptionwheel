@@ -23,7 +23,19 @@ import java.util.List;
 public class SwordOfExterminationItem extends SwordItem {
 
     public SwordOfExterminationItem(Tier tier, Properties properties) {
-        super(tier, properties);
+        super(tier, 12, -2.4f, properties);
+    }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            consumer.accept(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    return ru.adaptionwheel.client.SwordOfExterminationRenderer.get();
+                }
+            });
+        }
     }
 
     public static boolean isCursed(ItemStack stack) {
@@ -49,7 +61,7 @@ public class SwordOfExterminationItem extends SwordItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("adaptionwheel.sword.switch_hint").withStyle(ChatFormatting.GRAY));
         if (isCursed(stack)) {
             tooltip.add(Component.translatable("adaptionwheel.sword.cursed_info").withStyle(ChatFormatting.AQUA));

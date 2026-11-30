@@ -253,12 +253,12 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose,
                                float x, float y, float u, float v, int light, int overlay) {
-        consumer.addVertex(pose, x, y, 0.0F)
-                .setColor(255, 255, 255, 255)
-                .setUv(u, v)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(0.0F, 0.0F, 1.0F);
+        consumer.vertex(pose.pose(), x, y, 0.0F)
+                .color(255, 255, 255, 255)
+                .uv(u, v)
+                .overlayCoords(overlay)
+                .uv2(light)
+                .normal(0.0F, 0.0F, 1.0F);
     }
 
     /**
@@ -288,12 +288,12 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
 
             for (int corner = 0; corner < 4; corner++) {
                 int o = i + corner * ObjMesh.STRIDE;
-                consumer.addVertex(last, corners[o], corners[o + 1], corners[o + 2])
-                        .setColor(shade, shade, shade, 1.0F)
-                        .setUv(corners[o + 3], corners[o + 4])
-                        .setOverlay(overlay)
-                        .setLight(light)
-                        .setNormal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
+                consumer.vertex(last.pose(), corners[o], corners[o + 1], corners[o + 2])
+                        .color(shade, shade, shade, 1.0F)
+                        .uv(corners[o + 3], corners[o + 4])
+                        .overlayCoords(overlay)
+                        .uv2(light)
+                        .normal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
             }
         }
     }

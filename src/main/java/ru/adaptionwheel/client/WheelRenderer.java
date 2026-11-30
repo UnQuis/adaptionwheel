@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import ru.adaptionwheel.compat.RenderCompat;
+
 import ru.adaptionwheel.compat.StackData;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -561,7 +563,7 @@ public class WheelRenderer {
             shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
             shader.apply();
 
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
+            BufferBuilder buffer = RenderCompat.begin(VertexFormat.Mode.TRIANGLES,
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
             float[] corners = mesh.quadCorners();
             for (int i = 0; i < corners.length; i += ObjMesh.STRIDE * 4) {
@@ -581,13 +583,13 @@ public class WheelRenderer {
                     // The vertex colour carries the orbital shell's material id; the dharma OBJ has
                     // no colours and reads white, so its old output is unchanged. The adaptation
                     // tint moved to WheelTint so it no longer overwrites that id.
-                    buffer.addVertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
-                            .setUv(corners[o + 3], corners[o + 4])
-                            .setColor(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
-                            .setNormal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
+                    buffer.vertex(IDENTITY, POS_SCRATCH.x, POS_SCRATCH.y, POS_SCRATCH.z)
+                            .uv(corners[o + 3], corners[o + 4])
+                            .color(corners[o + 8], corners[o + 9], corners[o + 10], alpha)
+                            .normal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
                 }
             }
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.draw(buffer.end());
         } finally {
             shader.clear();
             RenderSystem.enableCull();
@@ -753,12 +755,12 @@ public class WheelRenderer {
                 float cg = Math.min(1.0f, baseG + spec * specG + rim * RIM_G);
                 float cb = Math.min(1.0f, baseB + spec * specB + rim * RIM_B);
 
-                consumer.addVertex(pose, corners[o], corners[o + 1], corners[o + 2])
-                        .setColor(cr, cg, cb, alpha)
-                        .setUv(corners[o + 3], corners[o + 4])
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
+                consumer.vertex(pose.pose(), corners[o], corners[o + 1], corners[o + 2])
+                        .color(cr, cg, cb, alpha)
+                        .uv(corners[o + 3], corners[o + 4])
+                        .overlayCoords(OverlayTexture.NO_OVERLAY)
+                        .uv2(packedLight)
+                        .normal(NORMAL_SCRATCH.x(), NORMAL_SCRATCH.y(), NORMAL_SCRATCH.z());
             }
         }
     }
@@ -766,8 +768,10 @@ public class WheelRenderer {
     private static void drawFallback(PoseStack poseStack, MultiBufferSource buffers, int tint, int packedLight) {
         ModelPart rootPart = DharmaChakraModel.getBakedRoot();
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(DharmaChakraModel.TEXTURE));
+        int a = TINT_ALPHA;
+        int r = (tint >> 16) & 0xFF, g = (tint >> 8) & 0xFF, b = tint & 0xFF;
         rootPart.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                tintWithAlpha(tint, TINT_ALPHA));
+                r / 255f, g / 255f, b / 255f, a / 255f);
     }
 
     /**
@@ -817,7 +821,7 @@ public class WheelRenderer {
      * everyone else on screen — no client-only mirror that could disagree with a trade or the anvil.
      */
     private static ItemStack equippedWheel(LivingEntity entity) {
-        var handler = CuriosApi.getCuriosInventory(entity)
+        var handler = CuriosApi.getCuriosInventory(entity).resolve()
                 .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
                 .orElse(null);
         if (handler == null) {

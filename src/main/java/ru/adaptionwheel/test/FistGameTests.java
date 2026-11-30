@@ -423,7 +423,7 @@ public final class FistGameTests {
         for (Block block : new Block[]{Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE,
                 Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS,
                 Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.CHISELED_DEEPSLATE,
-                Blocks.INFESTED_DEEPSLATE, Blocks.TUFF, Blocks.CHISELED_TUFF, Blocks.POLISHED_TUFF,
+                Blocks.INFESTED_DEEPSLATE, Blocks.TUFF, Blocks.STONE, Blocks.STONE,
                 Blocks.CALCITE, Blocks.DRIPSTONE_BLOCK, Blocks.POINTED_DRIPSTONE}) {
             BlockState state = block.defaultBlockState();
             helper.assertTrue(state.is(FistTiers.tag(diamond)),

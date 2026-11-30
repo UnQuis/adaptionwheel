@@ -44,9 +44,9 @@ public class WheelLoadTests {
         WheelData saved = WheelData.fromPlayer(populated());
         // Exactly what happens when the world loads a wheel from disk.
         var encoded = WheelData.CODEC.encodeStart(NbtOps.INSTANCE, saved)
-                .getOrThrow(msg -> new IllegalStateException(msg));
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         WheelData decoded = WheelData.CODEC.parse(NbtOps.INSTANCE, encoded)
-                .getOrThrow(msg -> new IllegalStateException(msg));
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         PlayerAdaption data = mutable();
         String thrown = null;
@@ -165,9 +165,9 @@ public class WheelLoadTests {
 
         // The round trip the item actually makes, through the codec.
         var encoded = WheelData.CODEC.encodeStart(NbtOps.INSTANCE, wd)
-                .getOrThrow(msg -> new IllegalStateException(msg));
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         WheelData decoded = WheelData.CODEC.parse(NbtOps.INSTANCE, encoded)
-                .getOrThrow(msg -> new IllegalStateException(msg));
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         // What the equip transition does: clear, then merge the item back in.
         PlayerAdaption reloaded = mutable();

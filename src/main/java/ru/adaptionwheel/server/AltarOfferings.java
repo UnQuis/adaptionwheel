@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@net.neoforged.fml.common.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
+@net.neoforged.fml.common.Mod.EventBusSubscriber(modid = ru.adaptionwheel.AdaptionWheel.MODID)
 public final class AltarOfferings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("adaptionwheel/domain_altar");

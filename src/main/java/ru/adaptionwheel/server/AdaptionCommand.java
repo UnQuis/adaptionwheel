@@ -985,7 +985,7 @@ public final class AdaptionCommand {
                     + "Creative, spectator, dead, or explicitly invulnerable."), false);
         }
         String effects = target.getActiveEffects().stream()
-                .map(effect -> effect.getEffect().key().location() + " " + (effect.getAmplifier() + 1))
+                .map(effect -> net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect()).toString() + " " + (effect.getAmplifier() + 1))
                 .reduce((a, b) -> a + ", " + b).orElse("(none)");
         source.sendSuccess(() -> Component.literal("effects: " + effects), false);
 
@@ -1186,14 +1186,14 @@ public final class AdaptionCommand {
             return 0;
         }
         var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
+        if (!inv.isPresent() || inv.resolve().orElse(null).getStacksHandler("wheel").isEmpty()) {
             source.sendFailure(Component.literal("mobwheel equip: " + mob.getName().getString()
                     + " has no 'wheel' Curios slot"));
             return 0;
         }
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
         StackData.set(stack, ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
-        inv.get().setEquippedCurio("wheel", 0, stack);
+        inv.resolve().orElse(null).setEquippedCurio("wheel", 0, stack);
         source.sendSuccess(() -> Component.literal("Equipped an empty Mahoraga Wheel on "
                 + mob.getName().getString()), false);
         return 1;
@@ -1207,12 +1207,12 @@ public final class AdaptionCommand {
             return 0;
         }
         var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
+        if (!inv.isPresent() || inv.resolve().orElse(null).getStacksHandler("wheel").isEmpty()) {
             source.sendFailure(Component.literal("mobwheel unequip: " + mob.getName().getString()
                     + " has no 'wheel' Curios slot"));
             return 0;
         }
-        inv.get().setEquippedCurio("wheel", 0, ItemStack.EMPTY);
+        inv.resolve().orElse(null).setEquippedCurio("wheel", 0, ItemStack.EMPTY);
         source.sendSuccess(() -> Component.literal("Removed the Mahoraga Wheel from "
                 + mob.getName().getString()), false);
         return 1;

@@ -69,7 +69,7 @@ public final class DomainTriggers {
         }
 
         if (!(event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker)
-                || !attacker.getWeaponItem().is(ItemTags.AXES)) {
+                || !attacker.getMainHandItem().is(ItemTags.AXES)) {
             return;
         }
         AdaptionEvents.startTask(player, AdaptionEvents.dataOf(player), Concepts.COMBAT_SHIELD_LOCK,

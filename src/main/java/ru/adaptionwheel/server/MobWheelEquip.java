@@ -77,7 +77,7 @@ public final class MobWheelEquip {
      * wheel would destroy its data with no way to recover it.
      */
     public static boolean equip(ServerPlayer player, LivingEntity mob, ItemStack held) {
-        var handler = CuriosApi.getCuriosInventory(mob)
+        var handler = CuriosApi.getCuriosInventory(mob).resolve()
                 .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
                 .orElse(null);
         if (handler == null) {
@@ -107,7 +107,7 @@ public final class MobWheelEquip {
 
     /** Shift + right click with an empty hand takes the wheel back, saving its data first. */
     public static boolean unequip(ServerPlayer player, LivingEntity mob) {
-        var handler = CuriosApi.getCuriosInventory(mob)
+        var handler = CuriosApi.getCuriosInventory(mob).resolve()
                 .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
                 .orElse(null);
         ItemStack worn = handler == null ? null : handler.getStacks().getStackInSlot(0);

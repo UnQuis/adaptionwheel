@@ -17,13 +17,13 @@ import ru.adaptionwheel.AdaptionWheel;
  * packet carries the id and the length rather than an absolute time, because the two sides do not
  * share a clock.
  */
-public record AbilityCooldownPayload(String id, int ticks) implements CustomPacketPayload {
+public record AbilityCooldownPayload(String abilityId, int ticks) implements CustomPacketPayload {
 
     public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "ability_cooldown");
 
     public static final StreamCodec<FriendlyByteBuf, AbilityCooldownPayload> STREAM_CODEC =
             StreamCodec.composite(
-                    ByteBufCodecs.STRING_UTF8, AbilityCooldownPayload::id,
+                    ByteBufCodecs.STRING_UTF8, AbilityCooldownPayload::abilityId,
                     ByteBufCodecs.VAR_INT, AbilityCooldownPayload::ticks,
                     AbilityCooldownPayload::new);
     @Override
@@ -40,11 +40,11 @@ public record AbilityCooldownPayload(String id, int ticks) implements CustomPack
         return STREAM_CODEC.decode(buf);
     }
 
-    public static void send(ServerPlayer player, String id, int ticks) {
+    public static void send(ServerPlayer player, String abilityId, int ticks) {
         if (ticks <= 0) {
             return;
         }
-        AWNetwork.sendToPlayer(player, new AbilityCooldownPayload(id, ticks));
+        AWNetwork.sendToPlayer(player, new AbilityCooldownPayload(abilityId, ticks));
     }
 
     public static void apply(AbilityCooldownPayload payload) {

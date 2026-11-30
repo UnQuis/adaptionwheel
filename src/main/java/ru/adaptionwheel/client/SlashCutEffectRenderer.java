@@ -28,7 +28,7 @@ public final class SlashCutEffectRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
-        Metades.desenhar(event.getPoseStack(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        Metades.desenhar(event.getPoseStack(), event.getPartialTick());
     }
 
     @SubscribeEvent

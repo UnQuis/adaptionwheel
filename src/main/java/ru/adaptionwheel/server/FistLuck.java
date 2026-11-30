@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import ru.adaptionwheel.compat.BlockDropsEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.FistTiers;
 import ru.adaptionwheel.config.AdaptionConfig;

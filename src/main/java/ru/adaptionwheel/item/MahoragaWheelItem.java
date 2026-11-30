@@ -39,7 +39,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
         if (entity == null) {
             return null;
         }
-        var handler = CuriosApi.getCuriosInventory(entity)
+        var handler = CuriosApi.getCuriosInventory(entity).resolve()
                 .flatMap(inv -> inv.getStacksHandler(WHEEL_SLOT))
                 .orElse(null);
         if (handler == null) {
@@ -64,7 +64,7 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip").withStyle(ChatFormatting.GOLD));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip2").withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(Component.translatable("item.adaptionwheel.mahoraga_wheel.tooltip3").withStyle(ChatFormatting.DARK_GRAY));

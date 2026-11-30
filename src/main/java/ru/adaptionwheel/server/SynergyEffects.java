@@ -70,7 +70,7 @@ public final class SynergyEffects {
         STRENGTH.remove(id);
         CHAINED.remove(id);
         LAST_ON_FIRE.remove(id);
-        player.getAttribute(NeoForgeMod.SWIM_SPEED).removeModifier(WALTZ_SWIM_SPEED);
+        player.getAttribute(NeoForgeMod.SWIM_SPEED.value()).removeModifier(java.util.UUID.nameUUIDFromBytes(WALTZ_SWIM_SPEED.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     public static void refresh(ServerPlayer player, PlayerAdaption data) {
@@ -137,7 +137,7 @@ public final class SynergyEffects {
             swim = (AdaptionConfig.AQUATIC_SWIM_SPEED_BONUS.get() + 1.5)
                     * strength(player, Synergies.DROWNED_WALTZ);
         }
-        applyStat(player.getAttribute(NeoForgeMod.SWIM_SPEED), WALTZ_SWIM_SPEED, swim);
+        applyStat(player.getAttribute(NeoForgeMod.SWIM_SPEED.value()), WALTZ_SWIM_SPEED, swim);
     }
 
     public static double impactRadius(ServerPlayer player, double configured) {
@@ -266,7 +266,7 @@ public final class SynergyEffects {
             }
             if (result == null) {
                 result = smelted;
-            } else if (!ItemStack.isSameItemSameComponents(result, smelted)) {
+            } else if (!ItemStack.isSameItem(result, smelted)) {
                 return;
             }
             total += smelted.getCount();
@@ -298,13 +298,14 @@ public final class SynergyEffects {
         if (attribute == null) {
             return;
         }
-        AttributeModifier existing = attribute.getModifier(id);
+        java.util.UUID uuid = java.util.UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AttributeModifier existing = attribute.getModifier(uuid);
         if (existing != null && existing.getAmount() == amount) {
             return;
         }
-        attribute.removeModifier(id);
+        attribute.removeModifier(uuid);
         if (amount != 0) {
-            attribute.addPermanentModifier(new AttributeModifier(id, amount,
+            attribute.addPermanentModifier(new AttributeModifier(uuid, id.toString(), amount,
                     AttributeModifier.Operation.ADDITION));
         }
     }

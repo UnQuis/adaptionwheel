@@ -49,19 +49,19 @@ public final class Resonance {
             }
         }
         if (amplifier <= 0) {
-            if (player.getEffect(ModEffects.RESONANCE) != null) {
-                player.removeEffect(ModEffects.RESONANCE);
+            if (player.getEffect(ModEffects.RESONANCE.get()) != null) {
+                player.removeEffect(ModEffects.RESONANCE.get());
             }
             return;
         }
-        boolean rungRose = player.getEffect(ModEffects.RESONANCE) == null
-                || player.getEffect(ModEffects.RESONANCE).getAmplifier() < amplifier;
-        MobEffectInstance current = player.getEffect(ModEffects.RESONANCE);
+        boolean rungRose = player.getEffect(ModEffects.RESONANCE.get()) == null
+                || player.getEffect(ModEffects.RESONANCE.get()).getAmplifier() < amplifier;
+        MobEffectInstance current = player.getEffect(ModEffects.RESONANCE.get());
         if (current != null && current.getAmplifier() >= amplifier
                 && current.getDuration() > 60) {
             return;
         }
-        player.addEffect(new MobEffectInstance(ModEffects.RESONANCE, 100, amplifier,
+        player.addEffect(new MobEffectInstance(ModEffects.RESONANCE.get(), 100, amplifier,
                 true, true, true));
         if (rungRose && AdaptionConfig.RESONANCE_PARTICLES.get()) {
 

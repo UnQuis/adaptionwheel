@@ -68,8 +68,8 @@ public record TradeSyncPayload(List<String> candidates, List<TradePrice> prices,
     }
 
     public static void apply(TradeSyncPayload payload) {
-        if (net.minecraft.client.Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer player
-                && player.containerMenu instanceof TradeMenu menu) {
+        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof TradeMenu menu) {
             menu.acceptSync(payload.candidates(), payload.prices(), payload.selectedIndex(),
                     payload.offeringAccepted());
         }

@@ -513,7 +513,8 @@ public class AdaptionEvents {
 
     @SubscribeEvent
     public static void onAttack(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) return;
         ServerPlayer player = Wearers.asPlayer(entity);
         if (player != null && SynergyEffects.tryAbsorbVoid(player, event.getSource())) {
             event.setCanceled(true);
@@ -536,7 +537,7 @@ public class AdaptionEvents {
         String adaptedBoss = adaptedExistenceTarget(data, source);
         if (adaptedBoss != null) {
             reflectAttack(entity, source.getDirectEntity() != null ? source.getDirectEntity() : source.getEntity(),
-                    event.getContainer().getAmount());
+                    event.getAmount());
             event.setCanceled(true);
             return;
         }
@@ -567,7 +568,7 @@ public class AdaptionEvents {
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity().level().isClientSide) return;
-        if (!(event.getEntity() instanceof LivingEntity living)) return;
+        LivingEntity living = event.getEntity();
         DamageSource source = event.getSource();
         float newDamage = event.getAmount();
 
@@ -1139,10 +1140,10 @@ public class AdaptionEvents {
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source)
                 .withLuck(player != null ? player.getLuck() : 0.0F);
         if (source.getEntity() instanceof LivingEntity killerEntity) {
-            builder.withOptionalParameter(LootContextParams.ATTACKING_ENTITY, killerEntity);
+            builder.withOptionalParameter(LootContextParams.KILLER_ENTITY, killerEntity);
         }
         if (source.getDirectEntity() instanceof LivingEntity directEntity) {
-            builder.withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, directEntity);
+            builder.withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, directEntity);
         }
         // LAST_DAMAGE_PLAYER and luck are player-only: a mob has no luck and no player identity.
         if (player != null) {
@@ -1163,8 +1164,8 @@ public class AdaptionEvents {
 
         boolean usedFallback = false;
         for (int i = 0; i < extraRolls; i++) {
-            java.util.List<ItemStack> lootRoll = serverLevel.getServer().reloadableRegistries()
-                    .getLootTable(dead.getLootTable()).getRandomItems(params);
+            java.util.List<ItemStack> lootRoll = serverLevel.getServer().registryAccess()
+                    .<net.minecraft.world.level.storage.loot.LootTable>registryOrThrow(net.minecraft.resources.ResourceKey.createRegistryKey(new net.minecraft.resources.ResourceLocation("loot_table"))).get(dead.getLootTable()).getRandomItems(params);
             if (lootRoll.isEmpty()) {
                 if (!usedFallback && !baseDrops.isEmpty()) {
                     for (ItemStack fallbackStack : baseDrops) {
@@ -1269,8 +1270,10 @@ public class AdaptionEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) return;
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!(event.player instanceof ServerPlayer player) || player.level().isClientSide) return;
         tickWearer(player, data(player), wearingWheel(player));
     }
 
@@ -1499,7 +1502,7 @@ public class AdaptionEvents {
 
         if (AdaptionConfig.ENABLE_DEBUFF.get() && !entity.getActiveEffects().isEmpty()) {
             for (MobEffectInstance effect : new ArrayList<>(entity.getActiveEffects())) {
-                MobEffect mobEffect = effect.getEffect().value();
+                MobEffect mobEffect = effect.getEffect();
                 if (mobEffect.isBeneficial()) continue;
                 String path = effectKey(effect);
                 String concept = Concepts.debuff(path);
@@ -1992,7 +1995,7 @@ public class AdaptionEvents {
                     1, Math.cos(ang) * 0.2, 0.05, Math.sin(ang) * 0.2, 0.02);
         }
         level.playSound(null, player.blockPosition(),
-                net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
                 SoundSource.PLAYERS, 0.7f, 0.6f);
     }
 
@@ -2066,7 +2069,7 @@ public class AdaptionEvents {
 
     private static boolean isStandingOnSlime(LivingEntity entity) {
         return entity.onGround()
-                && entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
+                && entity.level().getBlockState(entity.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
     }
 
     private static boolean isInCobweb(LivingEntity entity) {
@@ -2101,7 +2104,7 @@ public class AdaptionEvents {
     }
 
     private static String effectKey(MobEffectInstance effect) {
-        ResourceLocation key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
+        ResourceLocation key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());
         return key != null ? key.toString() : "minecraft:unknown";
     }
 
@@ -2657,14 +2660,14 @@ public class AdaptionEvents {
         LivingEntity entity = event.getEntity();
         if (!entity.level().isClientSide && isWearingWheel(entity)) {
             MobEffectInstance instance = event.getEffectInstance();
-            if (instance != null && !instance.getEffect().value().isBeneficial()) {
+            if (instance != null && !instance.getEffect().isBeneficial()) {
                 String concept = Concepts.debuff(effectKey(instance));
                 // active(), NOT isAdapted(): the panel switch sets `disabled`, and isAdapted only
                 // answers "do you have it", so the denial kept firing after the adaptation was
                 // switched off and the debuff could still never be received. isAdapted is still
                 // right for the altar, shedding and the panel itself, which must show what is owned.
                 if (data(entity).active(concept)) {
-                    event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+                    event.setResult(net.neoforged.bus.api.Event.Result.DENY);
                 }
             }
         }
@@ -2739,21 +2742,21 @@ public class AdaptionEvents {
         // — 4x vanilla swimming and well past a land sprint — which is what "insanely fast
         // underwater" was. These settle at ~3.2 (Liquid) and ~4.8 (Aquatic) at a maxed wheel.
         double swim = aquatic
-                ? Math.clamp(AdaptionConfig.AQUATIC_SWIM_SPEED_BONUS.get(), 0.0, 0.35)
+                ? net.minecraft.util.Mth.clamp(AdaptionConfig.AQUATIC_SWIM_SPEED_BONUS.get(), 0.0, 0.35)
                 : 0.0;
         double efficiency = aquatic ? 0.45 : liquid ? 0.22 : 0.0;
-        applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), SWIM_MODIFIER,
+        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value()), SWIM_MODIFIER,
                 efficiency, AttributeModifier.Operation.ADDITION);
-        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), LIQUID_SPEED_MODIFIER,
+        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value()), LIQUID_SPEED_MODIFIER,
                 swim, AttributeModifier.Operation.ADDITION);
         // The two names are kept as one modifier each for config compatibility, but only one of
         // them is ever non-zero now; the old saved modifiers are removed by the amount check.
-        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED), AQUATIC_SWIM_SPEED_MODIFIER,
+        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value()), AQUATIC_SWIM_SPEED_MODIFIER,
                 0.0, AttributeModifier.Operation.ADDITION);
-        applyStat(entity.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), AQUATIC_SWIM_EFFICIENCY_MODIFIER,
+        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value()), AQUATIC_SWIM_EFFICIENCY_MODIFIER,
                 0.0, AttributeModifier.Operation.ADDITION);
 
-        applyStat(entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED), SUBMERGED_MINING_MODIFIER,
+        applyStat(entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value()), SUBMERGED_MINING_MODIFIER,
                 liquid ? 0.8 : 0.0, AttributeModifier.Operation.ADDITION);
     }
 
@@ -2762,13 +2765,14 @@ public class AdaptionEvents {
         if (attribute == null) {
             return;
         }
-        AttributeModifier existing = attribute.getModifier(id);
-        if (existing != null && existing.getAmount() == amount && existing.operation() == operation) {
+        java.util.UUID uuid = java.util.UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        AttributeModifier existing = attribute.getModifier(uuid);
+        if (existing != null && existing.getAmount() == amount && existing.getOperation() == operation) {
             return;
         }
-        attribute.removeModifier(id);
+        attribute.removeModifier(uuid);
         if (amount != 0) {
-            attribute.addPermanentModifier(new AttributeModifier(id, amount, operation));
+            attribute.addPermanentModifier(new AttributeModifier(uuid, id.toString(), amount, operation));
         }
     }
 
@@ -2790,7 +2794,7 @@ public class AdaptionEvents {
             StackData.set(output, ModDataComponents.WHEEL_SKIN, skin);
         }
         event.setOutput(output);
-        event.setCost(WHEEL_GOLD_COST);
+        event.setCost((int) WHEEL_GOLD_COST);
         event.setMaterialCost(1);
     }
 

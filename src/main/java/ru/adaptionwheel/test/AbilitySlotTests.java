@@ -36,9 +36,9 @@ public class AbilitySlotTests {
         data.selectAbility(DiveAbility.ID);
 
         var encoded = PlayerAdaption.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data)
-                .getOrThrow();
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
         PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded)
-                .getOrThrow();
+                .getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         helper.assertTrue(DiveAbility.ID.equals(reloaded.selectedAbility()),
                 "the chosen ability was lost on a save/load: the HUD would fall back to a different"

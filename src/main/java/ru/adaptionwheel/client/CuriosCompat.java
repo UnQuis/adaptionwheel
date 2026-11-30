@@ -7,8 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
-import top.theillusivec4.curios.api.client.ICuriosScreen;
+import ru.adaptionwheel.network.AWNetwork;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -64,7 +63,7 @@ public final class CuriosCompat {
 
     /** True for Curios' own inventory screen, which draws its slots to the left of its panel. */
     public static boolean isCurioScreen(Screen screen) {
-        return screen instanceof ICuriosScreen;
+        return screen != null && screen.getClass().getName().startsWith("top.theillusivec4.curios");
     }
 
     /**
@@ -166,7 +165,7 @@ public final class CuriosCompat {
                 player.containerMenu.setCarried(carried);
                 return;
             }
-            PacketDistributor.sendToServer(payload);
+            AWNetwork.sendToServer(payload);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[aw-cache] could not open the curio screen: {}", e.toString());
             player.containerMenu.setCarried(carried);

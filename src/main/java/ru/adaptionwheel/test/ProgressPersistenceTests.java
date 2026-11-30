@@ -37,8 +37,8 @@ public class ProgressPersistenceTests {
         data.progress.put(Extras.miningKey(4), 20);
         data.progress.put(Extras.punchingKey(2), 3);
 
-        var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
-        PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
+        PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         helper.assertTrue(reloaded.progress.getOrDefault(Extras.miningKey(4), -1) == 20,
                 "the mining fist's block count did not survive a save/load: "
@@ -60,8 +60,8 @@ public class ProgressPersistenceTests {
         PlayerAdaption data = empty();
         data.instabreak = true;
 
-        var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
-        PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        var encoded = PlayerAdaption.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
+        PlayerAdaption reloaded = PlayerAdaption.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow(false, msg -> { throw new IllegalStateException(msg); });
 
         helper.assertTrue(reloaded.instabreak,
                 "the Instabreak stance was lost on a save/load round trip, which is exactly the"

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import ru.adaptionwheel.compat.BlockDropsEvent;
 import ru.adaptionwheel.AdaptionWheel;
 
 @Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
@@ -20,7 +20,7 @@ public final class SynergyHooks {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) {
             return;
         }
-        if (!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer player)) {
+        if (!(event.getNewTarget() instanceof ServerPlayer player)) {
             return;
         }
         if (SynergyEffects.refuseTarget(player, mob)) {

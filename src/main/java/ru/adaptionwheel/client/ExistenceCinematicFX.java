@@ -324,12 +324,12 @@ public final class ExistenceCinematicFX {
 
     private static void vertex(VertexConsumer consumer, PoseStack poseStack,
                                float x, float y, float u, float v, int argb) {
-        consumer.addVertex(poseStack.last(), x, y, 0f)
-                .setColor(argb)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(0f, 0f, 1f);
+        consumer.vertex(poseStack.last().pose(), x, y, 0f)
+                .color(argb)
+                .uv(u, v)
+                .overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(LightTexture.FULL_BRIGHT)
+                .normal(0f, 0f, 1f);
     }
 
     @SubscribeEvent

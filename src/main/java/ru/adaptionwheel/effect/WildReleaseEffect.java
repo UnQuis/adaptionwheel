@@ -24,13 +24,13 @@ public class WildReleaseEffect extends MobEffect {
                 0.15, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.ARMOR, id("armor"),
                 6.0, AttributeModifier.Operation.ADDITION);
-        addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, id("break"),
+        addAttributeModifier(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED.value(), id("break"),
                 0.30, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.MAX_HEALTH, id("health"),
                 2.0, AttributeModifier.Operation.ADDITION);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return new ResourceLocation(AdaptionWheel.MODID, "wild_release_" + suffix);
+    private static String id(String suffix) {
+        return AdaptionWheel.MODID + ".wild_release_" + suffix;
     }
 }

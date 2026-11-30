@@ -2,7 +2,6 @@ package ru.adaptionwheel.item;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -27,7 +26,6 @@ public final class ModItems {
                     .stacksTo(1)
                     .rarity(Rarity.EPIC)
                     .fireResistant()
-                    .attributes(SwordItem.createAttributes(Tiers.NETHERITE, 12, -2.4f))
                     .durability(0));
 
     private ModItems() {

@@ -16,12 +16,12 @@ import ru.adaptionwheel.server.AbilityDispatch;
  * for it, then writes the choice into the attachment and syncs it back. The client also updates its
  * local selection optimistically so the highlight moves on the same frame.
  */
-public record SelectAbilityPayload(String id) implements CustomPacketPayload {
+public record SelectAbilityPayload(String abilityId) implements CustomPacketPayload {
 
     public static final ResourceLocation ID = new ResourceLocation(AdaptionWheel.MODID, "select_ability");
 
     public static final StreamCodec<FriendlyByteBuf, SelectAbilityPayload> STREAM_CODEC = StreamCodec.of(
-            (buf, payload) -> buf.writeUtf(payload.id() == null ? "" : payload.id()),
+            (buf, payload) -> buf.writeUtf(payload.abilityId() == null ? "" : payload.abilityId()),
             buf -> new SelectAbilityPayload(buf.readUtf()));
     @Override
     public void write(FriendlyByteBuf buf) {
@@ -42,6 +42,6 @@ public record SelectAbilityPayload(String id) implements CustomPacketPayload {
     }
 
     public static void handle(SelectAbilityPayload payload, ServerPlayer player) {
-        AbilityDispatch.select(player, payload.id());
+        AbilityDispatch.select(player, payload.abilityId());
     }
 }

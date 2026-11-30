@@ -53,7 +53,7 @@ public class MobWearerTests {
         var inv = CuriosApi.getCuriosInventory(mob);
         helper.assertTrue(inv.isPresent(),
                 "Curios must attach an inventory handler to a vanilla mob");
-        helper.assertTrue(inv.get().getStacksHandler(SLOT).isPresent(),
+        helper.assertTrue(inv.resolve().orElse(null).getStacksHandler(SLOT).isPresent(),
                 "the mobs.json entity assignment must give a Zombie the dedicated 'wheel' slot");
         helper.succeed();
     }
@@ -278,15 +278,15 @@ public class MobWearerTests {
 
     private static void equip(GameTestHelper helper, LivingEntity mob, ItemStack wheel) {
         var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
+        helper.assertTrue(inv.isPresent() && inv.resolve().orElse(null).getStacksHandler(SLOT).isPresent(),
                 "test setup: the mob must have the dedicated Curios wheel slot");
-        inv.get().setEquippedCurio(SLOT, 0, wheel);
+        inv.resolve().orElse(null).setEquippedCurio(SLOT, 0, wheel);
     }
 
     private static void unequip(GameTestHelper helper, LivingEntity mob) {
         var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
+        helper.assertTrue(inv.isPresent() && inv.resolve().orElse(null).getStacksHandler(SLOT).isPresent(),
                 "test setup: the mob must have the dedicated Curios wheel slot");
-        inv.get().setEquippedCurio(SLOT, 0, ItemStack.EMPTY);
+        inv.resolve().orElse(null).setEquippedCurio(SLOT, 0, ItemStack.EMPTY);
     }
 }

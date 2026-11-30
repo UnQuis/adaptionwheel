@@ -47,11 +47,17 @@ public record Extras(List<String> disabled, List<net.minecraft.world.item.ItemSt
         return "fist_punching_" + stage;
     }
 
+    // 1.20.2 has no lenient ItemStack codec; NBT round-trips air as an empty stack.
+    private static final Codec<net.minecraft.world.item.ItemStack> ITEM_STACK_CODEC =
+            net.minecraft.nbt.CompoundTag.CODEC.xmap(
+                    tag -> net.minecraft.world.item.ItemStack.of(tag),
+                    stack -> stack.save(new net.minecraft.nbt.CompoundTag()));
+
     public static final Codec<Extras> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.listOf().optionalFieldOf("disabled", List.of()).forGetter(Extras::disabled),
             // The cache is padded to a fixed grid with ItemStack.EMPTY; the strict codec rejects
             // air and made the whole attachment fail to save on every world exit.
-            net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("cache", List.of())
+            ITEM_STACK_CODEC.listOf().optionalFieldOf("cache", List.of())
                     .forGetter(Extras::cache),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("progress", Map.of())
                     .forGetter(Extras::progress),

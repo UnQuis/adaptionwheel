@@ -7,7 +7,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.ModEntities;
 import ru.adaptionwheel.item.ModItems;
@@ -29,16 +28,6 @@ public final class ModRenderers {
      * The sword is a 3D blade drawn by its own renderer, not a baked item model: its placement is
      * relative to the arm, which a display transform cannot express.
      */
-    @SubscribeEvent
-    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return SwordOfExterminationRenderer.get();
-            }
-        }, ModItems.SWORD_OF_EXTERMINATION.get());
-    }
-
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new SwordOfExterminationRenderer.MeshReloadListener());

@@ -181,6 +181,11 @@ public final class Concepts {
     }
 
     /** The concept key for a live effect holder, the form the runtime analysis mints. */
+    public static String debuff(MobEffect effect) {
+        ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect);
+        return debuff(key != null ? key.toString() : "minecraft:unknown");
+    }
+
     public static String debuff(Holder<MobEffect> effect) {
         return debuff(debuffId(effect));
     }

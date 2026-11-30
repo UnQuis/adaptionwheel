@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import ru.adaptionwheel.compat.RenderCompat;
+
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -399,12 +401,12 @@ public final class DimensionImpactFX {
                 mask != null ? (float) mask.height() : 1f);
         active.apply();
 
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(0f, 0f, 0f).setUv(0f, 0f);
-        buffer.addVertex((float) width, 0f, 0f).setUv(1f, 0f);
-        buffer.addVertex((float) width, (float) height, 0f).setUv(1f, 1f);
-        buffer.addVertex(0f, (float) height, 0f).setUv(0f, 1f);
-        BufferUploader.draw(buffer.buildOrThrow());
+        BufferBuilder buffer = RenderCompat.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        buffer.vertex(0f, 0f, 0f).uv(0f, 0f);
+        buffer.vertex((float) width, 0f, 0f).uv(1f, 0f);
+        buffer.vertex((float) width, (float) height, 0f).uv(1f, 1f);
+        buffer.vertex(0f, (float) height, 0f).uv(0f, 1f);
+        BufferUploader.draw(buffer.end());
 
         active.clear();
         RenderSystem.depthMask(true);

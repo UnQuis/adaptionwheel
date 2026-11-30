@@ -1,5 +1,7 @@
 package ru.adaptionwheel.server;
 
+import ru.adaptionwheel.network.AWNetwork;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -259,7 +261,7 @@ public final class TimeWarpAbility {
                         PendingHit pending = hit.getValue();
                         if (living.hurt(source.damageSources().playerAttack(source), pending.damage())) {
                             // Damage is authoritative; this only carries the impact sound to clients.
-                            PacketDistributor.sendToPlayersNear(state.level, null,
+                            AWNetwork.sendToPlayersNear(state.level, null,
                                     living.getX(), living.getY(), living.getZ(), 64.0,
                                     new TimeWarpHitPayload(owner, living.getId(),
                                             (float) living.getX(), (float) living.getY(), (float) living.getZ(),
@@ -290,14 +292,16 @@ public final class TimeWarpAbility {
         if (owner == null || explosion == null) {
             return;
         }
-        Vec3 centre = explosion.center();
+        net.minecraft.world.level.Explosion ex = explosion;
+        Vec3 centre = new Vec3(((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelX(), ((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelY(), ((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelZ());
         PENDING_EXPLOSIONS.computeIfAbsent(owner, key -> new ArrayList<>()).add(new PendingExplosion(
-                new Vec3(centre.x(), centre.y(), centre.z()), explosion.radius(),
+                new Vec3(centre.x(), centre.y(), centre.z()), ((ru.adaptionwheel.mixin.ExplosionAccess) (Object) explosion).adaptonwheelRadius(),
                 explosion.getDirectSourceEntity(),
                 explosion.interactsWithBlocks() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE));
     }
 
-    public static void onServerTick(TickEvent.ServerTickEvent.Pre event) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
         Set<Integer> swap = TICARAM_ANTES;
         TICARAM_ANTES = TICARAM;
         TICARAM = swap;
@@ -459,7 +463,8 @@ public final class TimeWarpAbility {
             return;
         }
         Explosion explosion = event.getExplosion();
-        Vec3 centre = explosion.center();
+        net.minecraft.world.level.Explosion ex = explosion;
+        Vec3 centre = new Vec3(((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelX(), ((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelY(), ((ru.adaptionwheel.mixin.ExplosionAccess) (Object) ex).adaptonwheelZ());
         for (State state : STATES.values()) {
             if (centre.distanceToSqr(new Vec3(state.centre.getX(), state.centre.getY(), state.centre.getZ()))
                     <= state.radius * state.radius) {

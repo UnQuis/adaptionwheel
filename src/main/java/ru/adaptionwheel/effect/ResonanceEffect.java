@@ -23,7 +23,7 @@ public class ResonanceEffect extends MobEffect {
                 1.0, AttributeModifier.Operation.ADDITION);
     }
 
-    private static ResourceLocation id(String suffix) {
-        return new ResourceLocation(AdaptionWheel.MODID, "resonance_" + suffix);
+    private static String id(String suffix) {
+        return AdaptionWheel.MODID + ".resonance_" + suffix;
     }
 }

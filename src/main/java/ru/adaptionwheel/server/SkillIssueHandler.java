@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import ru.adaptionwheel.compat.EntityTickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -35,8 +35,8 @@ public final class SkillIssueHandler {
     }
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)
+    public static void onEntityTick(EntityTickEvent event) {
+        if (!(event.player instanceof AbstractArrow arrow)
                 || !(arrow.level() instanceof ServerLevel level)
                 || arrow.tickCount > 400) {
             return;

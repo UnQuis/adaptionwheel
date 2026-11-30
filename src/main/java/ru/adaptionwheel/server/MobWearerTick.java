@@ -6,7 +6,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import ru.adaptionwheel.compat.EntityTickEvent;
 import net.neoforged.neoforge.event.TickEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.PlayerAdaption;
@@ -37,8 +37,9 @@ public final class MobWearerTick {
     private static boolean scanDueThisTick;
 
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+    public static void onEntityTick(EntityTickEvent event) {
+        LivingEntity entity = event.player instanceof LivingEntity le ? le : null;
+        if (entity == null || entity instanceof Player) {
             return;
         }
         if (entity.level().isClientSide) {
@@ -81,14 +82,16 @@ public final class MobWearerTick {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent.Post event) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         scanDueThisTick = false;
     }
 
     /** EntityTickEvent.Post never runs for an entity in an unloaded chunk; this hook does. */
     @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) return;
+        if (entity instanceof Player) {
             return;
         }
         if (event.getLevel().isClientSide()) {
@@ -102,7 +105,8 @@ public final class MobWearerTick {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity instanceof Player) {
+        LivingEntity entity = event.getEntity();
+        if (entity == null || entity instanceof Player) {
             return;
         }
         // Curios drops the actual stack object, so write the attachment's latest analyses back onto

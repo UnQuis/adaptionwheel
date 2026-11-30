@@ -59,9 +59,9 @@ public final class SlashWorldRenderer {
 
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = event.getPartialTick();
         Matrix4f viewProjection = new Matrix4f(event.getProjectionMatrix())
-                .mul(event.getModelViewMatrix());
+                .mul(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix());
 
         for (Entity entity : level.entitiesForRendering()) {
             if (entity instanceof CursedSlashProjectile slash) {

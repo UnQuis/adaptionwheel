@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import ru.adaptionwheel.compat.RenderCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -40,7 +42,7 @@ public final class AdversityOverlay {
 
         GuiGraphics graphics = event.getGuiGraphics();
         Font font = mc.font;
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = event.getPartialTick();
         float time = ClientAdaption.gameTime() + partialTick;
         float pulse = Mth.abs(Mth.sin(time * 0.2f));
         int screenW = graphics.guiWidth();
@@ -130,12 +132,12 @@ public final class AdversityOverlay {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, AdaptionHud.WHEEL_TEXTURE);
         Matrix4f matrix = pose.last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.addVertex(matrix, x, y, 0).setUv(0f, 0f).setColor(argb);
-        buffer.addVertex(matrix, x, y + size, 0).setUv(0f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y + size, 0).setUv(1f, 1f).setColor(argb);
-        buffer.addVertex(matrix, x + size, y, 0).setUv(1f, 0f).setColor(argb);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        BufferBuilder buffer = RenderCompat.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        buffer.vertex(matrix, x, y, 0).uv(0f, 0f).color(argb);
+        buffer.vertex(matrix, x, y + size, 0).uv(0f, 1f).color(argb);
+        buffer.vertex(matrix, x + size, y + size, 0).uv(1f, 1f).color(argb);
+        buffer.vertex(matrix, x + size, y, 0).uv(1f, 0f).color(argb);
+        BufferUploader.drawWithShader(buffer.end());
         RenderSystem.disableBlend();
     }
 

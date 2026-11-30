@@ -4,7 +4,6 @@ import com.mojang.serialization.DataResult;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -22,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber(modid = AdaptionWheel.MODID)
 public final class PlayerDataStore {
     private static final Map<UUID, PlayerAdaption> DATA = new ConcurrentHashMap<>();
-    private static final String KEY = "adaptionwheel:adaption";
 
     public static PlayerAdaption get(Entity entity) {
         return DATA.computeIfAbsent(entity.getUUID(), u -> new PlayerAdaption());
@@ -38,20 +36,30 @@ public final class PlayerDataStore {
 
     @SubscribeEvent
     public static void onSave(PlayerEvent.SaveToFile event) {
-        ServerPlayer player = event.getEntity();
-        PlayerAdaption data = DATA.get(player.getUUID());
+        java.util.UUID uuid = java.util.UUID.fromString(event.getPlayerUUID());
+        PlayerAdaption data = DATA.get(uuid);
         if (data == null) return;
         DataResult<Tag> encoded = PlayerAdaption.CODEC.encodeStart(NbtOps.INSTANCE, data);
-        encoded.result().ifPresent(tag -> event.getPlayerData().put(KEY, tag));
+        encoded.result().ifPresent(tag -> {
+            if (tag instanceof CompoundTag compound) {
+                try {
+                    net.minecraft.nbt.NbtIo.writeCompressed(compound, event.getPlayerFile("adaptionwheel.nbt"));
+                } catch (java.io.IOException ignored) {
+                }
+            }
+        });
     }
 
     @SubscribeEvent
     public static void onLoad(PlayerEvent.LoadFromFile event) {
-        ServerPlayer player = event.getEntity();
-        CompoundTag tag = event.getPlayerData();
-        if (tag == null || !tag.contains(KEY)) return;
-        PlayerAdaption.CODEC.parse(NbtOps.INSTANCE, tag.get(KEY)).result().ifPresent(
-                data -> DATA.put(player.getUUID(), data));
+        java.io.File file = event.getPlayerFile("adaptionwheel.nbt");
+        if (!file.exists()) return;
+        try {
+            CompoundTag tag = net.minecraft.nbt.NbtIo.readCompressed(file);
+            PlayerAdaption.CODEC.parse(NbtOps.INSTANCE, tag).result().ifPresent(
+                    data -> DATA.put(java.util.UUID.fromString(event.getPlayerUUID()), data));
+        } catch (java.io.IOException ignored) {
+        }
     }
 
     @SubscribeEvent

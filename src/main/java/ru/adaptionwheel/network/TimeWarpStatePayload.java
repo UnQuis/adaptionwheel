@@ -67,7 +67,7 @@ public record TimeWarpStatePayload(
         if (level == null) {
             return;
         }
-        PacketDistributor.sendToPlayersNear(level, null, centre.getX(), centre.getY(), centre.getZ(),
+        AWNetwork.sendToPlayersNear(level, null, centre.getX(), centre.getY(), centre.getZ(),
                 Math.max(64.0, radius), new TimeWarpStatePayload(owner, speed, clock, tick, centre, radius, active));
     }
 

@@ -25,8 +25,8 @@ public final class ClientCooldowns {
 
     public static void apply(AbilityCooldownPayload payload) {
         long duration = Math.max(0, payload.ticks()) * 50L;
-        DURATION.put(payload.id(), duration);
-        READY_AT.put(payload.id(), Util.getMillis() + duration);
+        DURATION.put(payload.abilityId(), duration);
+        READY_AT.put(payload.abilityId(), Util.getMillis() + duration);
     }
 
     public static boolean ready(String id) {

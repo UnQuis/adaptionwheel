@@ -1,5 +1,7 @@
 package ru.adaptionwheel.client;
 
+import ru.adaptionwheel.compat.RenderCompat;
+
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -130,13 +132,13 @@ public final class SlashShaderFX {
                     ((glow[0] & 0xFF) / 255f), ((glow[1] & 0xFF) / 255f), ((glow[2] & 0xFF) / 255f), glowAlpha);
             active.apply();
 
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
+            BufferBuilder buffer = RenderCompat.begin(VertexFormat.Mode.TRIANGLES,
                     DefaultVertexFormat.POSITION_TEX);
             // PoseStack rather than a bare Matrix4f because Pose, the thing addVertex(pose, ...)
             // wants, is package-private in blaze3d and cannot be constructed from here.
             SlashBladeMesh.build(buffer, poseStack.last(),
                     length, curveAmount, glowHalf, coreHalf, taperPower, age, seed);
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.draw(buffer.end());
         } finally {
             // This runs INSIDE the world pass, so nothing downstream re-establishes GL state for
             // us; leaving blending off would make every later quad in the frame composite wrongly.

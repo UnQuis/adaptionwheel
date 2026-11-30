@@ -59,7 +59,7 @@ public enum AdaptionCategory {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     public static AdaptionCategory match(DamageSource source) {
-        String registered = source.typeHolder().key().location();
+        String registered = source.typeHolder().unwrapKey().map(k -> k.location().toString()).orElse("minecraft:generic");
         AdaptionCategory cached = MATCH_CACHE.get(registered);
         if (cached != null) {
             return cached;

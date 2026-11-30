@@ -1345,7 +1345,7 @@ public final class AdaptationWheelScreen extends Screen {
         if (Minecraft.getInstance().player == null) {
             return null;
         }
-        var handler = CuriosApi.getCuriosInventory(Minecraft.getInstance().player)
+        var handler = CuriosApi.getCuriosInventory(Minecraft.getInstance().player).resolve()
                 .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
                 .orElse(null);
         if (handler == null) {

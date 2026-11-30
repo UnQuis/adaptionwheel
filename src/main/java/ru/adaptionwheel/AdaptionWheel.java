@@ -49,10 +49,9 @@ public class AdaptionWheel {
                     .build());
 
     public AdaptionWheel(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
-        modContainer.registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
+        net.neoforged.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AdaptionConfig.SERVER_SPEC);
+        net.neoforged.fml.ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, AdaptionConfig.CLIENT_SPEC);
         ru.adaptionwheel.network.AWNetwork.registerAll();
-        ru.adaptionwheel.advancement.AdaptationTrigger.TRIGGERS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ru.adaptionwheel.menu.ModMenus.register(modEventBus);
@@ -96,13 +95,13 @@ public class AdaptionWheel {
         }
 
         @SubscribeEvent
-        public static void onRegisterScreens(
-                net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-
-            event.register(ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE.get(),
-                    ru.adaptionwheel.TradeScreen::new);
-            event.register(ru.adaptionwheel.menu.ModMenus.CACHE.get(),
-                    ru.adaptionwheel.client.CacheScreen::new);
+        public static void onClientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(() -> {
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE.get(), ru.adaptionwheel.TradeScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        ru.adaptionwheel.menu.ModMenus.CACHE.get(), ru.adaptionwheel.client.CacheScreen::new);
+            });
         }
 
         @SubscribeEvent
