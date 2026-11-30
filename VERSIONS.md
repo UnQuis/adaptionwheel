@@ -17,6 +17,22 @@ Format:
 
 ## Unreleased
 
+### Port to Minecraft 1.21 (NeoForge 21.0.167, Java 21)
+
+- Branch `port/1.21` targets MC 1.21 / NeoForge 21.0; no Curios build was published for 21.0,
+  so the earliest published 9.x (9.2.0+1.21.1, whose MC range includes 1.21) is used.
+  Caveat: Curios 9.2.0 declares NeoForge 21.1.60+ in its own metadata; a build with that range
+  widened is required to actually run on 21.0 (9.6.1 additionally references a 21.1-only
+  EnchantedBlockLootEvent). The smoke test used a locally patched metadata-only copy.
+- NeoForge 21.0 has no automatic @SubscribeEvent bus routing; mod-bus subscribers
+  (RegisterMenuScreensEvent, RegisterShadersEvent, RegisterKeyMappingsEvent, renderer and
+  attribute registration, payload handlers) now declare bus = Bus.MOD explicitly. The wheel
+  renderer registration handlers moved into a nested MOD subscriber so its render/tick hooks
+  stay on the game bus.
+- ./gradlew build and a dedicated-server smoke test pass: the server boots, answers RCON and
+  shuts down cleanly. One pre-existing warning remains: adaptionwheel:disciple has no spawn
+  placement registration.
+
 Changes made after the 0.2.0 section was written; fold them into the next release.
 
 ### Added

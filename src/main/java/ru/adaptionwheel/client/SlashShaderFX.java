@@ -39,7 +39,7 @@ import java.io.IOException;
  * the caller hands in the frame's view-projection, because this draw is deferred out of the entity
  * pass. See {@link SlashWorldRenderer}.
  */
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class SlashShaderFX {
 
     private static final Logger LOGGER = LogUtils.getLogger();

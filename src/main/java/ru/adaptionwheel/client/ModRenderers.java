@@ -12,7 +12,7 @@ import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.entity.ModEntities;
 import ru.adaptionwheel.item.ModItems;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ModRenderers {
 
     private ModRenderers() {

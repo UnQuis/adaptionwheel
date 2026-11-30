@@ -220,26 +220,6 @@ public class WheelRenderer {
     /** One-shot, because a shader that failed to compile is otherwise silent. */
     private static boolean shaderMissingLogged;
 
-    @SubscribeEvent
-    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new WheelMeshReloadListener());
-    }
-
-    @SubscribeEvent
-    public static void registerShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
-                    instance -> wheelShader = instance);
-        } catch (IOException e) {
-            // A wheel drawn with the old lighting model is worse than a reflecting one and much
-            // better than none: the fallback below is what keeps a broken driver from deleting the
-            // wheel from the game entirely.
-            LOGGER.error("[{}] Could not compile the wheel metal shader {}; the wheel will use the "
-                    + "old per-vertex lighting", AdaptionWheel.MODID, WHEEL_SHADER, e);
-        }
-    }
-
     /**
      * Both caches are keyed by UUID and describe one session. A new world must not inherit the
      * previous one's adaptation count, or the first wheel seen would click round to a stale number
@@ -913,5 +893,29 @@ public class WheelRenderer {
         boolean wearing = MahoragaWheelItem.equippedWheel(entity) != null;
         WEARING_CACHE.put(entity.getUUID(), new long[]{now, wearing ? 1 : 0});
         return wearing;
+    }
+
+    // NeoForge 21.0 has no automatic bus routing: registration events must be on the mod bus,
+    // while the render/tick hooks above stay on the game bus.
+    @EventBusSubscriber(modid = AdaptionWheel.MODID,
+            value = net.neoforged.api.distmarker.Dist.CLIENT,
+            bus = EventBusSubscriber.Bus.MOD)
+    public static class Registration {
+        @SubscribeEvent
+        public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener(new WheelMeshReloadListener());
+        }
+
+        @SubscribeEvent
+        public static void registerShaders(RegisterShadersEvent event) {
+            try {
+                event.registerShader(
+                        new ShaderInstance(event.getResourceProvider(), WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
+                        instance -> wheelShader = instance);
+            } catch (IOException e) {
+                LOGGER.error("[{}] Could not compile the wheel metal shader {}; the wheel will use the "
+                        + "old per-vertex lighting", AdaptionWheel.MODID, WHEEL_SHADER, e);
+            }
+        }
     }
 }
