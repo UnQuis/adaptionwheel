@@ -569,12 +569,12 @@ public final class AdaptationWheelScreen extends Screen {
         if (texture == null || face == null) {
             return;
         }
-        graphics.pose().pushPose();
-        graphics.pose().translate(centerX - size / 2f, centerY - size / 2f, 0f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX - size / 2f, centerY - size / 2f);
         float scale = size / 16f;
-        graphics.pose().scale(scale, scale, 1f);
+        graphics.pose().scale(scale, scale);
         graphics.blit(texture, 0, 0, 0, 0, 16, 16, face.width(), face.height());
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     /**
@@ -1238,11 +1238,11 @@ public final class AdaptationWheelScreen extends Screen {
         int iconCY = mini ? y + 22 : y + 62;
 
         if (!mini) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(cx, iconCY + 32, 0);
-            graphics.pose().scale(1f, 0.20f, 1f);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(cx, iconCY + 32);
+            graphics.pose().scale(1f, 0.20f);
             WheelUi.fillCircle(graphics, 0, 0, 22, 0x66000000);
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
         WheelUi.fillCircle(graphics, cx, iconCY, iconR, WheelUi.tint(worn ? GOLD : MUTED));
         int size = mini ? 18 : 40;
@@ -1385,11 +1385,11 @@ public final class AdaptationWheelScreen extends Screen {
 
         int cx = x + w / 2;
         int cy = y + 62;
-        graphics.pose().pushPose();
-        graphics.pose().translate(cx, cy + 32, 0);
-        graphics.pose().scale(1f, 0.20f, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(cx, cy + 32);
+        graphics.pose().scale(1f, 0.20f);
         WheelUi.fillCircle(graphics, 0, 0, 22, 0x66000000);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
 
         WheelUi.fillCircle(graphics, cx, cy, 34, WheelUi.tint(GOLD));
         WheelUi.fillCircle(graphics, cx, cy, 32, 0xFF1B1B1E);
@@ -1794,11 +1794,11 @@ public final class AdaptationWheelScreen extends Screen {
             return;
         }
         int bob = (int) Math.round(Math.sin((Util.getMillis() - openedAt) / 700.0) * 2.0);
-        graphics.pose().pushPose();
-        graphics.pose().translate(floatCX, floatCY + 26, 0);
-        graphics.pose().scale(1f, 0.18f, 1f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(floatCX, floatCY + 26);
+        graphics.pose().scale(1f, 0.18f);
         WheelUi.fillCircle(graphics, 0, 0, 22, 0x66000000);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
         WheelUi.itemIcon(graphics, wheelIcon(), floatCX - 20, floatCY - 20 + bob, 40);
     }
 

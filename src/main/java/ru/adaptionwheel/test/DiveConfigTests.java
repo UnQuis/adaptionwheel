@@ -1,9 +1,9 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.config.AdaptionConfig;
 
@@ -24,7 +24,7 @@ public class DiveConfigTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theDiveFallsFasterThanGravity(GameTestHelper helper) {
         double speed = AdaptionConfig.DIVE_SPEED.get();
-        helper.assertTrue(speed > TERMINAL_VELOCITY,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, speed > TERMINAL_VELOCITY,
                 "a dive at " + speed + " blocks/tick is slower than terminal velocity ("
                         + TERMINAL_VELOCITY + "), so it would read as a normal fall");
         helper.succeed();
@@ -35,7 +35,7 @@ public class DiveConfigTests {
         double radius = AdaptionConfig.DIVE_RADIUS.get();
         int cap = AdaptionConfig.DIVE_MAX_BLOCKS.get();
         double volume = 4.0D / 3.0D * Math.PI * radius * radius * radius;
-        helper.assertTrue(cap >= volume,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, cap >= volume,
                 "a radius of " + radius + " needs " + (int) volume
                         + " blocks, but the cap is " + cap + ", so the crater would be truncated");
         helper.succeed();

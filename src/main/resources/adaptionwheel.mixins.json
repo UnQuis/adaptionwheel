@@ -13,7 +13,6 @@
     "BerryBushMixin",
     "BubbleColumnMixin",
     "LavaSwimMixin",
-    "ShieldDisableMixin",
     "AttackCooldownMixin",
     "LivingEntityTickerAccessor",
     "GuardianLaserMixin",

@@ -31,7 +31,7 @@ public record SelectAbilityPayload(String id) implements CustomPacketPayload {
     }
 
     public static void send(String id) {
-        PacketDistributor.sendToServer(new SelectAbilityPayload(id));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SelectAbilityPayload(id));
     }
 
     public static void handle(SelectAbilityPayload payload, ServerPlayer player) {

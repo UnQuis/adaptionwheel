@@ -48,10 +48,7 @@ public final class SlashWorldRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
+    public static void onRenderLevel(RenderLevelStageEvent.AfterEntities event) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !SlashShaderFX.ready()) {
             return;
@@ -60,7 +57,7 @@ public final class SlashWorldRenderer {
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Matrix4f viewProjection = new Matrix4f(event.getProjectionMatrix())
+        Matrix4f viewProjection = new Matrix4f()
                 .mul(event.getModelViewMatrix());
 
         for (Entity entity : level.entitiesForRendering()) {

@@ -111,7 +111,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
             Component why = menu.selectedConcept() == null
                     ? Component.translatable("adaptionwheel.gui.select_first")
                     : Component.translatable("adaptionwheel.gui.not_enough_levels");
-            g.renderTooltip(this.font, why, mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, why, mouseX, mouseY);
         }
     }
 

@@ -25,7 +25,7 @@ public record ToggleAdaptationPayload(String concept) implements CustomPacketPay
     }
 
     public static void send(String concept) {
-        PacketDistributor.sendToServer(new ToggleAdaptationPayload(concept));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new ToggleAdaptationPayload(concept));
     }
 
     public static void handle(ToggleAdaptationPayload payload, ServerPlayer player) {

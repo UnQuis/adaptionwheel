@@ -167,7 +167,7 @@ public final class SynergyEffects {
         if (active.contains(Synergies.GLACIERBLOOD.id())) {
             double power = strength(attacker, Synergies.GLACIERBLOOD);
             int amplifier = Math.min(4, (int) Math.round(power));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,
                     Math.max(20, (int) Math.round(20 * power)), amplifier, true, false));
         }
         if (active.contains(Synergies.STORMCALL.id())) {
@@ -181,7 +181,7 @@ public final class SynergyEffects {
         }
         // The guard is held for the rest of this server tick on purpose; the scheduled task clears
         // it next tick. The old `scheduled` flag was always true, so its finally block was dead.
-        attacker.server.execute(() -> CHAINED.remove(attacker.getUUID()));
+        attacker.getServer().execute(() -> CHAINED.remove(attacker.getUUID()));
         AABB box = attacker.getBoundingBox().inflate(6.0);
         List<LivingEntity> near = attacker.level().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != attacker && e != first && e.isAlive() && !e.isAlliedTo(attacker));
@@ -227,7 +227,7 @@ public final class SynergyEffects {
 
         GRAVEBLOOM_RETALIATION.set(true);
         try {
-            attacker.hurt(player.damageSources().playerAttack(player),
+            attacker.hurtOrSimulate(player.damageSources().playerAttack(player),
                     (float) (amount * 0.12 * strength(player, Synergies.GRAVEBLOOM)));
         } finally {
             // hurt() is synchronous and can throw from another damage listener; never leave

@@ -17,8 +17,8 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(Registries.BLOCK, AdaptionWheel.MODID);
 
-    public static final DeferredRegister<Item> BLOCK_ITEMS =
-            DeferredRegister.create(Registries.ITEM, AdaptionWheel.MODID);
+    public static final DeferredRegister.Items BLOCK_ITEMS =
+            DeferredRegister.createItems(AdaptionWheel.MODID);
 
     public static final DeferredHolder<Block, AdaptationBrazierBlock> ADAPTATION_BRAZIER =
             BLOCKS.register("adaptation_brazier", () -> new AdaptationBrazierBlock());
@@ -30,20 +30,20 @@ public final class ModBlocks {
             BLOCKS.register("resonance_altar", () -> new ResonanceAltarBlock());
 
     public static final DeferredHolder<Item, BlockItem> ADAPTATION_BRAZIER_ITEM =
-            BLOCK_ITEMS.register("adaptation_brazier", () -> new BlockItem(
-                    ADAPTATION_BRAZIER.get(), new Item.Properties()));
+            BLOCK_ITEMS.registerItem("adaptation_brazier", p -> new BlockItem(
+                    ADAPTATION_BRAZIER.get(), p), new Item.Properties());
     public static final DeferredHolder<Item, BlockItem> WHEEL_TOTEM_ITEM =
-            BLOCK_ITEMS.register("wheel_totem", () -> new BlockItem(
-                    WHEEL_TOTEM.get(), new Item.Properties()));
+            BLOCK_ITEMS.registerItem("wheel_totem", p -> new BlockItem(
+                    WHEEL_TOTEM.get(), p), new Item.Properties());
     public static final DeferredHolder<Item, BlockItem> RESONANCE_ALTAR_ITEM =
-            BLOCK_ITEMS.register("resonance_altar", () -> new BlockItem(
-                    RESONANCE_ALTAR.get(), new Item.Properties()));
+            BLOCK_ITEMS.registerItem("resonance_altar", p -> new BlockItem(
+                    RESONANCE_ALTAR.get(), p), new Item.Properties());
 
     private ModBlocks() {
     }
 
-    static BlockBehaviour.Properties base(MapColor colour, float strength, float resistance) {
-        return BlockBehaviour.Properties.of()
+    static BlockBehaviour.Properties base(net.minecraft.resources.ResourceKey<Block> id, MapColor colour, float strength, float resistance) {
+        return BlockBehaviour.Properties.of().setId(id)
                 .mapColor(colour)
                 .strength(strength)
                 .sound(SoundType.STONE)

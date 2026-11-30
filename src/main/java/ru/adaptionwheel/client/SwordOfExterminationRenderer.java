@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import ru.adaptionwheel.compat1218.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -148,7 +148,7 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
     private static final float AMBIENT = 0.50F;
 
     private SwordOfExterminationRenderer() {
-        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+        super();
     }
 
     /** Lazily built on the render thread, the first time an item is drawn. */

@@ -2,6 +2,8 @@ package ru.adaptionwheel.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -156,24 +158,19 @@ public class SpatialRiftProjectile extends Projectile {
     }
 
     @Override
-    public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(8.0);
-    }
-
-    @Override
     public boolean isAttackable() {
         return false;
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        entityData.set(ROLL, tag.getFloat("Roll"));
-        bladeHalfWidth = tag.getFloat("BladeHalfWidth");
+        entityData.set(ROLL, tag.getFloatOr("Roll", 0f));
+        bladeHalfWidth = tag.getFloatOr("BladeHalfWidth", 5f);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Roll", entityData.get(ROLL));
         tag.putFloat("BladeHalfWidth", bladeHalfWidth);

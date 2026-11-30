@@ -35,7 +35,7 @@ public record CacheClickPayload(int index, int button, boolean shift) implements
     }
 
     public static void send(int index, int button, boolean shift) {
-        PacketDistributor.sendToServer(new CacheClickPayload(index, button, shift));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new CacheClickPayload(index, button, shift));
     }
 
     public static void handle(CacheClickPayload payload, ServerPlayer player) {

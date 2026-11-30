@@ -166,7 +166,7 @@ public final class CuriosCompat {
                 player.containerMenu.setCarried(carried);
                 return;
             }
-            PacketDistributor.sendToServer(payload);
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("[aw-cache] could not open the curio screen: {}", e.toString());
             player.containerMenu.setCarried(carried);

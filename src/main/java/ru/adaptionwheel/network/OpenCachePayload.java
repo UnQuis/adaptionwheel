@@ -29,7 +29,7 @@ public record OpenCachePayload() implements CustomPacketPayload {
     }
 
     public static void send() {
-        PacketDistributor.sendToServer(INSTANCE);
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(INSTANCE);
     }
 
     public static void handle(OpenCachePayload payload, ServerPlayer player) {

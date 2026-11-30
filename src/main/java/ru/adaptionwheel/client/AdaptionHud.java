@@ -105,12 +105,11 @@ public class AdaptionHud {
         float dt = step();
         float now = nowSeconds();
 
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
         graphics.pose().translate(
                 25f * scale + AdaptionConfig.HUD_OFFSET_X.get(),
-                mc.getWindow().getGuiScaledHeight() * 0.35f + AdaptionConfig.HUD_OFFSET_Y.get(),
-                0f);
-        graphics.pose().scale(scale, scale, 1f);
+                mc.getWindow().getGuiScaledHeight() * 0.35f + AdaptionConfig.HUD_OFFSET_Y.get());
+        graphics.pose().scale(scale, scale);
 
         // A slow (~0.6 Hz) brightness breathe on the header. Nowhere near the 3-25 Hz band that
         // reads as a strobe and provokes photosensitive migraine -- see the flash-rate reasoning
@@ -195,7 +194,7 @@ public class AdaptionHud {
             drawRow(graphics, font, row, y, opacity, dt, now);
         }
 
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     private static void drawRow(GuiGraphics graphics, Font font, Row row, int y, int opacity,
@@ -217,8 +216,8 @@ public class AdaptionHud {
         int rowOpacity = Math.round(opacity * entrance);
         float slideX = (1f - entrance) * 16f;
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(slideX, 0f, 0f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(slideX, 0f);
 
         int color = row.rainbow ? rainbowColor()
                 : (off ? 0xFF9A9A9A : (row.overrideColor != null ? row.overrideColor : Concepts.color(row.concept)));
@@ -328,7 +327,7 @@ public class AdaptionHud {
             drawCompletionPulse(graphics, ROW_X, cardTop, ROW_WIDTH, ROW_HEIGHT, now, rowOpacity);
         }
 
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     /**

@@ -40,11 +40,11 @@ public record TradeActionPayload(Action action, int value) implements CustomPack
     }
 
     public static void select(int index) {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.SELECT, index));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TradeActionPayload(Action.SELECT, index));
     }
 
     public static void exchange() {
-        PacketDistributor.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new TradeActionPayload(Action.EXCHANGE, 0));
     }
 
     public static void handle(TradeActionPayload payload, ServerPlayer player) {

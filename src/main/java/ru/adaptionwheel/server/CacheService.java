@@ -169,7 +169,7 @@ public final class CacheService {
                 return false;
             }
         }
-        return !inventory.offhand.get(0).isEmpty();
+        return !inventory.getItem(40).isEmpty();
     }
 
     public static int slotX(int column) {

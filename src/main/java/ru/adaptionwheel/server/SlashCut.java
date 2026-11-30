@@ -88,7 +88,7 @@ public final class SlashCut {
         // Loot, XP and Curios contents must exist before the entity is removed. die() is the
         // vanilla choke point for all three and fires LivingDeathEvent, which the mob-wheel save
         // hook uses to write the attachment back onto the stack Curios drops.
-        target.setLastHurtByPlayer(owner instanceof ServerPlayer player ? player : null);
+        target.setLastHurtByPlayer(owner instanceof ServerPlayer player ? player : null, 300);
         DamageSource source = Wearers.damageSource(owner);
         target.setHealth(0f);
         target.die(source);

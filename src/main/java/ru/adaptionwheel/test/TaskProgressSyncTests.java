@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.AdaptionTask;
 import ru.adaptionwheel.data.Extras;
@@ -38,10 +38,10 @@ public class TaskProgressSyncTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void pushesOftenEnoughToNotReadAsLate(GameTestHelper helper) {
 
-        helper.assertTrue(TaskProgressPayload.PUSH_EVERY_TICKS <= 5,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, TaskProgressPayload.PUSH_EVERY_TICKS <= 5,
                 "at " + TaskProgressPayload.PUSH_EVERY_TICKS + " ticks between pushes the bar can sit"
                         + " unchanged for a fifth of a second, which is the lag this replaces");
-        helper.assertTrue(TaskProgressPayload.PUSH_EVERY_TICKS > 1,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, TaskProgressPayload.PUSH_EVERY_TICKS > 1,
                 "pushing every tick would make the extrapolation pointless and cost a packet per frame"
                         + " of game time for nothing");
         helper.succeed();
@@ -69,18 +69,18 @@ public class TaskProgressSyncTests {
             TaskProgressPayload.STREAM_CODEC.encode(buf, new TaskProgressPayload(tasks, bosses));
             TaskProgressPayload decoded = TaskProgressPayload.STREAM_CODEC.decode(buf);
 
-            helper.assertTrue(decoded.tasks().size() == 2,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().size() == 2,
                     "both tasks must survive, got " + decoded.tasks().size());
-            helper.assertTrue(decoded.tasks().get(0).concept.equals("Contact_minecraft:zombie"),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().get(0).concept.equals("Contact_minecraft:zombie"),
                     "a namespaced concept key must survive verbatim, got "
                             + decoded.tasks().get(0).concept);
-            helper.assertTrue(decoded.tasks().get(0).timer == 37,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().get(0).timer == 37,
                     "the timer must survive, got " + decoded.tasks().get(0).timer);
-            helper.assertTrue(decoded.tasks().get(0).maxTimer == 100,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().get(0).maxTimer == 100,
                     "maxTimer must survive, got " + decoded.tasks().get(0).maxTimer);
-            helper.assertTrue(decoded.tasks().get(1).timer == 5 && decoded.tasks().get(1).maxTimer == 20,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().get(1).timer == 5 && decoded.tasks().get(1).maxTimer == 20,
                     "a second task must survive with its own timers");
-            helper.assertTrue(decoded.existenceProgress().getOrDefault("minecraft:wither", 0) == 240,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.existenceProgress().getOrDefault("minecraft:wither", 0) == 240,
                     "the boss counters ride along because they are extrapolated from the same clock,"
                             + " and advancing that clock without them would make the boss bar jump"
                             + " backwards; got " + decoded.existenceProgress());
@@ -105,9 +105,9 @@ public class TaskProgressSyncTests {
             TaskProgressPayload.STREAM_CODEC.encode(buf,
                     new TaskProgressPayload(List.of(), java.util.Map.of()));
             TaskProgressPayload decoded = TaskProgressPayload.STREAM_CODEC.decode(buf);
-            helper.assertTrue(decoded.tasks().isEmpty(),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.tasks().isEmpty(),
                     "an empty push produced " + decoded.tasks().size() + " tasks");
-            helper.assertTrue(decoded.existenceProgress().isEmpty(),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, decoded.existenceProgress().isEmpty(),
                     "an empty push produced " + decoded.existenceProgress().size() + " boss counters");
         } finally {
             buf.release();

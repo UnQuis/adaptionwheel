@@ -24,7 +24,7 @@ public record FistInstabreakPayload(boolean active) implements CustomPacketPaylo
     }
 
     public static void send(boolean active) {
-        PacketDistributor.sendToServer(new FistInstabreakPayload(active));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new FistInstabreakPayload(active));
     }
 
     public static void handle(FistInstabreakPayload payload, ServerPlayer player) {

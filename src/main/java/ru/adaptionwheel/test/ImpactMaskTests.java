@@ -1,9 +1,9 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 
 import java.io.IOException;
@@ -63,7 +63,7 @@ public class ImpactMaskTests {
     public static void everyShippedMaskFrameExists(GameTestHelper helper) throws IOException {
         for (int frame = 0; frame < FRAME_COUNT; frame++) {
             try (InputStream in = openMask(frame)) {
-                helper.assertTrue(in != null,
+                ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, in != null,
                         "impact mask " + frame + " must ship at " + maskPath(frame)
                                 + ", or the panel silently falls back to the procedural two-tone");
             }
@@ -80,7 +80,7 @@ public class ImpactMaskTests {
                     continue;
                 }
                 int[] size = pngSize(in);
-                helper.assertTrue(size[0] == EXPECTED_SIZE && size[1] == EXPECTED_SIZE,
+                ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, size[0] == EXPECTED_SIZE && size[1] == EXPECTED_SIZE,
                         "impact mask " + frame + " must be a " + EXPECTED_SIZE + "x" + EXPECTED_SIZE
                                 + " PNG, found " + size[0] + "x" + size[1]
                                 + " (a non-PNG lands on -1x-1, an unreadable header on the crop fallback)");

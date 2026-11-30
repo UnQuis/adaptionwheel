@@ -1,9 +1,9 @@
 package ru.adaptionwheel.test;
 
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.AdaptionCategory;
 import ru.adaptionwheel.category.CombatFistTiers;
@@ -48,9 +48,9 @@ public class MartialArtsAndSynergyTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void anUntrainedFistDealsNoBonus(GameTestHelper helper) {
 
-        helper.assertTrue(MartialArts.bonus(empty()) == 0f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.bonus(empty()) == 0f,
                 "a wheel with no fist level adds nothing to a punch");
-        helper.assertTrue(MartialArts.bonus(withLevel(Concepts.type(AdaptionCategory.MAGIC), 8)) == 0f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.bonus(withLevel(Concepts.type(AdaptionCategory.MAGIC), 8)) == 0f,
                 "an unrelated adaptation does not make the fist train itself");
         helper.succeed();
     }
@@ -75,13 +75,13 @@ public class MartialArtsAndSynergyTests {
         float previous = 0f;
         for (int level = 1; level <= PlayerAdaption.MAX_LEVEL; level++) {
             float bonus = MartialArts.bonus(withFistLevel(0, level));
-            helper.assertTrue(bonus > previous,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, bonus > previous,
                     "level " + level + " (" + bonus + ") must be stronger than level "
                             + (level - 1) + " (" + previous + ")");
             previous = bonus;
         }
 
-        helper.assertTrue(Math.abs(previous - expectedFist(0, PlayerAdaption.MAX_LEVEL, 1)) < 0.0001f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(previous - expectedFist(0, PlayerAdaption.MAX_LEVEL, 1)) < 0.0001f,
                 "a maxed wooden fist on a wheel that knows only itself pays "
                         + expectedFist(0, PlayerAdaption.MAX_LEVEL, 1) + ", which is not " + previous);
         helper.succeed();
@@ -101,15 +101,15 @@ public class MartialArtsAndSynergyTests {
         float bare = MartialArts.bonus(knowsNothing);
         float broad = MartialArts.bonus(knowsFifty);
 
-        helper.assertTrue(Math.abs(bare - expectedFist(0, 4, knowsNothing.getAdaptCount())) < 0.0001f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(bare - expectedFist(0, 4, knowsNothing.getAdaptCount())) < 0.0001f,
                 "a level-4 fist on a wheel that knows " + knowsNothing.getAdaptCount()
                         + " adaptations pays " + expectedFist(0, 4, knowsNothing.getAdaptCount())
                         + ", which is not " + bare);
-        helper.assertTrue(Math.abs(broad - expectedFist(0, 4, knowsFifty.getAdaptCount())) < 0.0001f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(broad - expectedFist(0, 4, knowsFifty.getAdaptCount())) < 0.0001f,
                 "the same level-4 fist on a wheel that knows " + knowsFifty.getAdaptCount()
                         + " adaptations pays " + expectedFist(0, 4, knowsFifty.getAdaptCount())
                         + ", which is not " + broad);
-        helper.assertTrue(broad > bare, "and it must actually be stronger, " + broad + " vs " + bare);
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, broad > bare, "and it must actually be stronger, " + broad + " vs " + bare);
         helper.succeed();
     }
 
@@ -117,12 +117,12 @@ public class MartialArtsAndSynergyTests {
     public static void aFistThatIsSwitchedOffStopsPaying(GameTestHelper helper) {
 
         PlayerAdaption data = withFistLevel(0, 8);
-        helper.assertTrue(MartialArts.bonus(data) > 0f, "the fist pays while it is on");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.bonus(data) > 0f, "the fist pays while it is on");
 
         data.toggleEnabled(CombatFistTiers.concept(0));
-        helper.assertTrue(data.level(CombatFistTiers.concept(0)) == 8,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(CombatFistTiers.concept(0)) == 8,
                 "switching it off forgets nothing");
-        helper.assertTrue(MartialArts.bonus(data) == 0f,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.bonus(data) == 0f,
                 "but a fist that is switched off must add no damage at all");
         helper.succeed();
     }
@@ -140,9 +140,9 @@ public class MartialArtsAndSynergyTests {
         PlayerAdaption data = withFistLevel(0, PlayerAdaption.MAX_LEVEL);
         data.toggleEnabled(CombatFistTiers.concept(0));
 
-        helper.assertTrue(MartialArts.currentTier(data) == 0,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.currentTier(data) == 0,
                 "the switch does not un-reach the stage: the HUD row and the ladder are permanent");
-        helper.assertTrue(MartialArts.trainingTier(data) == 1,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, MartialArts.trainingTier(data) == 1,
                 "a switched-off maxed Wood still hands its kills to Stone, got tier "
                         + MartialArts.trainingTier(data));
         helper.succeed();
@@ -154,7 +154,7 @@ public class MartialArtsAndSynergyTests {
         PlayerAdaption emptyWheel = empty();
         for (Synergies.Synergy synergy : Synergies.ALL) {
             double strength = SynergyEffects.strengthOf(emptyWheel, synergy);
-            helper.assertTrue(strength >= 1.0,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, strength >= 1.0,
                     synergy.id() + " fell to " + strength + ", below its 1.0 floor");
         }
 
@@ -165,7 +165,7 @@ public class MartialArtsAndSynergyTests {
         broad.invalidateAdaptCount();
         for (Synergies.Synergy synergy : Synergies.ALL) {
             double strength = SynergyEffects.strengthOf(broad, synergy);
-            helper.assertTrue(strength <= 4.0 + 0.0001,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, strength <= 4.0 + 0.0001,
                     synergy.id() + " rose to " + strength + ", above its 4.0 ceiling");
         }
         helper.succeed();
@@ -183,11 +183,11 @@ public class MartialArtsAndSynergyTests {
                 withLevelAndOneTime(freeze, PlayerAdaption.MAX_LEVEL, Concepts.ENV_ICE),
                 Synergies.GLACIERBLOOD);
 
-        helper.assertTrue(barely < halfway && halfway < maxed,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, barely < halfway && halfway < maxed,
                 "Glacierblood must scale with its freeze level: " + barely + ", " + halfway + ", " + maxed);
-        helper.assertTrue(Math.abs(maxed - 4.0) < 1e-9,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(maxed - 4.0) < 1e-9,
                 "a maxed requirement is worth the full 1.0 + 3.0 * 1.0 = 4.0, not " + maxed);
-        helper.assertTrue(Math.abs(halfway - 2.5) < 1e-9,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(halfway - 2.5) < 1e-9,
                 "half a level ladder is half strength, 2.5, not " + halfway);
         helper.succeed();
     }
@@ -201,7 +201,7 @@ public class MartialArtsAndSynergyTests {
         data.adapted.add(Concepts.MUTATION_THERMAL);
         data.invalidateAdaptCount();
 
-        helper.assertTrue(Synergies.satisfied(data, Synergies.GOLIATH),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Synergies.satisfied(data, Synergies.GOLIATH),
                 "a maxed fist plus Thermal Mastery lights Goliath");
 
         // MAXED requirements are deliberately skipped by strengthOf: they gate the synergy, they
@@ -209,7 +209,7 @@ public class MartialArtsAndSynergyTests {
         // the documented whole-wheel fallback -- not a free 4.0 for having maxed the fist.
         double expected = 1.0 + 3.0 * Math.min(1.0, data.getAdaptCount() / 60.0);
         double actual = SynergyEffects.strengthOf(data, Synergies.GOLIATH);
-        helper.assertTrue(Math.abs(actual - expected) < 1e-9,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(actual - expected) < 1e-9,
                 "a maxed requirement must not add strength of its own: expected the wheel-breadth "
                         + "fallback " + expected + ", got " + actual);
         helper.succeed();
@@ -223,9 +223,9 @@ public class MartialArtsAndSynergyTests {
         PlayerAdaption withBoss = withLevels(voidEnv, PlayerAdaption.MAX_LEVEL,
                 Concepts.existence("minecraft:wither"), PlayerAdaption.MAX_LEVEL);
 
-        helper.assertTrue(Synergies.satisfied(withBoss, Synergies.UNMAKER),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Synergies.satisfied(withBoss, Synergies.UNMAKER),
                 "one boss satisfies the Existence_ family");
-        helper.assertTrue(SynergyEffects.strengthOf(withBoss, Synergies.UNMAKER)
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, SynergyEffects.strengthOf(withBoss, Synergies.UNMAKER)
                         == SynergyEffects.strengthOf(alone, Synergies.UNMAKER),
                 "the family member is a gate, not a level, so it must not dilute the average either");
         helper.succeed();
@@ -240,9 +240,9 @@ public class MartialArtsAndSynergyTests {
         freezeAndThermal.adapted.add(Concepts.MUTATION_THERMAL);
         freezeAndThermal.invalidateAdaptCount();
 
-        helper.assertTrue(Synergies.satisfied(freezeAndThermal, Synergies.GLACIERBLOOD),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Synergies.satisfied(freezeAndThermal, Synergies.GLACIERBLOOD),
                 "freeze plus Env_Ice lights Glacierblood");
-        helper.assertTrue(SynergyEffects.strengthOf(freezeAndThermal, Synergies.GLACIERBLOOD)
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, SynergyEffects.strengthOf(freezeAndThermal, Synergies.GLACIERBLOOD)
                         == SynergyEffects.strengthOf(freezeOnly, Synergies.GLACIERBLOOD),
                 "a one-time mutation has no level to average in, so it must not raise the strength");
         helper.succeed();
@@ -261,20 +261,20 @@ public class MartialArtsAndSynergyTests {
         PlayerAdaption data = withLevelAndOneTime(freeze, PlayerAdaption.MAX_LEVEL, Concepts.ENV_ICE);
 
         double lit = SynergyEffects.strengthOf(data, Synergies.GLACIERBLOOD);
-        helper.assertTrue(Synergies.satisfied(data, Synergies.GLACIERBLOOD),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Synergies.satisfied(data, Synergies.GLACIERBLOOD),
                 "freeze plus Env_Ice lights Glacierblood while both are switched on");
 
         data.toggleEnabled(Concepts.ENV_ICE);
-        helper.assertTrue(!Synergies.satisfied(data, Synergies.GLACIERBLOOD),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !Synergies.satisfied(data, Synergies.GLACIERBLOOD),
                 "switching the one-time half off must put the synergy out");
-        helper.assertTrue(!Synergies.activeIds(data).contains(Synergies.GLACIERBLOOD.id()),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !Synergies.activeIds(data).contains(Synergies.GLACIERBLOOD.id()),
                 "the active set the server effects read has to agree with satisfied()");
 
         data.toggleEnabled(Concepts.ENV_ICE);
         data.toggleEnabled(freeze);
-        helper.assertTrue(!Synergies.satisfied(data, Synergies.GLACIERBLOOD),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !Synergies.satisfied(data, Synergies.GLACIERBLOOD),
                 "and switching off the leveled half must put it out too");
-        helper.assertTrue(SynergyEffects.strengthOf(data, Synergies.GLACIERBLOOD) < lit,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, SynergyEffects.strengthOf(data, Synergies.GLACIERBLOOD) < lit,
                 "a switched-off leveled requirement must also stop strengthening the synergy");
         helper.succeed();
     }
@@ -297,12 +297,12 @@ public class MartialArtsAndSynergyTests {
         }
         broad.invalidateAdaptCount();
 
-        helper.assertTrue(Synergies.satisfied(narrow, Synergies.ASTRAL_MINE),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Synergies.satisfied(narrow, Synergies.ASTRAL_MINE),
                 "a maxed Mine_Labor plus the fist lights Astral Mine");
 
         double narrowStrength = SynergyEffects.strengthOf(narrow, Synergies.ASTRAL_MINE);
         double narrowExpected = 1.0 + 3.0 * (narrow.getAdaptCount() / 60.0);
-        helper.assertTrue(Math.abs(narrowStrength - narrowExpected) < 1e-9,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(narrowStrength - narrowExpected) < 1e-9,
                 "with every requirement a gate rather than a level, the strength falls back to how much "
                         + "the wheel knows: " + narrow.getAdaptCount() + " adaptations is "
                         + narrowExpected + ", not " + narrowStrength);
@@ -314,12 +314,12 @@ public class MartialArtsAndSynergyTests {
             padded.adapted.add("Filler_" + i);
         }
         padded.invalidateAdaptCount();
-        helper.assertTrue(SynergyEffects.strengthOf(padded, Synergies.ASTRAL_MINE)
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, SynergyEffects.strengthOf(padded, Synergies.ASTRAL_MINE)
                         > narrowStrength,
                 "and ten unrelated adaptations elsewhere on the wheel still make it stronger, because "
                         + "the fallback counts the whole wheel rather than the synergy's own members");
 
-        helper.assertTrue(Math.abs(SynergyEffects.strengthOf(broad, Synergies.ASTRAL_MINE) - 4.0) < 1e-9,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Math.abs(SynergyEffects.strengthOf(broad, Synergies.ASTRAL_MINE) - 4.0) < 1e-9,
                 "and 60 adaptations elsewhere on the wheel reach the 4.0 ceiling");
         helper.succeed();
     }

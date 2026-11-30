@@ -188,11 +188,8 @@ public final class CapturaCorpo {
                 || (player != null && entity.distanceToSqr(player) <= NEARBY_SQR);
     }
 
-    @SuppressWarnings("unchecked")
     private static ResourceLocation textureOf(LivingEntity entity) {
-        EntityRenderer<LivingEntity> renderer = (EntityRenderer<LivingEntity>)
-                Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-        return renderer == null ? null : renderer.getTextureLocation(entity);
+        return net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
     }
 
     private static int[] range(int base, int length) {

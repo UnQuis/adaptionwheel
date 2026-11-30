@@ -26,7 +26,7 @@ public record SetSkinPayload(String skin) implements CustomPacketPayload {
     }
 
     public static void send(String skin) {
-        PacketDistributor.sendToServer(new SetSkinPayload(skin));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SetSkinPayload(skin));
     }
 
     public static void handle(SetSkinPayload payload, ServerPlayer player) {

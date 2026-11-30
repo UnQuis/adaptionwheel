@@ -24,10 +24,7 @@ public final class SlashCutEffectRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
+    public static void onRenderLevel(RenderLevelStageEvent.AfterEntities event) {
         Metades.desenhar(event.getPoseStack(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
 

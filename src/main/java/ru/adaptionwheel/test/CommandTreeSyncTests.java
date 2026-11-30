@@ -14,11 +14,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.ArgumentUtils;
 import net.minecraft.data.registries.VanillaRegistries;
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
 import ru.adaptionwheel.adapt.AdaptationRegistry;
 import ru.adaptionwheel.server.AdaptionCommand;
@@ -45,9 +45,9 @@ public final class CommandTreeSyncTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void everyArgumentTypeCanBeSentToTheClient(GameTestHelper helper) {
         Set<ArgumentType<?>> used = ArgumentUtils.findUsedArgumentTypes(modDispatcher().getRoot());
-        helper.assertTrue(!used.isEmpty(), "the mod's command tree must actually contain arguments");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !used.isEmpty(), "the mod's command tree must actually contain arguments");
         for (ArgumentType<?> type : used) {
-            helper.assertTrue(ArgumentTypeInfos.isClassRecognized(type.getClass()),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, ArgumentTypeInfos.isClassRecognized(type.getClass()),
                     "argument type " + type.getClass().getName() + " has no client-side serializer; "
                             + "registering it makes player login fail with 'Invalid player data'. "
                             + "Use a vanilla type (StringArgumentType.string() carries a colon when quoted).");
@@ -59,10 +59,10 @@ public final class CommandTreeSyncTests {
     public static void theTreeExposesEverySubcommand(GameTestHelper helper) {
         RootCommandNode<CommandSourceStack> root = modDispatcher().getRoot();
         CommandNode<CommandSourceStack> mod = root.getChild("adaptionwheel");
-        helper.assertTrue(mod != null, "/adaptionwheel must exist");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, mod != null, "/adaptionwheel must exist");
         for (String sub : new String[]{"status", "list", "info", "grant", "ungrant", "analyze",
                 "reset", "registry"}) {
-            helper.assertTrue(mod.getChild(sub) != null, "/adaptionwheel " + sub + " must exist");
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, mod.getChild(sub) != null, "/adaptionwheel " + sub + " must exist");
         }
         helper.succeed();
     }
@@ -71,8 +71,8 @@ public final class CommandTreeSyncTests {
     public static void grantOffersABulkForm(GameTestHelper helper) {
         CommandNode<CommandSourceStack> grant =
                 modDispatcher().getRoot().getChild("adaptionwheel").getChild("grant");
-        helper.assertTrue(grant.getChild("all") != null, "/adaptionwheel grant all must exist");
-        helper.assertTrue(grant.getChild("concept") != null,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, grant.getChild("all") != null, "/adaptionwheel grant all must exist");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, grant.getChild("concept") != null,
                 "/adaptionwheel grant <concept> must exist");
         helper.succeed();
     }
@@ -81,18 +81,18 @@ public final class CommandTreeSyncTests {
     public static void grantAcceptsATargetWithoutALevel(GameTestHelper helper) {
         CommandNode<CommandSourceStack> concept = modDispatcher().getRoot().getChild("adaptionwheel")
                 .getChild("grant").getChild("concept");
-        helper.assertTrue(concept != null, "the concept node must exist");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, concept != null, "the concept node must exist");
         List<String> kids = childNames(concept);
-        helper.assertTrue(kids.contains("target"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, kids.contains("target"),
                 "grant <concept> <player> must exist; nesting it under <level> leaves "
                         + "'Expected integer' pointing at the player's name. Children: " + kids);
-        helper.assertTrue(kids.contains("level"), "grant <concept> level must exist: " + kids);
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, kids.contains("level"), "grant <concept> level must exist: " + kids);
         CommandNode<CommandSourceStack> level = concept.getChild("level");
-        helper.assertTrue(level != null && childNames(level).contains("level"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, level != null && childNames(level).contains("level"),
                 "grant <concept> level <level> must exist: "
                         + (level == null ? "no level node" : childNames(level)));
         CommandNode<CommandSourceStack> amount = level == null ? null : level.getChild("level");
-        helper.assertTrue(amount != null && childNames(amount).contains("target"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, amount != null && childNames(amount).contains("target"),
                 "grant <concept> level <level> <player> must exist: "
                         + (amount == null ? "no amount node" : childNames(amount)));
         helper.succeed();
@@ -107,9 +107,9 @@ public final class CommandTreeSyncTests {
     public static void ungrantAcceptsAConceptAndTarget(GameTestHelper helper) {
         CommandNode<CommandSourceStack> ungrant =
                 modDispatcher().getRoot().getChild("adaptionwheel").getChild("ungrant");
-        helper.assertTrue(ungrant != null, "/adaptionwheel ungrant must exist");
-        helper.assertTrue(ungrant.getChild("concept") != null, "ungrant <concept> must exist");
-        helper.assertTrue(ungrant.getChild("concept").getChild("target") != null,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, ungrant != null, "/adaptionwheel ungrant must exist");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, ungrant.getChild("concept") != null, "ungrant <concept> must exist");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, ungrant.getChild("concept").getChild("target") != null,
                 "ungrant <concept> <player> must exist");
         helper.succeed();
     }
@@ -122,7 +122,7 @@ public final class CommandTreeSyncTests {
                 return reader.readUnquotedString();
             }
         };
-        helper.assertTrue(!ArgumentTypeInfos.isClassRecognized(homemade.getClass()),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !ArgumentTypeInfos.isClassRecognized(homemade.getClass()),
                 "an unregistered argument type must not be recognized; if Brigadier ever grows a "
                         + "registration hook this test can be revisited");
         helper.succeed();
@@ -134,12 +134,12 @@ public final class CommandTreeSyncTests {
                 modDispatcher().getRoot().getChild("adaptionwheel").getChild("grant");
         for (String sub : new String[]{"all", "concept", "type", "env", "contact", "offense",
                 "drop", "existence", "debuff"}) {
-            helper.assertTrue(grant.getChild(sub) != null, "grant " + sub + " must exist: structured "
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, grant.getChild(sub) != null, "grant " + sub + " must exist: structured "
                     + "selectors are how a player grants a mob adaptation without quoting a colon");
         }
-        helper.assertTrue(grant.getChild("contact").getChild("mob") != null,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, grant.getChild("contact").getChild("mob") != null,
                 "grant contact <mob> must exist");
-        helper.assertTrue(grant.getChild("type").getChild("mob") != null,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, grant.getChild("type").getChild("mob") != null,
                 "grant type mob (the Mob Attacks ladder) must be a literal choice");
         helper.succeed();
     }
@@ -147,10 +147,10 @@ public final class CommandTreeSyncTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theCommandHasAShortAlias(GameTestHelper helper) {
         CommandNode<CommandSourceStack> alias = modDispatcher().getRoot().getChild("aw");
-        helper.assertTrue(alias != null, "/aw must exist as an alias of /adaptionwheel");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, alias != null, "/aw must exist as an alias of /adaptionwheel");
         for (String sub : new String[]{"status", "list", "info", "grant", "ungrant", "analyze",
                 "reset", "registry"}) {
-            helper.assertTrue(alias.getChild(sub) != null,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, alias.getChild(sub) != null,
                     "/aw " + sub + " must exist: the alias is the full tree, not a stub");
         }
         helper.succeed();
@@ -159,19 +159,19 @@ public final class CommandTreeSyncTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void suggestionsCoverDynamicFamilies(GameTestHelper helper) {
         List<String> zomb = AdaptionCommand.conceptSuggestionIds("zomb");
-        helper.assertTrue(zomb.contains("Contact_minecraft:zombie"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, zomb.contains("Contact_minecraft:zombie"),
                 "typing 'zomb' must suggest Contact_minecraft:zombie, got " + zomb);
-        helper.assertTrue(zomb.contains("Offense_NPC_minecraft:zombie"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, zomb.contains("Offense_NPC_minecraft:zombie"),
                 "the offense family must be suggested the same way, got " + zomb);
         List<String> mobs = AdaptionCommand.entitySuggestionIds("zomb");
-        helper.assertTrue(mobs.contains("minecraft:zombie"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, mobs.contains("minecraft:zombie"),
                 "the <mob> argument must suggest minecraft:zombie, got " + mobs);
         List<String> empty = AdaptionCommand.conceptSuggestionIds("");
-        helper.assertTrue(empty.contains("Type_MOB"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, empty.contains("Type_MOB"),
                 "an empty input must list the registered Type_ ladders, got " + empty.size() + " entries");
-        helper.assertTrue(AdaptionCommand.conceptSuggestionIds("fire").contains("Env_Fire"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionCommand.conceptSuggestionIds("fire").contains("Env_Fire"),
                 "typing 'fire' must surface Env_Fire");
-        helper.assertTrue(AdaptionCommand.effectSuggestionIds("poison").contains("minecraft:poison"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionCommand.effectSuggestionIds("poison").contains("minecraft:poison"),
                 "the <effect> argument must suggest minecraft:poison");
         helper.succeed();
     }
@@ -179,9 +179,9 @@ public final class CommandTreeSyncTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void theRegistryIsEnumerableForBulkGrants(GameTestHelper helper) {
         List<AdaptationDefinition> all = AdaptationRegistry.allDefinitions();
-        helper.assertTrue(all.size() > 20, "expected the full concept registry, got " + all.size());
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, all.size() > 20, "expected the full concept registry, got " + all.size());
         for (AdaptationDefinition def : all) {
-            helper.assertTrue(def.concept() != null && !def.concept().isEmpty(),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, def.concept() != null && !def.concept().isEmpty(),
                     "every definition must carry a usable key");
         }
         helper.succeed();
@@ -201,11 +201,11 @@ public final class CommandTreeSyncTests {
         try {
             ParseResults<CommandSourceStack> reParsed =
                     modDispatcher().parse(line, helper.getLevel().getServer().createCommandSourceStack());
-            helper.assertTrue(!reParsed.getReader().canRead(),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !reParsed.getReader().canRead(),
                     "after applying the suggestion the line must parse fully; line=" + line
                             + " rest=" + reParsed.getReader().getRemaining());
         } catch (Exception e) {
-            helper.assertTrue(false, "the applied suggestion must parse; line=" + line
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, false, "the applied suggestion must parse; line=" + line
                     + " error=" + e.getMessage());
         }
     }
@@ -214,12 +214,12 @@ public final class CommandTreeSyncTests {
     public static void aColonSuggestionRoundTripsIntoAParsableLine(GameTestHelper helper) {
         String typed = "aw grant Contact_minecraft";
         List<Suggestion> suggestions = completions(helper, typed);
-        helper.assertFalse(suggestions.isEmpty(), "typing a partial family id must offer suggestions");
+        ru.adaptionwheel.test.compat.TestCompat.assertFalse(helper, suggestions.isEmpty(), "typing a partial family id must offer suggestions");
         List<String> texts = suggestions.stream().map(Suggestion::getText).toList();
         Suggestion pick = suggestions.stream().filter(s -> s.getText().contains(":")).findFirst().orElse(null);
-        helper.assertTrue(pick != null, "a colon-bearing dynamic id must be offered, got: " + texts);
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, pick != null, "a colon-bearing dynamic id must be offered, got: " + texts);
         if (pick != null) {
-            helper.assertTrue(pick.getText().startsWith("\"") && pick.getText().endsWith("\""),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, pick.getText().startsWith("\"") && pick.getText().endsWith("\""),
                     "a colon-bearing suggestion must be quoted, got: " + texts);
             applyingTheSuggestionMustParse(helper, typed, pick);
         }
@@ -233,7 +233,7 @@ public final class CommandTreeSyncTests {
         List<String> texts = suggestions.stream().map(Suggestion::getText).toList();
         Suggestion pick = suggestions.stream()
                 .filter(s -> s.getText().equals("minecraft:zombie")).findFirst().orElse(null);
-        helper.assertTrue(pick != null,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, pick != null,
                 "the <mob> argument must suggest unquoted registry ids, got: " + texts);
         if (pick != null) {
             applyingTheSuggestionMustParse(helper, typed, pick);

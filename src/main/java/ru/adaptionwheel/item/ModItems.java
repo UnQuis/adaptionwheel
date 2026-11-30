@@ -3,9 +3,8 @@ package ru.adaptionwheel.item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.util.Unit;
+import net.minecraft.world.item.ToolMaterial;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ru.adaptionwheel.AdaptionWheel;
@@ -25,12 +24,11 @@ public final class ModItems {
 
     public static final DeferredItem<SwordOfExterminationItem> SWORD_OF_EXTERMINATION =
             ITEMS.registerItem("sword_of_extermination", p ->
-                    new SwordOfExterminationItem(Tiers.NETHERITE, p), new Item.Properties()
-                    .stacksTo(1)
-                    .rarity(Rarity.EPIC)
-                    .fireResistant()
-                    .attributes(SwordItem.createAttributes(Tiers.NETHERITE, 12, -2.4f))
-                    .component(DataComponents.UNBREAKABLE, new Unbreakable(true)));
+                    new SwordOfExterminationItem(p.stacksTo(1)
+                            .rarity(Rarity.EPIC)
+                            .fireResistant()
+                            .sword(ToolMaterial.NETHERITE, 12.0f, -2.4f)
+                            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)), new Item.Properties());
 
     private ModItems() {
     }

@@ -3,9 +3,11 @@ package ru.adaptionwheel.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import ru.adaptionwheel.compat1218.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +37,7 @@ import ru.adaptionwheel.server.CacheService;
  */
 public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> implements RecipeUpdateListener {
 
-    private final RecipeBookComponent recipeBookComponent = new RecipeBookComponent();
+    private final CraftingRecipeBookComponent recipeBookComponent;
 
     @Nullable
     private ImageButton curiosButton;
@@ -47,6 +49,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
 
     public CacheScreen(CacheMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        this.recipeBookComponent = new CraftingRecipeBookComponent(menu);
         this.titleLabelX = 97;
         this.inventoryLabelY = -100;
     }
@@ -62,7 +65,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         super.init();
 
         widthTooNarrow = width < 379;
-        recipeBookComponent.init(width, height, minecraft, widthTooNarrow, menu);
+        recipeBookComponent.init(width, height, minecraft, widthTooNarrow);
         leftPos = recipeBookComponent.updateScreenPosition(width, imageWidth);
         // The button keeps vanilla's offset from the *inventory's* vertical centre, not the
         // screen's: this panel is taller than the vanilla texture, so height/2 would float it
@@ -105,7 +108,7 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         int top = topPos;
 
         // The exact vanilla inventory texture and player preview.
-        graphics.blit(INVENTORY_LOCATION, left, top, 0, 0, 176, 166);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, left, top, 0f, 0f, 176, 166, 256, 256);
         InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
                 left + 26, top + 8, left + 75, top + 78, 30, 0.0625F,
                 xMouse, yMouse, minecraft.player);
@@ -145,11 +148,11 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         } else {
             super.render(graphics, mouseX, mouseY, partialTick);
             recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
-            recipeBookComponent.renderGhostRecipe(graphics, leftPos, topPos, false, partialTick);
+            recipeBookComponent.renderGhostRecipe(graphics, false);
         }
 
         renderTooltip(graphics, mouseX, mouseY);
-        recipeBookComponent.renderTooltip(graphics, leftPos, topPos, mouseX, mouseY);
+        recipeBookComponent.renderTooltip(graphics, mouseX, mouseY, hoveredSlot);
         xMouse = (float) mouseX;
         yMouse = (float) mouseY;
     }
@@ -211,8 +214,12 @@ public class CacheScreen extends EffectRenderingInventoryScreen<CacheMenu> imple
         recipeBookComponent.recipesUpdated();
     }
 
-    @Override
-    public RecipeBookComponent getRecipeBookComponent() {
+    public RecipeBookComponent<?> getRecipeBookComponent() {
         return recipeBookComponent;
+    }
+
+    @Override
+    public void fillGhostRecipe(RecipeDisplay display) {
+        recipeBookComponent.fillGhostRecipe(display);
     }
 }

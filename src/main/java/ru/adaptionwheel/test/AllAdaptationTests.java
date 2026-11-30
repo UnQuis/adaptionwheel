@@ -1,15 +1,15 @@
 package ru.adaptionwheel.test;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.adapt.AdaptationDefinition;
 import ru.adaptionwheel.adapt.AdaptationRegistry;
@@ -50,7 +50,7 @@ public class AllAdaptationTests {
     @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
     public static void everyRegisteredConceptIsSomethingTheAllAdaptationItemGrants(GameTestHelper helper) {
 
-        helper.assertTrue(!registeredConcepts().isEmpty(),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !registeredConcepts().isEmpty(),
                 "the registry is empty, so this test would pass while granting nothing");
 
         // The item walks the registry, so this is the shape of the loop in grantAllAdaptations.
@@ -73,7 +73,7 @@ public class AllAdaptationTests {
                 missed.add(concept);
             }
         }
-        helper.assertTrue(missed.isEmpty(),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, missed.isEmpty(),
                 "these registered concepts are not adapted after a full adaptation: " + missed);
         helper.succeed();
     }
@@ -104,9 +104,9 @@ public class AllAdaptationTests {
         }
 
         for (String concept : mustBeGranted) {
-            helper.assertTrue(AdaptationRegistry.isRegistered(concept),
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptationRegistry.isRegistered(concept),
                     concept + " is not even registered, so the item could never grant it");
-            helper.assertTrue(Concepts.isLevelBased(concept)
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, Concepts.isLevelBased(concept)
                             ? data.levelOrZero(concept) >= PlayerAdaption.MAX_LEVEL
                             : data.active(concept),
                     concept + " is still missing after a full adaptation");
@@ -120,10 +120,10 @@ public class AllAdaptationTests {
         String fromFullId = Concepts.debuff("minecraft:levitation");
         String fromBarePath = Concepts.debuff("levitation");
 
-        helper.assertTrue(fromFullId.equals(fromBarePath),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, fromFullId.equals(fromBarePath),
                 "the runtime and a caller holding a bare path must mint one key, got "
                         + fromFullId + " and " + fromBarePath);
-        helper.assertTrue(fromFullId.contains(":"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, fromFullId.contains(":"),
                 "a debuff key must carry a namespace, or two mods shipping the same effect path share"
                         + " one adaptation and the display name cannot resolve: " + fromFullId);
         helper.succeed();
@@ -135,13 +135,13 @@ public class AllAdaptationTests {
         // The concrete failure: the item granted Debuff_levitation, flight asked for
         // Debuff_minecraft:levitation, and neither one nor the other was wrong on its own.
         String levitation = Concepts.debuff(MobEffects.LEVITATION);
-        helper.assertTrue(levitation.equals("Debuff_minecraft:levitation"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, levitation.equals("Debuff_minecraft:levitation"),
                 "the levitation concept the game mints is " + levitation);
 
         PlayerAdaption data = new PlayerAdaption();
         data.adapted.add(levitation);
 
-        helper.assertTrue(data.isAdapted(Concepts.debuff("minecraft:levitation")),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.isAdapted(Concepts.debuff("minecraft:levitation")),
                 "granting the item's levitation key must satisfy the flight gate's identical key");
         helper.succeed();
     }
@@ -156,16 +156,16 @@ public class AllAdaptationTests {
 
         LegacyConcepts.migrate(data);
 
-        helper.assertTrue(!data.adapted.contains("Debuff_levitation"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.adapted.contains("Debuff_levitation"),
                 "the bare key is still there next to the new one, so the panel lists both");
-        helper.assertTrue(data.adapted.contains("Debuff_minecraft:levitation"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.adapted.contains("Debuff_minecraft:levitation"),
                 "the bare levitation key was dropped instead of renamed, losing the adaptation: "
                         + data.adapted);
-        helper.assertTrue(data.levels.containsKey("Debuff_minecraft:poison"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.levels.containsKey("Debuff_minecraft:poison"),
                 "the bare poison level was not renamed: " + data.levels.keySet());
-        helper.assertTrue(data.history.contains("Debuff_minecraft:levitation"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.history.contains("Debuff_minecraft:levitation"),
                 "history still holds the old spelling: " + data.history);
-        helper.assertTrue(!data.history.contains("Debuff_levitation"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.history.contains("Debuff_levitation"),
                 "history kept the old spelling alongside the new one");
         helper.succeed();
     }
@@ -192,7 +192,7 @@ public class AllAdaptationTests {
                 expected = true;
             } else {
                 try {
-                    expected = type.create(helper.getLevel()) instanceof LivingEntity;
+                    expected = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND) instanceof LivingEntity;
                 } catch (RuntimeException e) {
                     // A modded type whose constructor throws cannot be classified either way; the
                     // predicate must not throw for it, but there is nothing to compare against.
@@ -207,16 +207,16 @@ public class AllAdaptationTests {
             }
         }
 
-        helper.assertTrue(mismatches.isEmpty(),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, mismatches.isEmpty(),
                 "these types are classified wrongly, so the item grants the wrong concept families: "
                         + mismatches);
-        helper.assertTrue(living > 70,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, living > 70,
                 "only " + living + " living types were found; vanilla 1.21.1 registers about 80, so"
                         + " the registry walk itself is suspect");
-        helper.assertTrue(AdaptionEvents.isLivingType(EntityType.ARMOR_STAND, helper.getLevel()),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionEvents.isLivingType(EntityType.ARMOR_STAND, helper.getLevel()),
                 "the armour stand is living but registered as MISC, which is exactly the case the"
                         + " category shortcut cannot answer");
-        helper.assertTrue(!AdaptionEvents.isLivingType(EntityType.ITEM, helper.getLevel()),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !AdaptionEvents.isLivingType(EntityType.ITEM, helper.getLevel()),
                 "an item entity is MISC and not living, so the probe must reject it");
         helper.succeed();
     }
@@ -245,29 +245,29 @@ public class AllAdaptationTests {
         }
 
         String disciple = "adaptionwheel:disciple";
-        helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, BuiltInRegistries.ENTITY_TYPE.containsKey(
                         ResourceLocation.fromNamespaceAndPath("adaptionwheel", "disciple")),
                 "the mod's own mob is not registered, so this test would not prove anything about"
                         + " modded types");
 
         for (String path : new String[]{"minecraft:zombie", disciple}) {
-            helper.assertTrue(data.level(Concepts.contact(path)) == PlayerAdaption.MAX_LEVEL,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(Concepts.contact(path)) == PlayerAdaption.MAX_LEVEL,
                     path + " has no contact adaptation: " + data.levels.keySet().stream()
                             .filter(k -> k.contains(path)).toList());
-            helper.assertTrue(data.level(Concepts.offense(path)) == PlayerAdaption.MAX_LEVEL,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(Concepts.offense(path)) == PlayerAdaption.MAX_LEVEL,
                     path + " has no offence adaptation");
-            helper.assertTrue(data.level(Concepts.drop(path)) == PlayerAdaption.MAX_LEVEL,
+            ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(Concepts.drop(path)) == PlayerAdaption.MAX_LEVEL,
                     path + " has no drop adaptation");
         }
 
-        helper.assertTrue(data.level(Concepts.contact("minecraft:player")) == PlayerAdaption.MAX_LEVEL,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(Concepts.contact("minecraft:player")) == PlayerAdaption.MAX_LEVEL,
                 "the player is a living type and the contact family covers it");
-        helper.assertTrue(!data.levels.containsKey(Concepts.drop("minecraft:player")),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.levels.containsKey(Concepts.drop("minecraft:player")),
                 "the player drops nothing to adapt to, so Drop_NPC_minecraft:player must not exist");
-        helper.assertTrue(!data.levels.containsKey(Concepts.contact("minecraft:item")),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.levels.containsKey(Concepts.contact("minecraft:item")),
                 "an item entity is not a mob and must not get a contact adaptation");
 
-        helper.assertTrue(living > 70, "only " + living + " living types were classified");
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, living > 70, "only " + living + " living types were classified");
 
         // The item reads the shared live list now, so that list has to agree with the per-type loop
         // this test just walked -- otherwise the two "everything"s drift and only the item's side
@@ -279,7 +279,7 @@ public class AllAdaptationTests {
                 drifted.add(entry.getKey());
             }
         }
-        helper.assertTrue(drifted.isEmpty(),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, drifted.isEmpty(),
                 "the live list disagrees with the per-type loop: " + drifted);
         helper.succeed();
     }
@@ -292,13 +292,13 @@ public class AllAdaptationTests {
         // this is also the denominator of that gate.
         AdaptionEvents.AdaptableConcepts everything = AdaptionEvents.adaptableConcepts(helper.getLevel());
 
-        helper.assertTrue(everything.total() > 300,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, everything.total() > 300,
                 "a full grant is only " + everything.total() + " adaptations; the per-mob families"
                         + " are missing again");
-        helper.assertTrue(everything.oneTime().contains("Dimension_Destroy"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, everything.oneTime().contains("Dimension_Destroy"),
                 "Dimension Destroy must be part of 'everything', or eating the item would not grant"
                         + " it");
-        helper.assertTrue(everything.existence().contains("minecraft:ender_dragon"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, everything.existence().contains("minecraft:ender_dragon"),
                 "the ender dragon is a boss and its existence concept belongs to the universe: "
                         + everything.existence());
 
@@ -306,7 +306,7 @@ public class AllAdaptationTests {
         data.levels.putAll(everything.leveled());
         data.adapted.addAll(everything.oneTime());
         data.existenceAdapted.addAll(everything.existence());
-        helper.assertTrue(data.getAdaptCount() == everything.total(),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.getAdaptCount() == everything.total(),
                 "applying the universe gives " + data.getAdaptCount() + " adaptations but the"
                         + " universe says " + everything.total() + "; every concept must count once");
         helper.succeed();
@@ -317,22 +317,22 @@ public class AllAdaptationTests {
 
         // The old gate was "adapt count > 450" against a vanilla ceiling of about 330, so it could
         // never fire by playing. The gate now compares a share of the live universe.
-        helper.assertTrue(AdaptionEvents.reachesDimensionDestroy(331, 331, 100),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionEvents.reachesDimensionDestroy(331, 331, 100),
                 "100 percent must unlock on the last adaptation");
-        helper.assertTrue(!AdaptionEvents.reachesDimensionDestroy(330, 331, 100),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !AdaptionEvents.reachesDimensionDestroy(330, 331, 100),
                 "one short of 100 percent must not unlock");
-        helper.assertTrue(!AdaptionEvents.reachesDimensionDestroy(264, 331, 80),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !AdaptionEvents.reachesDimensionDestroy(264, 331, 80),
                 "264 of 331 is below 80 percent");
-        helper.assertTrue(AdaptionEvents.reachesDimensionDestroy(265, 331, 80),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionEvents.reachesDimensionDestroy(265, 331, 80),
                 "265 of 331 is 80.06 percent and must unlock");
-        helper.assertTrue(!AdaptionEvents.reachesDimensionDestroy(0, 0, 80),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !AdaptionEvents.reachesDimensionDestroy(0, 0, 80),
                 "an empty universe must not read as complete");
 
         int total = AdaptionEvents.adaptableConcepts(helper.getLevel()).total();
         int eighty = (int) Math.ceil(total * 0.8);
-        helper.assertTrue(AdaptionEvents.reachesDimensionDestroy(eighty, total, 80),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, AdaptionEvents.reachesDimensionDestroy(eighty, total, 80),
                 "the default gate must be reachable in this world: " + eighty + "/" + total);
-        helper.assertTrue(!AdaptionEvents.reachesDimensionDestroy(eighty - 1, total, 80),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !AdaptionEvents.reachesDimensionDestroy(eighty - 1, total, 80),
                 "one below the 80 percent mark must not unlock: " + (eighty - 1) + "/" + total);
         helper.succeed();
     }
@@ -350,7 +350,7 @@ public class AllAdaptationTests {
         data.adapted.add("Env_Void");
         data.levels.put("Type_Magic", 1);
 
-        helper.assertTrue(data.getAdaptCount() == 3,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.getAdaptCount() == 3,
                 "one debuff stored in both collections plus two distinct concepts must count as 3,"
                         + " got " + data.getAdaptCount());
         helper.succeed();
@@ -368,13 +368,13 @@ public class AllAdaptationTests {
 
         LegacyConcepts.migrate(data);
 
-        helper.assertTrue(!data.levels.containsKey("Fist_Copper"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.levels.containsKey("Fist_Copper"),
                 "the removed copper tier is still stored: " + data.levels.keySet());
-        helper.assertTrue(data.level("Fist_Iron") == 5,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level("Fist_Iron") == 5,
                 "copper 3 plus iron 2 should give iron 5, got " + data.level("Fist_Iron"));
-        helper.assertTrue(!data.levels.containsKey("Combat_FistDamage"),
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, !data.levels.containsKey("Combat_FistDamage"),
                 "the removed flat fist concept is still stored: " + data.levels.keySet());
-        helper.assertTrue(data.level(CombatFistTiers.concept(0)) == 4,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, data.level(CombatFistTiers.concept(0)) == 4,
                 "the flat fist's 4 levels should land on the wooden stage, got "
                         + data.level(CombatFistTiers.concept(0)));
         helper.succeed();

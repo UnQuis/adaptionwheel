@@ -4,15 +4,15 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
+import ru.adaptionwheel.test.compat.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import ru.adaptionwheel.test.compat.GameTestHolder;
+import ru.adaptionwheel.test.compat.PrefixGameTestTemplate;
 import ru.adaptionwheel.AdaptionWheel;
 
 /**
@@ -59,13 +59,13 @@ public class TempleStructureTests {
         StructureTemplate template = load(helper);
         int air = count(template, Blocks.AIR);
 
-        helper.assertTrue(air == 0, "the temple template resolved to " + air
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, air == 0, "the temple template resolved to " + air
                 + " air blocks. Its palette keys do not match what this branch reads: 1.21.1 wants "
                 + "\"Name\"/\"Properties\", 26.3 wants \"id\"/\"properties\". NbtUtils.readBlockState "
                 + "returns air for the other spelling without saying anything.");
-        helper.assertTrue(count(template, Blocks.STONE_BRICKS) > 0,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, count(template, Blocks.STONE_BRICKS) > 0,
                 "the temple template has no stone bricks in it, so it is not the temple");
-        helper.assertTrue(template.getSize().getX() > 1 && template.getSize().getY() > 1,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, template.getSize().getX() > 1 && template.getSize().getY() > 1,
                 "the temple template is flat: " + template.getSize());
         helper.succeed();
     }
@@ -79,10 +79,10 @@ public class TempleStructureTests {
 
         StructureTemplate template = load(helper);
 
-        helper.assertTrue(count(template, BuiltInRegistries.BLOCK.get(
-                        ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar"))) > 0,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, count(template, BuiltInRegistries.BLOCK.get(
+                        ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar")).get().value()) > 0,
                 "the temple's altar is missing, so the mod's own block id did not resolve");
-        helper.assertTrue(count(template, Blocks.LIGHTNING_ROD) > 0,
+        ru.adaptionwheel.test.compat.TestCompat.assertTrue(helper, count(template, Blocks.LIGHTNING_ROD) > 0,
                 "the temple's lightning rod is missing. It must be named for this branch: 1.21.1 has "
                         + "minecraft:lightning_rod and no copper family around it.");
         helper.succeed();

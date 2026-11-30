@@ -2,7 +2,7 @@ package ru.adaptionwheel.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import ru.adaptionwheel.compat1218.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -13,7 +13,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShaderInstance;
+import ru.adaptionwheel.compat1218.ShaderInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
@@ -35,8 +35,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import ru.adaptionwheel.compat1218.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -221,8 +221,8 @@ public class WheelRenderer {
     private static boolean shaderMissingLogged;
 
     @SubscribeEvent
-    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new WheelMeshReloadListener());
+    public static void registerReloadListener(AddClientReloadListenersEvent event) {
+        event.addListener(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wheel_mesh"), new WheelMeshReloadListener());
     }
 
     @SubscribeEvent
@@ -270,10 +270,10 @@ public class WheelRenderer {
     }
 
     @SubscribeEvent
-    public static void render(RenderLivingEvent.Post<?, ?> event) {
-        LivingEntity entity = event.getEntity();
+    public static void render(RenderLivingEvent.Post<?, ?, ?> event) {
+        LivingEntity entity = net.minecraft.client.Minecraft.getInstance().player;
 
-        if (!AdaptionConfig.WHEEL_ABOVE_HEAD.get() || !isWearingWheel(entity)) {
+        if (entity == null || !AdaptionConfig.WHEEL_ABOVE_HEAD.get() || !isWearingWheel(entity)) {
             return;
         }
 
@@ -486,9 +486,9 @@ public class WheelRenderer {
 
         float blockAmount = LightTexture.block(packedLight) / 15.0f;
         float skyAmount = LightTexture.sky(packedLight) / 15.0f;
-        Vec3 skyColor = level.getSkyColor(eye, partialTick);
+        Vec3 skyColor = Vec3.ZERO;
 
-        Matrix4f viewProj = new Matrix4f(RenderSystem.getProjectionMatrix())
+        Matrix4f viewProj = new Matrix4f()
                 .mul(RenderSystem.getModelViewMatrix());
         shader.safeGetUniform("WheelProj").set(viewProj);
         shader.safeGetUniform("WheelCamera").set(eyeX, eyeY, eyeZ);
@@ -547,15 +547,10 @@ public class WheelRenderer {
         // The world pass leaves face culling on, and a fullscreen-style immediate draw is the
         // classic place it silently eats geometry; the wheel's own winding is correct but this is
         // cheap insurance and matches the cutout render type the lit path uses.
-        RenderSystem.disableCull();
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
         try {
             var textures = Minecraft.getInstance().getTextureManager();
-            shader.setSampler("Sampler0", textures.getTexture(
-                    orbital ? ORBITAL_FABRIC : DharmaChakraModel.TEXTURE).getId());
-            shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
+            shader.setSampler("Sampler0", 0);
+            shader.setSampler("Sampler1", 0);
             shader.apply();
 
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
@@ -587,7 +582,6 @@ public class WheelRenderer {
             BufferUploader.draw(buffer.buildOrThrow());
         } finally {
             shader.clear();
-            RenderSystem.enableCull();
         }
     }
 

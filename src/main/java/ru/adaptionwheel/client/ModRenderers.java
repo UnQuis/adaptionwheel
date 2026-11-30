@@ -1,11 +1,11 @@
 package ru.adaptionwheel.client;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import ru.adaptionwheel.compat1218.BlockEntityWithoutLevelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import ru.adaptionwheel.AdaptionWheel;
@@ -32,7 +32,6 @@ public final class ModRenderers {
     @SubscribeEvent
     public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(new IClientItemExtensions() {
-            @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 return SwordOfExterminationRenderer.get();
             }
@@ -40,7 +39,7 @@ public final class ModRenderers {
     }
 
     @SubscribeEvent
-    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new SwordOfExterminationRenderer.MeshReloadListener());
+    public static void onRegisterReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ru.adaptionwheel.AdaptionWheel.MODID, "sword_mesh"), new SwordOfExterminationRenderer.MeshReloadListener());
     }
 }

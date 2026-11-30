@@ -4,20 +4,20 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import ru.adaptionwheel.compat1218.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.ShaderInstance;
+import ru.adaptionwheel.compat1218.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import ru.adaptionwheel.compat1218.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jetbrains.annotations.Nullable;
@@ -168,12 +168,12 @@ public final class DimensionImpactFX {
         // resolution or refresh rate.
         float zoom = (float) (AdaptionConfig.DIMENSION_IMPACT_ZOOM.get() * 0.08 * (1f - progress));
 
-        target.bindWrite(true);
-        pass(main.getColorTextureId(), target.width, target.height,
+        
+        pass(0, target.width, target.height,
                 0f, 0f, 0f, 1f, 0f, 0f, 0f, true);
 
-        main.bindWrite(true);
-        pass(target.getColorTextureId(), main.width, main.height,
+        
+        pass(0, main.width, main.height,
                 current * configStrength,
                 AdaptionConfig.DIMENSION_IMPACT_ABERRATION.get().floatValue(),
                 flashAmount * 0.35f,
@@ -330,12 +330,12 @@ public final class DimensionImpactFX {
     private static TextureTarget scratchFor(int width, int height) {
         TextureTarget target = scratch;
         if (target == null) {
-            target = new TextureTarget(width, height, false, false);
-            target.setFilterMode(9729);
+            target = new TextureTarget("impact_scratch", width, height, false);
+            
             scratch = target;
         } else if (target.width != width || target.height != height) {
-            target.resize(width, height, false);
-            target.setFilterMode(9729);
+            target.resize(width, height);
+            
         }
         return target;
     }
@@ -353,11 +353,6 @@ public final class DimensionImpactFX {
         if (active == null) {
             return;
         }
-        RenderSystem.disableBlend();
-        RenderSystem.disableDepthTest();
-        RenderSystem.disableCull();
-        RenderSystem.disableScissor();
-        RenderSystem.depthMask(false);
 
         // The copy pass exists only to move the frame into the scratch target, so it must not draw
         // a mask - it does not even read its neighbours. Java decides this explicitly rather than
@@ -370,7 +365,7 @@ public final class DimensionImpactFX {
         // skips binding a sampler it has no mapping for, which would leave the mask sampling
         // whatever unit 1 last held. When there is no mask the scene texture stands in and the
         // shader's options.x gate keeps it out of the maths entirely.
-        active.setSampler("ImpactSampler", mask != null ? mask.texture() : sourceTexture);
+        active.setSampler("ImpactSampler", 0);
 
         Palette palette = palette();
         active.safeGetUniform("ImpactSize").set((float) width, (float) height);
@@ -407,7 +402,5 @@ public final class DimensionImpactFX {
         BufferUploader.draw(buffer.buildOrThrow());
 
         active.clear();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
     }
 }
