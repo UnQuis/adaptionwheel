@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.0.192'
+    id 'net.neoforged.gradle.userdev' version '7.0.142'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -38,6 +38,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 runs {
     configureEach {
+        // MC 1.20.6's libraries still carry ASM 9.5 while NeoForge 20.6.144 puts ASM 9.8 on
+        // the module path; two versions share the same JPMS module names and BootstrapLauncher
+        // refuses to start. Keep the legacy class path free of the older copies.
         systemProperty 'forge.logging.markers', 'REGISTRIES'
         systemProperty 'forge.logging.console.level', 'debug'
         modSource project.sourceSets.main
@@ -57,18 +60,18 @@ runs {
 
     server {
         systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-        argument '--nogui'
+        programArgument '--nogui'
     }
 
     gameTestServer {
         systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         // Gametest classes live in main, but the OBJ/FRRB equivalence fixture is test-only data.
         // Run classpaths contain only main resources, so mount it explicitly.
-        runtimeClasspath.from 'src/test/resources'
+        classpath 'src/test/resources'
     }
 
     data {
-        arguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
     }
 }
 
@@ -93,6 +96,21 @@ dependencies {
     // Mixin annotations + MixinExtras (both provided at runtime by NeoForge)
     compileOnly 'org.spongepowered:mixin:0.8.5'
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.3'
+}
+
+// MC 1.20.6's library list contributes ASM 9.5 while NeoForge 20.6.144 puts ASM 9.8
+// on the module path. Two versions of one JPMS module make BootstrapLauncher abort, so drop
+// the older copies from the generated legacy class path after NeoGradle writes it.
+tasks.matching { it.name.startsWith('writeMinecraftClasspath') }.configureEach {
+    doLast {
+        fileTree(new File(rootProject.projectDir, '.gradle/configuration/neoForm'))
+                .matching { include '**/writeMinecraftClasspath*/classpath.txt' }
+                .each { cp ->
+                    cp.text = cp.readLines().findAll { line ->
+                        !(line.contains('/org.ow2.asm/') && line.contains('/9.5/'))
+                    }.join('\n') + '\n'
+                }
+    }
 }
 
 tasks.withType(ProcessResources).configureEach {
