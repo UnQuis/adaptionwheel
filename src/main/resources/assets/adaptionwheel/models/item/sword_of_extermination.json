@@ -1,3 +1,5 @@
 {
-  "parent": "builtin/entity"
+  "type": "minecraft:special",
+  "base": "minecraft:item/iron_sword",
+  "model": { "type": "adaptionwheel:soe_blade" }
 }

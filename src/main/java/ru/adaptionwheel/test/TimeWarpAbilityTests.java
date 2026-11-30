@@ -61,7 +61,7 @@ public class TimeWarpAbilityTests {
     public static void onlyTheSlowTickRunsForEntitiesInTheSphere(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         UUID owner = UUID.randomUUID();
-        Entity inside = EntityType.COW.create(level);
+        Entity inside = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         inside.setPos(2.0, 100.0, 0.0);
 
         TimeWarpAbility.activate(owner, level, new BlockPos(0, 100, 0), 4f, 0.2f,
@@ -85,9 +85,9 @@ public class TimeWarpAbilityTests {
         UUID owner = UUID.randomUUID();
         BlockPos centre = new BlockPos(0, 100, 0);
 
-        Entity outside = EntityType.COW.create(level);
+        Entity outside = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         outside.setPos(80.0, 100.0, 0.0);
-        Entity inside = EntityType.COW.create(level);
+        Entity inside = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         inside.setPos(2.0, 100.0, 0.0);
 
         long endsAt = level.getGameTime() + 2000L;
@@ -108,7 +108,7 @@ public class TimeWarpAbilityTests {
 
     /** A plain entity carrying the owner's UUID: no mock login, so Curios stays out of the test. */
     private static Entity ownerEntity(GameTestHelper helper, UUID owner) {
-        Entity entity = EntityType.COW.create(helper.getLevel());
+        Entity entity = EntityType.COW.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         entity.setUUID(owner);
         entity.setPos(1.0, 100.0, 0.0);
         return entity;

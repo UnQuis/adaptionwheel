@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -64,7 +66,7 @@ import java.util.Optional;
  * drawn as a quad. A 3D blade in a 16-pixel slot is unreadable, and the sprite is already the
  * item's face everywhere else.
  */
-public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelRenderer {
+public final class SwordOfExterminationRenderer implements NoDataSpecialModelRenderer {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -148,7 +150,6 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
     private static final float AMBIENT = 0.50F;
 
     private SwordOfExterminationRenderer() {
-        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
 
     /** Lazily built on the render thread, the first time an item is drawn. */
@@ -167,8 +168,8 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
     }
 
     @Override
-    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose,
-                             MultiBufferSource buffers, int light, int overlay) {
+    public void render(ItemDisplayContext context, PoseStack pose,
+                       MultiBufferSource buffers, int light, int overlay, boolean foil) {
         pose.pushPose();
         // ItemRenderer has already applied translate(-0.5, -0.5, -0.5), so the item box spans
         // 0..1 here; everything below is written around a centred box.
@@ -329,6 +330,24 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
         @Override
         protected void apply(ObjMesh mesh, ResourceManager resources, ProfilerFiller profiler) {
             bladeMesh = mesh;
+        }
+    }
+
+    /**
+     * The 1.21.4 item-model API bakes custom geometry through a special model renderer instead of
+     * {@code IClientItemExtensions#getCustomRenderer}; the item JSON selects this by id.
+     */
+    public record Unbaked() implements SpecialModelRenderer.Unbaked {
+        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
+
+        @Override
+        public MapCodec<? extends SpecialModelRenderer.Unbaked> type() {
+            return MAP_CODEC;
+        }
+
+        @Override
+        public SpecialModelRenderer<?> bake(EntityModelSet models) {
+            return get();
         }
     }
 }

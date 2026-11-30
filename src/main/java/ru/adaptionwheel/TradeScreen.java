@@ -2,6 +2,7 @@ package ru.adaptionwheel;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -90,7 +91,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
         if (!menu.hasWheel()) {
             wheelHint(g, ox + TradeMenu.WHEEL_X - 1, oy + TradeMenu.WHEEL_Y - 1);
 
-            g.blit(WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
+            g.blit(RenderType::guiTextured, WHEEL_SLOT_ICON, ox + TradeMenu.WHEEL_X, oy + TradeMenu.WHEEL_Y,
                     0, 0, 16, 16, 32, 32);
         }
 

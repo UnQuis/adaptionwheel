@@ -79,7 +79,7 @@ public class TempleStructureTests {
 
         StructureTemplate template = load(helper);
 
-        helper.assertTrue(count(template, BuiltInRegistries.BLOCK.get(
+        helper.assertTrue(count(template, BuiltInRegistries.BLOCK.getValue(
                         ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "resonance_altar"))) > 0,
                 "the temple's altar is missing, so the mod's own block id did not resolve");
         helper.assertTrue(count(template, Blocks.LIGHTNING_ROD) > 0,

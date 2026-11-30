@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
 import ru.adaptionwheel.config.AdaptionConfig;
 import ru.adaptionwheel.menu.ResonanceAltarMenu;
@@ -20,8 +21,8 @@ public class ResonanceAltarBlock extends Block {
 
     public static final double RANGE = 8.0D;
 
-    public ResonanceAltarBlock() {
-        super(ModBlocks.base(MapColor.COLOR_CYAN, 4.5F, 9.0F).lightLevel(state -> 7));
+    public ResonanceAltarBlock(ResourceLocation id) {
+        super(ModBlocks.base(id, MapColor.COLOR_CYAN, 4.5F, 9.0F).lightLevel(state -> 7));
     }
 
     public static boolean isAltar(BlockState state) {

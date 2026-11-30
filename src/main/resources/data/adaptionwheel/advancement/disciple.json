@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "adaptionwheel:disciple"
+      "id": "adaptionwheel:disciple_spawn_egg"
     },
     "title": {
       "translate": "adv.adaptionwheel.disciple.title"
@@ -19,7 +19,9 @@
     "kill": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
-        "entity": "adaptionwheel:disciple"
+        "entity": {
+          "type": "adaptionwheel:disciple"
+        }
       }
     }
   },

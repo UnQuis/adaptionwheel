@@ -192,7 +192,7 @@ public class AllAdaptationTests {
                 expected = true;
             } else {
                 try {
-                    expected = type.create(helper.getLevel()) instanceof LivingEntity;
+                    expected = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof LivingEntity;
                 } catch (RuntimeException e) {
                     // A modded type whose constructor throws cannot be classified either way; the
                     // predicate must not throw for it, but there is nothing to compare against.

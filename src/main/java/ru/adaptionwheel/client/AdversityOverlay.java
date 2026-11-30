@@ -127,7 +127,7 @@ public final class AdversityOverlay {
 
     private static void drawTexturedQuad(PoseStack pose, int x, int y, int size, int argb) {
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_TEX_COLOR);
         RenderSystem.setShaderTexture(0, AdaptionHud.WHEEL_TEXTURE);
         Matrix4f matrix = pose.last().pose();
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);

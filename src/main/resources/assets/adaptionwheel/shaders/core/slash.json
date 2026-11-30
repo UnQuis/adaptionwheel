@@ -1,6 +1,6 @@
 {
-  "vertex": "adaptionwheel:slash",
-  "fragment": "adaptionwheel:slash",
+  "vertex": "adaptionwheel:core/slash",
+  "fragment": "adaptionwheel:core/slash",
   "attributes": [
     "Position",
     "UV0"

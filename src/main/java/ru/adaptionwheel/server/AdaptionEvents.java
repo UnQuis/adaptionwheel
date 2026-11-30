@@ -395,7 +395,7 @@ public class AdaptionEvents {
             double x = player.getX() + (random.nextDouble() - 0.5D) * 32.0D;
             double z = player.getZ() + (random.nextDouble() - 0.5D) * 32.0D;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-            if (y <= level.getMinBuildHeight() + 1) {
+            if (y <= level.getMinY() + 1) {
                 continue;
             }
             BlockPos pos = BlockPos.containing(x, y, z);
@@ -414,13 +414,14 @@ public class AdaptionEvents {
         // position the game guarantees to be usable (the End's obsidian platform included).
         BlockPos spawn = level.getSharedSpawnPos();
         int y = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()),
-                level.getMinBuildHeight() + 1);
+                level.getMinY() + 1);
         teleportRescue(player, level, spawn.getX() + 0.5D, y, spawn.getZ() + 0.5D);
         data.lastVoidRescueTick = now;
     }
 
     private static void teleportRescue(ServerPlayer player, ServerLevel level, double x, double y, double z) {
-        player.teleportTo(level, x, y, z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, x, y, z, net.minecraft.world.entity.Relative.ALL,
+                player.getYRot(), player.getXRot(), false);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         player.setAirSupply(player.getMaxAirSupply());
@@ -1160,7 +1161,7 @@ public class AdaptionEvents {
         boolean usedFallback = false;
         for (int i = 0; i < extraRolls; i++) {
             java.util.List<ItemStack> lootRoll = serverLevel.getServer().reloadableRegistries()
-                    .getLootTable(dead.getLootTable()).getRandomItems(params);
+                    .getLootTable(dead.getLootTable().orElse(null)).getRandomItems(params);
             if (lootRoll.isEmpty()) {
                 if (!usedFallback && !baseDrops.isEmpty()) {
                     for (ItemStack fallbackStack : baseDrops) {
@@ -1971,7 +1972,9 @@ public class AdaptionEvents {
             if (target == player || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
-            if (!target.hurt(source, damage) || target.isRemoved() || !target.isAlive()) {
+            float hpBefore = target.getHealth();
+            target.hurt(source, damage);
+            if (target.getHealth() >= hpBefore || target.isRemoved() || !target.isAlive()) {
                 continue;
             }
             Vec3 away = target.position().subtract(player.position());
@@ -2332,7 +2335,7 @@ public class AdaptionEvents {
             return true;
         }
         try {
-            return type.create(level) instanceof LivingEntity;
+            return type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof LivingEntity;
         } catch (RuntimeException e) {
             // A modded entity whose constructor throws must not take the whole grant down with it:
             // skipping one type is better than granting none.

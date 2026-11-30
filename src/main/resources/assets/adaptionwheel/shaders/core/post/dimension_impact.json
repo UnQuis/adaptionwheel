@@ -1,6 +1,6 @@
 {
-    "vertex": "adaptionwheel:post/dimension_impact",
-    "fragment": "adaptionwheel:post/dimension_impact",
+    "vertex": "adaptionwheel:core/post/dimension_impact",
+    "fragment": "adaptionwheel:core/post/dimension_impact",
     "attributes": [
         "Position",
         "UV0"

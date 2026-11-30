@@ -1,6 +1,6 @@
 {
-    "vertex": "adaptionwheel:wheel_metal",
-    "fragment": "adaptionwheel:wheel_metal",
+    "vertex": "adaptionwheel:core/wheel_metal",
+    "fragment": "adaptionwheel:core/wheel_metal",
     "attributes": [
         "Position",
         "UV0",

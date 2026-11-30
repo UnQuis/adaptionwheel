@@ -12,11 +12,12 @@ public final class ModSpawnEggs {
             DeferredRegister.create(Registries.ITEM, AdaptionWheel.MODID);
 
     public static final DeferredHolder<Item, Item> DISCIPLE_EGG =
-            EGGS.register("disciple_spawn_egg", () ->
+            EGGS.register("disciple_spawn_egg", id ->
 
-                    new net.neoforged.neoforge.common.DeferredSpawnEggItem(
-                            () -> ModEntities.DISCIPLE.get(), 0xFFB03D8B, 0xFF201830,
-                            new Item.Properties()));
+                    new net.minecraft.world.item.SpawnEggItem(
+                            ModEntities.DISCIPLE.get(),
+                            new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(
+                                    Registries.ITEM, id))));
 
     private ModSpawnEggs() {
     }

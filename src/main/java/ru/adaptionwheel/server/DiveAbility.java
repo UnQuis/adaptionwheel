@@ -193,7 +193,9 @@ public final class DiveAbility {
                 if (target.isRemoved() || !target.isAlive()) {
                     continue;
                 }
-                if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                float hpBefore = target.getHealth();
+                target.hurt(player.damageSources().playerAttack(player), damage);
+                if (target.getHealth() < hpBefore) {
                     Vec3 away = target.position().subtract(player.position());
                     double horizontal = Math.max(0.25, Math.sqrt(away.x * away.x + away.z * away.z));
                     target.push(away.x / horizontal * 1.4, 0.55, away.z / horizontal * 1.4);

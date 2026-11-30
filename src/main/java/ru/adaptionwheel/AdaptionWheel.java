@@ -116,6 +116,23 @@ public class AdaptionWheel {
         }
 
         @SubscribeEvent
+        public static void onRegisterSpecialModels(
+                net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) {
+            event.register(ResourceLocation.fromNamespaceAndPath(MODID, "soe_blade"),
+                    ru.adaptionwheel.client.SwordOfExterminationRenderer.Unbaked.MAP_CODEC);
+        }
+
+        @SubscribeEvent
+        public static void onSpawnPlacements(
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+            event.register(ru.adaptionwheel.entity.ModEntities.DISCIPLE.get(),
+                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.world.entity.Mob::checkMobSpawnRules,
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
+
+        @SubscribeEvent
         public static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
             if (isTab(event.getTabKey(), "functional_blocks")) {
 

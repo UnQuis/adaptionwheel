@@ -114,7 +114,7 @@ public final class AltarOfferings {
         for (String itemId : items) {
 
             ResourceLocation key = ResourceLocation.parse(itemId);
-            Item item = BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.get(key) : null;
+            Item item = BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.getValue(key) : null;
             if (item != null) {
                 built.computeIfAbsent(item, k -> new ArrayList<>()).add(mob);
             } else {

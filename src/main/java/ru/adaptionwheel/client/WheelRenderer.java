@@ -13,7 +13,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
@@ -35,7 +37,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.joml.Matrix3f;
@@ -192,7 +194,7 @@ public class WheelRenderer {
      * they follow the level's own sky colour and sun angle.
      */
     private static final ResourceLocation WHEEL_SHADER = ResourceLocation.fromNamespaceAndPath(
-            AdaptionWheel.MODID, "wheel_metal");
+            AdaptionWheel.MODID, "core/wheel_metal");
 
     /**
      * The reflected light sources, as individual uniforms.
@@ -215,29 +217,22 @@ public class WheelRenderer {
     }
 
     /** Null until {@link #registerShaders} has compiled it; the old CPU-lit path covers that. */
-    private static volatile ShaderInstance wheelShader;
+    private static final ShaderProgram WHEEL_PROGRAM =
+            new ShaderProgram(WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, ShaderDefines.EMPTY);
+    private static volatile CompiledShaderProgram wheelShader;
 
     /** One-shot, because a shader that failed to compile is otherwise silent. */
     private static boolean shaderMissingLogged;
 
     @SubscribeEvent
-    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new WheelMeshReloadListener());
+    public static void registerReloadListener(AddClientReloadListenersEvent event) {
+        event.addListener(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "wheel_mesh"),
+                new WheelMeshReloadListener());
     }
 
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), WHEEL_SHADER, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
-                    instance -> wheelShader = instance);
-        } catch (IOException e) {
-            // A wheel drawn with the old lighting model is worse than a reflecting one and much
-            // better than none: the fallback below is what keeps a broken driver from deleting the
-            // wheel from the game entirely.
-            LOGGER.error("[{}] Could not compile the wheel metal shader {}; the wheel will use the "
-                    + "old per-vertex lighting", AdaptionWheel.MODID, WHEEL_SHADER, e);
-        }
+        event.registerShader(WHEEL_PROGRAM);
     }
 
     /**
@@ -270,8 +265,11 @@ public class WheelRenderer {
     }
 
     @SubscribeEvent
-    public static void render(RenderLivingEvent.Post<?, ?> event) {
-        LivingEntity entity = event.getEntity();
+    public static void render(RenderLivingEvent.Post<?, ?, ?> event) {
+        LivingEntity entity = ru.adaptionwheel.client.slashcut.CapturaCorpo.rendered();
+        if (entity == null) {
+            return;
+        }
 
         if (!AdaptionConfig.WHEEL_ABOVE_HEAD.get() || !isWearingWheel(entity)) {
             return;
@@ -462,7 +460,7 @@ public class WheelRenderer {
      */
     private static void drawMeshShader(ObjMesh mesh, PoseStack poseStack, int tint, int packedLight,
                                        LivingEntity entity, float partialTick, String skin) {
-        ShaderInstance shader = wheelShader;
+        CompiledShaderProgram shader = wheelShader;
         if (shader == null) {
             return;
         }
@@ -486,14 +484,16 @@ public class WheelRenderer {
 
         float blockAmount = LightTexture.block(packedLight) / 15.0f;
         float skyAmount = LightTexture.sky(packedLight) / 15.0f;
-        Vec3 skyColor = level.getSkyColor(eye, partialTick);
+        int skyArgb = level.getSkyColor(eye, partialTick);
+        Vec3 skyColor = new Vec3(((skyArgb >> 16) & 0xFF) / 255.0F,
+                ((skyArgb >> 8) & 0xFF) / 255.0F, (skyArgb & 0xFF) / 255.0F);
 
         Matrix4f viewProj = new Matrix4f(RenderSystem.getProjectionMatrix())
                 .mul(RenderSystem.getModelViewMatrix());
         shader.safeGetUniform("WheelProj").set(viewProj);
         shader.safeGetUniform("WheelCamera").set(eyeX, eyeY, eyeZ);
         // The emissive bands run on an explicit clock. RenderSystem stores the time as
-        // (gameTime % 24000 + partialTick) / 24000 and ShaderInstance only copies it into GameTime
+        // (gameTime % 24000 + partialTick) / 24000 and CompiledShaderProgram only copies it into GameTime
         // during chunk-section rendering, so an immediate draw has to upload it itself.
         shader.safeGetUniform("GameTime").set(((float) (level.getGameTime() % 24000L) + partialTick) / 24000.0F);
         // x selects the material branch; the rest is reserved for future per-skin parameters.
@@ -553,9 +553,12 @@ public class WheelRenderer {
         RenderSystem.disableBlend();
         try {
             var textures = Minecraft.getInstance().getTextureManager();
-            shader.setSampler("Sampler0", textures.getTexture(
+            shader.bindSampler("Sampler0", textures.getTexture(
                     orbital ? ORBITAL_FABRIC : DharmaChakraModel.TEXTURE).getId());
-            shader.setSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
+            shader.bindSampler("Sampler1", textures.getTexture(ORBITAL_FABRIC).getId());
+            shader.setDefaultUniforms(VertexFormat.Mode.TRIANGLES,
+                    RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(),
+                    Minecraft.getInstance().getWindow());
             shader.apply();
 
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
@@ -584,7 +587,7 @@ public class WheelRenderer {
                             .setNormal(SHADER_NORMAL_SCRATCH.x(), SHADER_NORMAL_SCRATCH.y(), SHADER_NORMAL_SCRATCH.z());
                 }
             }
-            BufferUploader.draw(buffer.buildOrThrow());
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
         } finally {
             shader.clear();
             RenderSystem.enableCull();

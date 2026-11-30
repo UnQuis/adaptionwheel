@@ -5,13 +5,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.resources.ResourceLocation;
 
 public class AdaptationBrazierBlock extends Block {
 
     public static final double RANGE = 5.0D;
 
-    public AdaptationBrazierBlock() {
-        super(ModBlocks.base(MapColor.COLOR_PURPLE, 3.0F, 6.0F).lightLevel(state -> 9));
+    public AdaptationBrazierBlock(ResourceLocation id) {
+        super(ModBlocks.base(id, MapColor.COLOR_PURPLE, 3.0F, 6.0F).lightLevel(state -> 9));
     }
 
     public static boolean isBrazier(BlockState state) {

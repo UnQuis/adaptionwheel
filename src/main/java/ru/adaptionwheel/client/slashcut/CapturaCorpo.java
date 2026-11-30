@@ -37,6 +37,12 @@ public final class CapturaCorpo {
     private static final Map<Integer, Long> HIDDEN = new HashMap<>();
     private static final Map<Integer, Long> SEEN = new HashMap<>();
     private static LivingEntity current;
+    private static LivingEntity rendered;
+
+    /** The entity the dispatcher is drawing right now; the 1.21.4 render event carries only state. */
+    public static LivingEntity rendered() {
+        return rendered;
+    }
     private static boolean rootSeen;
 
     private static final Field CUBE_POLYGONS = field(ModelPart.Cube.class, "polygons");
@@ -54,11 +60,13 @@ public final class CapturaCorpo {
     }
 
     public static void begin(LivingEntity entity) {
+        rendered = entity;
         current = entity != null && worthCapturing(entity) ? entity : null;
         rootSeen = false;
     }
 
     public static void end() {
+        rendered = null;
         current = null;
         rootSeen = false;
     }
@@ -190,9 +198,12 @@ public final class CapturaCorpo {
 
     @SuppressWarnings("unchecked")
     private static ResourceLocation textureOf(LivingEntity entity) {
-        EntityRenderer<LivingEntity> renderer = (EntityRenderer<LivingEntity>)
-                Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-        return renderer == null ? null : renderer.getTextureLocation(entity);
+        var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+        if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> living) {
+            net.minecraft.client.renderer.entity.LivingEntityRenderer raw = (net.minecraft.client.renderer.entity.LivingEntityRenderer) living;
+            return raw.getTextureLocation((net.minecraft.client.renderer.entity.state.LivingEntityRenderState) raw.createRenderState(entity, 1.0F));
+        }
+        return net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
     }
 
     private static int[] range(int base, int length) {
