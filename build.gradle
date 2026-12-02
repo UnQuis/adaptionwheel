@@ -21,6 +21,9 @@ legacyForge {
         neoForgeVersion = "1.20.1-47.1.106"
     }
     runs {
+        client {
+            client()
+        }
         server {
             server()
         }
