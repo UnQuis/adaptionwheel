@@ -21,7 +21,7 @@ public abstract class EntityRenderDispatcherMixin {
     @Inject(method = "render",
             at = @At("HEAD"), cancellable = true)
     private void adaptionwheel$beginCapture(Entity entity, double x, double y, double z,
-                                            float yaw, float partialTick, PoseStack pose,
+                                            float partialTick, PoseStack pose,
                                             MultiBufferSource buffers, int light, CallbackInfo ci) {
         if (CapturaCorpo.isHidden(entity.getId())) {
             CapturaCorpo.end();
@@ -34,7 +34,7 @@ public abstract class EntityRenderDispatcherMixin {
     @Inject(method = "render",
             at = @At("TAIL"))
     private void adaptionwheel$endCapture(Entity entity, double x, double y, double z,
-                                          float yaw, float partialTick, PoseStack pose,
+                                          float partialTick, PoseStack pose,
                                           MultiBufferSource buffers, int light, CallbackInfo ci) {
         CapturaCorpo.end();
     }
