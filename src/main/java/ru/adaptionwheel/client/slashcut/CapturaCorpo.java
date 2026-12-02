@@ -36,6 +36,7 @@ public final class CapturaCorpo {
     private static final Map<Integer, Corpo> CACHE = new HashMap<>();
     private static final Map<Integer, Long> HIDDEN = new HashMap<>();
     private static final Map<Integer, Long> SEEN = new HashMap<>();
+    private static final Map<net.minecraft.client.renderer.entity.state.EntityRenderState, LivingEntity> STATE_ENTITY = new java.util.WeakHashMap<>();
     private static LivingEntity current;
     private static boolean rootSeen;
 
@@ -95,9 +96,18 @@ public final class CapturaCorpo {
         return false;
     }
 
+    public static void mapState(net.minecraft.client.renderer.entity.state.EntityRenderState state, LivingEntity entity) {
+        if (state != null && entity != null) STATE_ENTITY.put(state, entity);
+    }
+
+    public static LivingEntity entityFor(net.minecraft.client.renderer.entity.state.EntityRenderState state) {
+        return state == null ? null : STATE_ENTITY.get(state);
+    }
+
     public static void clear() {
         CACHE.clear();
         HIDDEN.clear();
+        STATE_ENTITY.clear();
         SEEN.clear();
         current = null;
         rootSeen = false;
