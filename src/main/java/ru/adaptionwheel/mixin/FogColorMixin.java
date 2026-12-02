@@ -11,7 +11,7 @@ import ru.adaptionwheel.client.SeaEyeFog;
 @Mixin(FogRenderer.class)
 public abstract class FogColorMixin {
 
-    @Redirect(method = "setupColor", at = @At(value = "INVOKE",
+    @Redirect(method = "computeFogColor", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"))
     private static FogType adaptionwheel$seaEyeColor(Camera camera) {
         FogType reported = camera.getFluidInCamera();
