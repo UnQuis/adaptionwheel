@@ -28,6 +28,8 @@
     "AbstractContainerScreenAccess",
     "CachePanelClickMixin",
     "EntityRenderDispatcherMixin",
+    "RenderStateEntityMixin",
+    "LivingEntityRendererStateMixin",
     "ModelPartMixin",
     "client.TimeWarpClientLevelMixin",
     "client.TimeWarpEntityLerpMixin",
