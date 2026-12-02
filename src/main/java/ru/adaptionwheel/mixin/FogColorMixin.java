@@ -12,9 +12,9 @@ import ru.adaptionwheel.client.SeaEyeFog;
 @Mixin(FogRenderer.class)
 public abstract class FogColorMixin {
 
-    /** 1.21.9 asks one private method for both the fog colour and the fog distances. */
+    /** 1.21.11 asks one private method for both the fog colour and the fog distances. */
     @Inject(method = "getFogType", at = @At("HEAD"), cancellable = true)
-    private static void adaptionwheel$seaEye(Camera camera, boolean respectBossFog,
+    private static void adaptionwheel$seaEye(Camera camera,
                                              CallbackInfoReturnable<FogType> cir) {
         FogType reported = camera.getFluidInCamera();
         if (SeaEyeFog.suppresses(reported)) {
