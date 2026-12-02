@@ -1,6 +1,5 @@
 package ru.adaptionwheel.mixin;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -10,8 +9,11 @@ import ru.adaptionwheel.client.DarknessLightmap;
 public class LightTextureMixin {
 
     @ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/NativeImage;setPixelRGBA(III)V"), index = 2)
-    private int adaptionwheel$liftDarkness(int argb) {
-        return DarknessLightmap.lift(argb);
+            target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;[F)V", ordinal = 7), index = 1)
+    private float[] adaptionwheel$liftDarkness(float[] original) {
+        if (original.length > 0) {
+            original[0] = DarknessLightmap.liftBrightness(original[0]);
+        }
+        return original;
     }
 }

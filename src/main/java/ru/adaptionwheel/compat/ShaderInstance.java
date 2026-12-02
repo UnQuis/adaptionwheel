@@ -59,8 +59,8 @@ public final class ShaderInstance {
         }
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(id)
-                .withVertexShader(json.get("vertex").getAsString())
-                .withFragmentShader(json.get("fragment").getAsString())
+                .withVertexShader(shaderRef(json.get("vertex").getAsString()))
+                .withFragmentShader(shaderRef(json.get("fragment").getAsString()))
                 .withVertexFormat(format, mode)
                 .withCull(cull)
                 .withDepthWrite(depthWrite)
@@ -105,6 +105,13 @@ public final class ShaderInstance {
     }
 
     public void setSampler(String name, GpuTexture texture) { samplers.put(name, texture); }
+
+    private static ResourceLocation shaderRef(String raw) {
+        ResourceLocation r = ResourceLocation.parse(raw);
+        String path = r.getPath();
+        if (path.startsWith("core/")) return r;
+        return ResourceLocation.fromNamespaceAndPath(r.getNamespace(), "core/" + path);
+    }
 
     public void apply() { current = this; }
 
