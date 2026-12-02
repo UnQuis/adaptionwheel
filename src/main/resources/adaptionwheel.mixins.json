@@ -23,7 +23,6 @@
     "HurtCamMixin",
     "LightTextureMixin",
     "FogColorMixin",
-    "FogDistanceMixin",
     "AbstractContainerScreenAccess",
     "CachePanelClickMixin",
     "EntityRenderDispatcherMixin",
