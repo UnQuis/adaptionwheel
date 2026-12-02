@@ -13,11 +13,11 @@ import ru.adaptionwheel.client.slashcut.CapturaCorpo;
 @Mixin(ModelPart.class)
 public abstract class ModelPartMixin {
 
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V",
+    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V",
             at = @At("HEAD"))
     private void adaptionwheel$captureModel(PoseStack pose, VertexConsumer consumer,
-                                            int packedLight, int packedOverlay, int color,
+                                            int packedLight, int packedOverlay,
                                             CallbackInfo ci) {
-        CapturaCorpo.captureRootIfNeeded((ModelPart) (Object) this, pose, packedLight, color);
+        CapturaCorpo.captureRootIfNeeded((ModelPart) (Object) this, pose, packedLight, 0xFFFFFFFF);
     }
 }
