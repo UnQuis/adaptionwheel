@@ -69,6 +69,11 @@ public final class DarknessLightmap {
         return a << 24 | nr << 16 | ng << 8 | nb;
     }
 
+    public static float liftBrightness(float original) {
+        if (!active) return original;
+        return Math.max(original, floor);
+    }
+
     public static boolean isActive() {
         return active;
     }
