@@ -87,7 +87,7 @@ public class AdaptionWheel {
         });
     }
 
-    @Mod.EventBusSubscriber(modid = MODID)
+    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
 
         private static boolean isTab(ResourceKey<CreativeModeTab> key, String id) {
