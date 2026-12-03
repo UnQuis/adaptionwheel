@@ -20,7 +20,7 @@ public abstract class TimeWarpEntityLerpMixin {
 
     @Inject(method = "lerpTo", at = @At("HEAD"), cancellable = true)
     private void adaptionwheel$warpLerp(double x, double y, double z, float yRot, float xRot,
-                                        int steps, CallbackInfo ci) {
+                                        int steps, boolean teleport, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (!TimeWarpClient.afeta(entity)) {
             return;
