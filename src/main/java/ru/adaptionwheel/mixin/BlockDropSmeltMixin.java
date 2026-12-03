@@ -16,7 +16,7 @@ import ru.adaptionwheel.server.SynergyHooks;
 @Mixin(Block.class)
 public abstract class BlockDropSmeltMixin {
 
-    @ModifyVariable(method = "popResource(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/item/ItemEntity;",
+    @ModifyVariable(method = "popResource(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V",
             at = @At("HEAD"), argsOnly = true, index = 2)
     private static ItemStack aw$smeltDrop(ItemStack stack) {
         if (SynergyHooks.BREAKER.get() == null) {
