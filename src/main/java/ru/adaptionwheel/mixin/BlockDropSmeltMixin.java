@@ -26,12 +26,12 @@ public abstract class BlockDropSmeltMixin {
         return smelted == null ? stack : smelted.copyWithCount(stack.getCount());
     }
 
-    @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Z)V",
+    @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
             at = @At("TAIL"))
-    private static void aw$clearBreaker( net.minecraft.world.level.block.state.BlockState state, Level level,
-                                          BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity be,
-                                          net.minecraft.world.entity.Entity entity, ItemStack tool,
-                                          boolean dropXp, CallbackInfo ci) {
+    private static void aw$clearBreaker(net.minecraft.world.level.block.state.BlockState state, Level level,
+                                        BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity be,
+                                        net.minecraft.world.entity.Entity entity, ItemStack tool,
+                                        CallbackInfo ci) {
         SynergyHooks.BREAKER.remove();
     }
 }
