@@ -408,5 +408,8 @@ void main() {
     }
 
     color = aces(color * WheelParams.w);
-    fragColor = vec4(color, 1.0);
+    // WheelTint.a is 1.0 for the normal draw and the ghost fade for a Time Warp afterimage,
+    // whose renderer enables blending; without it this shader writes opaque pixels and the
+    // ghost wheel stays solid.
+    fragColor = vec4(color, WheelTint.a);
 }

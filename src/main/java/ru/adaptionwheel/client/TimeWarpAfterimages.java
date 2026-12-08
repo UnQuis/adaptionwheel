@@ -37,9 +37,9 @@ public final class TimeWarpAfterimages {
     private static final double MIN_MOVE_SQR = 0.25 * 0.25;
     private static final int MAX_GHOSTS = 32;
     private static final float ALPHA = 0.45f;
-    private static final float TINT_R = 0.49f;
-    private static final float TINT_G = 0.83f;
-    private static final float TINT_B = 1.0f;
+    static final float TINT_R = 0.49f;
+    static final float TINT_G = 0.83f;
+    static final float TINT_B = 1.0f;
 
     private static final List<Ghost> GHOSTS = new ArrayList<>();
     private static int sample;
@@ -48,6 +48,7 @@ public final class TimeWarpAfterimages {
     private static double lastZ;
     private static boolean hasLast;
     private static boolean drawingGhost;
+    private static float drawingAlpha;
 
     private static final class Ghost {
         final double x;
@@ -77,6 +78,15 @@ public final class TimeWarpAfterimages {
     /** True while the afterimages are being drawn, so the renderer can switch to a translucent type. */
     public static boolean isDrawingGhost() {
         return drawingGhost;
+    }
+
+    /**
+     * Alpha of the ghost being drawn right now, or 0 outside a ghost pass. Custom renderers that
+     * draw outside the vanilla living-entity shader need it: {@code setShaderColor} reaches those
+     * programs as {@code ColorModulator}, and the wheel's own PBR program has no such uniform.
+     */
+    public static float ghostAlpha() {
+        return drawingGhost ? drawingAlpha : 0.0F;
     }
 
     @SubscribeEvent
@@ -141,6 +151,7 @@ public final class TimeWarpAfterimages {
         try {
             for (Ghost ghost : ordered) {
                 float alpha = ALPHA * (1f - ghost.age / (float) LIFE_TICKS);
+                drawingAlpha = alpha;
                 RenderSystem.setShaderColor(TINT_R, TINT_G, TINT_B, alpha);
                 int light = LevelRenderer.getLightColor(level, BlockPos.containing(ghost.x, ghost.y + lightY, ghost.z));
                 dispatcher.render(player, ghost.x - camera.x, ghost.y - camera.y, ghost.z - camera.z,
@@ -149,6 +160,7 @@ public final class TimeWarpAfterimages {
             }
         } finally {
             drawingGhost = false;
+            drawingAlpha = 0.0F;
             dispatcher.setRenderShadow(true);
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         }

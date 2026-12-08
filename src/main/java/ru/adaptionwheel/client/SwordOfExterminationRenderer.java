@@ -208,7 +208,11 @@ public final class SwordOfExterminationRenderer extends BlockEntityWithoutLevelR
      */
     private static void drawMesh(ObjMesh mesh, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(BLADE_TEXTURE));
+        // Translucent while a Time Warp ghost is drawing, or the ghost tint would never reach the
+        // blade: cutout only discards, it does not blend. The icon above stays cutout.
+        VertexConsumer consumer = buffers.getBuffer(TimeWarpAfterimages.ghostAlpha() > 0.0F
+                ? RenderType.entityTranslucent(BLADE_TEXTURE)
+                : RenderType.entityCutoutNoCull(BLADE_TEXTURE));
         PoseStack.Pose last = pose.last();
         Matrix3f normalMatrix = last.normal();
         float[] corners = mesh.quadCorners();

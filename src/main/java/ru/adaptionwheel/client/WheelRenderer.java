@@ -542,15 +542,35 @@ public class WheelRenderer {
         float green = ((tint >> 8) & 0xFF) / 255.0F;
         float blue = (tint & 0xFF) / 255.0F;
         float alpha = (TINT_ALPHA & 0xFF) / 255.0F;
-        shader.safeGetUniform("WheelTint").set(red, green, blue, alpha);
+
+        // A Time Warp ghost is a faded copy of the wearer, and this shader is the one draw the
+        // living-entity render type cannot reach: it writes its own colour, so neither the
+        // translucent pass nor ColorModulator touches it. It fades itself instead -- the tint moves
+        // onto WheelTint.rgb (a ghost is one colour, not gold) and the alpha onto the fragment,
+        // which is what makes the blend below visible at all.
+        float ghost = TimeWarpAfterimages.ghostAlpha();
+        if (ghost > 0.0F) {
+            red = TimeWarpAfterimages.TINT_R;
+            green = TimeWarpAfterimages.TINT_G;
+            blue = TimeWarpAfterimages.TINT_B;
+            alpha *= ghost;
+        }
+        // The fragment stage now takes its alpha from this uniform, so the normal draw has to
+        // hand it 1.0 rather than the vertex alpha it never used to matter.
+        shader.safeGetUniform("WheelTint").set(red, green, blue, ghost > 0.0F ? alpha : 1.0F);
 
         // The world pass leaves face culling on, and a fullscreen-style immediate draw is the
         // classic place it silently eats geometry; the wheel's own winding is correct but this is
         // cheap insurance and matches the cutout render type the lit path uses.
         RenderSystem.disableCull();
         RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
+        RenderSystem.depthMask(ghost <= 0.0F);
+        if (ghost > 0.0F) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+        } else {
+            RenderSystem.disableBlend();
+        }
         try {
             var textures = Minecraft.getInstance().getTextureManager();
             shader.setSampler("Sampler0", textures.getTexture(
@@ -587,6 +607,8 @@ public class WheelRenderer {
             BufferUploader.draw(buffer.buildOrThrow());
         } finally {
             shader.clear();
+            RenderSystem.disableBlend();
+            RenderSystem.depthMask(true);
             RenderSystem.enableCull();
         }
     }
@@ -610,8 +632,12 @@ public class WheelRenderer {
     private static void drawMesh(ObjMesh mesh, PoseStack poseStack, MultiBufferSource buffers, int tint, int packedLight,
                                  LivingEntity entity, float wheelCenterY, float spinAngle, float partialTick, String skin) {
         boolean orbital = WheelSkins.ORBITAL.equals(skin);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(
-                orbital ? ORBITAL_FALLBACK : DharmaChakraModel.TEXTURE));
+        // A ghost has to be translucent: cutout ignores alpha, so the ghost tint would never fade
+        // the wheel. No-cull, matching the type this mesh was authored against.
+        ResourceLocation texture = orbital ? ORBITAL_FALLBACK : DharmaChakraModel.TEXTURE;
+        VertexConsumer consumer = buffers.getBuffer(TimeWarpAfterimages.ghostAlpha() > 0.0F
+                ? RenderType.entityTranslucent(texture)
+                : RenderType.entityCutoutNoCull(texture));
         PoseStack.Pose pose = poseStack.last();
 
         float red = ((tint >> 16) & 0xFF) / 255.0F;
@@ -762,7 +788,9 @@ public class WheelRenderer {
 
     private static void drawFallback(PoseStack poseStack, MultiBufferSource buffers, int tint, int packedLight) {
         ModelPart rootPart = DharmaChakraModel.getBakedRoot();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(DharmaChakraModel.TEXTURE));
+        VertexConsumer consumer = buffers.getBuffer(TimeWarpAfterimages.ghostAlpha() > 0.0F
+                ? RenderType.entityTranslucent(DharmaChakraModel.TEXTURE)
+                : RenderType.entityCutoutNoCull(DharmaChakraModel.TEXTURE));
         rootPart.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
                 tintWithAlpha(tint, TINT_ALPHA));
     }
