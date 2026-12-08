@@ -146,11 +146,24 @@ public final class TimeWarpAfterimages {
         List<Ghost> ordered = new ArrayList<>(GHOSTS);
         ordered.sort((a, b) -> Double.compare(b.distanceSqr(camera), a.distanceSqr(camera)));
 
+        // Dropped items are buffered in the fixed translucent-cull sheet, which vanilla does not
+        // flush until after this stage. The first ghost's endBatch() would flush them under the
+        // ghost tint (and behind the ghost's depth), so every such item was drawn once as a faint
+        // copy of itself and read as missing. Flush now, while the shader colour is still white.
+        buffers.endBatch();
+
         dispatcher.setRenderShadow(false);
         drawingGhost = true;
         try {
             for (Ghost ghost : ordered) {
                 float alpha = ALPHA * (1f - ghost.age / (float) LIFE_TICKS);
+                // The last frame before removal has alpha exactly 0. Drawing it is not harmless:
+                // the body is translucent and vanishes, but every custom renderer that keys its
+                // type off ghostAlpha() > 0 (the wheel, the sword) flips back to its opaque type
+                // and pops at full strength. Nothing of a fully faded ghost should draw.
+                if (alpha <= 0.0F) {
+                    continue;
+                }
                 drawingAlpha = alpha;
                 RenderSystem.setShaderColor(TINT_R, TINT_G, TINT_B, alpha);
                 int light = LevelRenderer.getLightColor(level, BlockPos.containing(ghost.x, ghost.y + lightY, ghost.z));
