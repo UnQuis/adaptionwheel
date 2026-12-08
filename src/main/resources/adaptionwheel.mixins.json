@@ -33,7 +33,8 @@
     "client.TimeWarpEntityLerpMixin",
     "client.TimeWarpPartialTickMixin",
     "client.TimeWarpParticleMixin",
-    "client.TimeWarpSoundMixin"
+    "client.TimeWarpSoundMixin",
+    "client.TimeWarpGhostRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
