@@ -55,7 +55,13 @@ public final class AdaptionScreenOpener {
             if (mc.player == null || mc.gui.screen() != null) {
                 continue;
             }
-            if (ClientAdaption.wearingWheel) {
+            if (!ClientAdaption.wearingWheel) {
+                continue;
+            }
+            ru.adaptionwheel.ability.ActiveAbility ability = AbilityAvailability.selected();
+            if (ability != null && ru.adaptionwheel.server.TimeWarpAbility.ID.equals(ability.id())) {
+                ru.adaptionwheel.network.TimeWarpPayload.send();
+            } else {
                 DivePayload.send();
             }
         }

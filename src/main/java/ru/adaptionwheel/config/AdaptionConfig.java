@@ -159,6 +159,13 @@ public final class AdaptionConfig {
     public static final ModConfigSpec.ConfigValue<Integer> DIVE_COOLDOWN_TICKS;
     public static final ModConfigSpec.ConfigValue<Integer> DIVE_MAX_BLOCKS;
 
+    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_ENABLED;
+    public static final ModConfigSpec.ConfigValue<Double> TIME_WARP_SPEED;
+    public static final ModConfigSpec.ConfigValue<Double> TIME_WARP_RADIUS;
+    public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_DURATION_SECONDS;
+    public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_PLAYERS;
+
     public static final ModConfigSpec.ConfigValue<Integer> CONTACT_IMMUNITY_LEVEL;
     public static final ModConfigSpec.ConfigValue<List<? extends Double>> CONTACT_PROTECTION_LEVELS;
 
@@ -202,6 +209,7 @@ public final class AdaptionConfig {
     public static final ModConfigSpec.ConfigValue<Integer> HUD_OFFSET_Y;
     public static final ModConfigSpec.ConfigValue<Integer> HUD_OPACITY;
     public static final ModConfigSpec.ConfigValue<Boolean> HUD_SHOW_HISTORY;
+    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_FILTER;
     public static final ModConfigSpec.ConfigValue<Boolean> WHEEL_ABOVE_HEAD;
     public static final ModConfigSpec.ConfigValue<Double> WHEEL_SIZE;
     public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_WHEEL_PARTICLES;
@@ -584,6 +592,24 @@ public final class AdaptionConfig {
                 .defineInRange("maxBlocks", 1500, 1, 4096);
         s.pop();
 
+        s.comment("--- Time Warp (active ability) ---").push("timeWarp");
+        TIME_WARP_ENABLED = s.comment("Time Warp: decimate entity ticks inside a sphere around the",
+                        "wearer while the wearer moves normally. Activated with the existing R key.")
+                .define("enabled", true);
+        TIME_WARP_SPEED = s.comment("World speed inside the sphere. 0.2 means entities tick once",
+                        "every five server ticks. The zone owner is always excluded.")
+                .defineInRange("speed", 0.2, 0.05, 1.0);
+        TIME_WARP_RADIUS = s.comment("Radius of the slowed sphere, in blocks.")
+                .defineInRange("radius", 64.0, 4.0, 256.0);
+        TIME_WARP_DURATION_SECONDS = s.comment("How long one zone lasts, in seconds.")
+                .defineInRange("durationSeconds", 120, 1, 1200);
+        TIME_WARP_COOLDOWN_SECONDS = s.comment("Cooldown after a zone ends, in seconds.")
+                .defineInRange("cooldownSeconds", 10, 0, 600);
+        TIME_WARP_PLAYERS = s.comment("Whether other players inside the sphere are slowed too.",
+                        "The owner is excluded either way; off by default so PvP pacing is unchanged.")
+                .define("slowPlayers", false);
+        s.pop();
+
         s.comment("--- Contact Defense ---").push("contactDefense");
 
         CONTACT_IMMUNITY_LEVEL = s
@@ -783,6 +809,12 @@ s.comment("--- Regeneration ---").push("regeneration");
                         "Purely cosmetic: the adaptation is granted server-side and immediately either",
                         "way, so turning this off (or a client that never renders it) costs no reward.")
                 .define("existenceCinematic", true);
+        TIME_WARP_FILTER = c.comment(
+                        "Screen grade while the wearer's own Time Warp zone runs: the frame is",
+                        "multiplied by an icy tint and lifted with a pale cyan glow, the Sandevistan",
+                        "look retuned to the wheel's palette. Client-side only, so it lives here and",
+                        "works the same in singleplayer and on a server. Purely visual.")
+                .define("timeWarpScreenFilter", true);
 
         c.comment("--- Dimension Destroy impact frame ---").push("dimensionImpactFrame");
         DIMENSION_IMPACT_ENABLED = c.comment(
