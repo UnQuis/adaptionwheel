@@ -248,6 +248,8 @@ public final class AdaptionConfig {
     public static final ModConfigSpec.ConfigValue<Boolean> WHEEL_SHADER_ENABLED;
     public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_WHEEL_PARTICLES;
 
+    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_FILTER;
+
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
 
@@ -858,6 +860,14 @@ public final class AdaptionConfig {
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();
 
         c.comment("--- Visual Settings ---").push("visual");
+
+        TIME_WARP_FILTER = c.comment(
+                        "Screen grade while the player stands inside a running Time Warp zone: the",
+                        "frame is tinted icy and lifted with a pale cyan glow. Position-based, so",
+                        "it comes on when you step in and leaves when you step out, for any zone.",
+                        "Client-side only, so it works the same in singleplayer and on a server.",
+                        "Purely visual.")
+                .define("timeWarpScreenFilter", true);
 
         HUD_ENABLED = c.define("showAnalysisHud", true);
         ABILITY_HUD_ENABLED = c.comment("Show the active-ability card beside the hotbar once abilities exist.")
