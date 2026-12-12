@@ -273,6 +273,14 @@ public class WheelRenderer {
     public static void render(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity entity = event.getEntity();
 
+        // The ghost trail re-renders the wearer several times a frame, and this wheel is by far
+        // the most expensive thing in that render: tens of thousands of corners through the PBR
+        // program, per copy, plus a light scan. Only the freshest copies keep it -- at this alpha
+        // the rest are a barely visible smudge anyway, and they are the whole frame-time cost.
+        // Ahead of the Curios lookup below, which is also paid per copy.
+        if (TimeWarpAfterimages.isDrawingGhost() && TimeWarpAfterimages.ghostAlpha() < 0.35f) {
+            return;
+        }
         if (!AdaptionConfig.WHEEL_ABOVE_HEAD.get() || !isWearingWheel(entity)) {
             return;
         }

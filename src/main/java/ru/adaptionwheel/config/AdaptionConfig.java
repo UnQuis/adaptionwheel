@@ -184,6 +184,7 @@ public final class AdaptionConfig {
     public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_DURATION_SECONDS;
     public static final ModConfigSpec.ConfigValue<Integer> TIME_WARP_COOLDOWN_SECONDS;
     public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_PLAYERS;
+    public static final ModConfigSpec.ConfigValue<Boolean> TIME_WARP_FILTER;
 
     public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MIN;
     public static final ModConfigSpec.ConfigValue<Double> SLASH_CUT_FRAC_MAX;
@@ -876,6 +877,12 @@ public final class AdaptionConfig {
                         "The shader is one draw call per wheel with the environment evaluated per",
                         "pixel, so this is also the switch to reach for on a very weak GPU.")
                 .define("wheelMetalShader", true);
+        TIME_WARP_FILTER = c.comment(
+                        "Screen grade while the wearer's own Time Warp zone runs: the frame is",
+                        "multiplied by an icy tint and lifted with a pale cyan glow, the Sandevistan",
+                        "look retuned to the wheel's palette. Client-side only, so it lives here and",
+                        "works the same in singleplayer and on a server. Purely visual.")
+                .define("timeWarpScreenFilter", true);
 
         c.comment("--- Adaptation to Darkness (Env_Darkness) ---").push("darkness");
         DARKNESS_LIGHTMAP_ENABLED = c.comment("Light the wearer's surroundings by lifting the light map.",

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import ru.adaptionwheel.client.TimeWarpAfterimages;
 import ru.adaptionwheel.client.TimeWarpClient;
 
 import java.lang.reflect.Field;
@@ -54,6 +55,14 @@ public final class CapturaCorpo {
     }
 
     public static void begin(LivingEntity entity) {
+        // A Time Warp ghost is a re-render of a body that was already captured this frame. Walking
+        // its model again would cost a full capture per ghost and overwrite the real snapshot with
+        // one taken at a past position.
+        if (TimeWarpAfterimages.isDrawingGhost()) {
+            current = null;
+            rootSeen = false;
+            return;
+        }
         current = entity != null && worthCapturing(entity) ? entity : null;
         rootSeen = false;
     }
