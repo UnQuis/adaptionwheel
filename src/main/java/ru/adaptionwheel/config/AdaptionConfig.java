@@ -157,6 +157,7 @@ public final class AdaptionConfig {
     public static final ForgeConfigSpec.ConfigValue<Boolean> DIMENSION_IMPACT_FOV_PUNCH_ENABLED;
     public static final ForgeConfigSpec.ConfigValue<Double> DIMENSION_IMPACT_FOV_PUNCH_STRENGTH;
     public static final ForgeConfigSpec.ConfigValue<Boolean> EXISTENCE_CINEMATIC_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> TIME_WARP_FILTER;
 
     
 
@@ -859,6 +860,14 @@ public final class AdaptionConfig {
 
         c.comment("--- Visual Settings ---").push("visual");
 
+        TIME_WARP_FILTER = c.comment(
+                        "Screen grade while the player stands inside a running Time Warp zone: the",
+                        "frame is tinted icy and lifted with a pale cyan glow. Position-based, so",
+                        "it comes on when you step in and leaves when you step out, for any zone.",
+                        "Client-side only, so it works the same in singleplayer and on a server.",
+                        "Purely visual.")
+                .define("timeWarpScreenFilter", true);
+
         HUD_ENABLED = c.define("showAnalysisHud", true);
         ABILITY_HUD_ENABLED = c.comment("Show the active-ability card beside the hotbar once abilities exist.")
                 .define("showAbilityHud", true);
@@ -985,6 +994,7 @@ public final class AdaptionConfig {
                         "fraction of the current FOV. 0.12 is a firm but brief pull; past 0.3 starts to",
                         "feel like a zoom rather than a punch.")
                 .defineInRange("dimensionImpactFovPunchStrength", 0.12, 0.0, 0.5);
+
         c.pop();
 
         c.comment("--- Existence cinematic ---").push("existenceCinematic");
