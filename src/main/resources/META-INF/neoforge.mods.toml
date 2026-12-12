@@ -24,7 +24,7 @@ authors="${mod_authors}"
 
 # Optional: with Curios installed the wheel gets its dedicated "wheel" curio slot;
 # without it the wheel counts as worn from the off-hand / main inventory.
-# Curios has no Minecraft 26.3 build yet, so it is bound reflectively (compat/CuriosCompat).
+# Curios has no Minecraft 26.4 build yet, so it is bound reflectively (compat/CuriosCompat).
 [[dependencies.${mod_id}]]
     modId="curios"
     versionRange="*"

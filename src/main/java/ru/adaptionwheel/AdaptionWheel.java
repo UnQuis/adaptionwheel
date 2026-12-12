@@ -83,6 +83,10 @@ public class AdaptionWheel {
         ru.adaptionwheel.entity.ModSpawnEggs.EGGS.register(modEventBus);
         ru.adaptionwheel.advancement.AdaptationTrigger.TRIGGERS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
+        if (isClientDist()) {
+            registerMenuScreens(modEventBus);
+            ru.adaptionwheel.client.ModRenderers.init(modEventBus);
+        }
         modEventBus.addListener(this::commonSetup);
     }
 
@@ -96,18 +100,26 @@ public class AdaptionWheel {
         });
     }
 
+
+    // 26.4: menu screen registration moved to DependentDeferredRegister (client only).
+    private static boolean isClientDist() {
+        try {
+            Class.forName("net.minecraft.client.Minecraft");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
+    private static void registerMenuScreens(IEventBus modEventBus) {
+        net.neoforged.neoforge.client.registries.DependentDeferredRegister.MenuScreen menuScreens =
+                net.neoforged.neoforge.client.registries.DependentDeferredRegister.createMenuScreens(MODID);
+        menuScreens.registerScreen(ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE, ru.adaptionwheel.TradeScreen::new);
+        menuScreens.registerScreen(ru.adaptionwheel.menu.ModMenus.CACHE, ru.adaptionwheel.client.CacheScreen::new);
+        menuScreens.register(modEventBus);
+    }
     @EventBusSubscriber(modid = MODID)
     public static class ModBusEvents {
-
-        @SubscribeEvent
-        public static void onRegisterScreens(
-                net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-
-            event.register(ru.adaptionwheel.menu.ModMenus.RESONANCE_ALTAR_TRADE.get(),
-                    ru.adaptionwheel.TradeScreen::new);
-            event.register(ru.adaptionwheel.menu.ModMenus.CACHE.get(),
-                    ru.adaptionwheel.client.CacheScreen::new);
-        }
 
         @SubscribeEvent
         public static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {

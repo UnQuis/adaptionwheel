@@ -217,9 +217,9 @@ public class WheelRenderer {
                     float u = corners[o + 3], v = corners[o + 4];
                     float nx = corners[o + 5], ny = corners[o + 6], nz = corners[o + 7];
                     // Mesh vertex colors carry material tint from the source OBJ; apply adaptation tint.
-                    float vr = Mth.clamp(corners[o + 8] * tr, 0.0f, 1.0f);
-                    float vg = Mth.clamp(corners[o + 9] * tg, 0.0f, 1.0f);
-                    float vb = Mth.clamp(corners[o + 10] * tb, 0.0f, 1.0f);
+                    float vr = Math.clamp(corners[o + 8] * tr, 0.0f, 1.0f);
+                    float vg = Math.clamp(corners[o + 9] * tg, 0.0f, 1.0f);
+                    float vb = Math.clamp(corners[o + 10] * tb, 0.0f, 1.0f);
                     // The pose is baked into positions by addVertex, but setNormal does NOT apply it.
                     // Transform the OBJ normal by the same pose (inverse-transpose, normalized) or the
                     // shading stays in model space while the wheel spins and turns to face the body --

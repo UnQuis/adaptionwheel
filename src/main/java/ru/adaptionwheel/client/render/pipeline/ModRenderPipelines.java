@@ -7,7 +7,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
@@ -85,8 +85,8 @@ public final class ModRenderPipelines {
     // In 26.3, EventBusSubscriber routes IModBusEvent handlers to this mod's event bus automatically.
     @SubscribeEvent
     static void register(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(SLASH);
-        event.registerPipeline(DIMENSION_IMPACT);
-        event.registerPipeline(WHEEL_METAL);
+        event.registerStaticPipeline(SLASH, new com.mojang.renderpearl.api.pipeline.RenderPassLayout[0]);
+        event.registerStaticPipeline(DIMENSION_IMPACT, new com.mojang.renderpearl.api.pipeline.RenderPassLayout[0]);
+        event.registerStaticPipeline(WHEEL_METAL, new com.mojang.renderpearl.api.pipeline.RenderPassLayout[0]);
     }
 }

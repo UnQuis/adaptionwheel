@@ -133,7 +133,10 @@ public final class CacheOverlay {
         graphics.text(minecraft.font, Component.translatable("adaptionwheel.gui.cache"),
                 cacheLeft + 8, cacheTop + 4, LABEL_COLOR, false);
 
-        int hovered = indexAt(event.getMouseX(), event.getMouseY());
+        Minecraft mc = Minecraft.getInstance();
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+        int hovered = indexAt(mouseX, mouseY);
         for (int index = 0; index < CacheService.SLOTS; index++) {
             int x = cellX(index);
             int y = cellY(index);
@@ -152,16 +155,16 @@ public final class CacheOverlay {
                 : minecraft.player.containerMenu.getCarried();
         if (!carried.isEmpty()) {
             graphics.pose().pushMatrix();
-            graphics.item(carried, event.getMouseX() - 8, event.getMouseY() - 8);
+            graphics.item(carried, mouseX - 8, mouseY - 8);
             graphics.itemDecorations(minecraft.font, carried,
-                    event.getMouseX() - 8, event.getMouseY() - 8);
+                    mouseX - 8, mouseY - 8);
             graphics.pose().popMatrix();
         }
 
         if (hovered >= 0) {
             ItemStack stack = ClientCache.get(hovered);
             if (!stack.isEmpty()) {
-                graphics.setTooltipForNextFrame(minecraft.font, stack, event.getMouseX(), event.getMouseY());
+                graphics.setTooltipForNextFrame(minecraft.font, stack, mouseX, mouseY);
             }
         }
     }
@@ -179,7 +182,10 @@ public final class CacheOverlay {
             return;
         }
         place(attached);
-        int index = indexAt(event.getMouseX(), event.getMouseY());
+        Minecraft mc = Minecraft.getInstance();
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+        int index = indexAt(mouseX, mouseY);
         if (index < 0) {
             return;
         }

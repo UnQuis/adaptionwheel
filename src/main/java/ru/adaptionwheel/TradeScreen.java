@@ -78,7 +78,9 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
 
         panel(g, 0, 0, this.imageWidth, this.imageHeight);
 
@@ -102,9 +104,10 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractTooltip(g, mouseX, mouseY);
-
+    public void extractContents(GuiGraphicsExtractor g) {
+        super.extractContents(g);
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         if (within(mouseX, mouseY, this.leftPos + TradeMenu.BUTTON_X, this.topPos + TradeMenu.BUTTON_Y,
                 TradeMenu.BUTTON_W, TradeMenu.BUTTON_H) && !canExchange()) {
             Component why = menu.selectedConcept() == null
@@ -357,7 +360,7 @@ public class TradeScreen extends AbstractContainerScreen<ResonanceAltarMenu> {
 
     private void click() {
         Minecraft.getInstance().getSoundManager()
-                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
     }
 
     private void dragScrollerTo(double screenY) {

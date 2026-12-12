@@ -98,15 +98,15 @@ public class CacheMenu extends AbstractCraftingMenu {
         // Main inventory and hotbar.
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + (row + 1) * 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, col + (row + 1) * 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(inventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
 
         // Offhand. The setByPlayer override is what tells the player about the equipment change.
-        addSlot(new Slot(inventory, 40, 77, 62) {
+        addSlot(new Slot(inventory, 40, 77, 62, Slot.Section.EQUIPMENT) {
             @Override
             public void setByPlayer(ItemStack next, ItemStack previous) {
                 owner.onEquipItem(EquipmentSlot.OFFHAND, previous, next);
@@ -126,7 +126,7 @@ public class CacheMenu extends AbstractCraftingMenu {
         for (int index = 0; index < CacheService.SLOTS; index++) {
             addSlot(new Slot(cache, index,
                     CacheService.slotX(index % COLUMNS),
-                    CacheService.slotY(index / COLUMNS)));
+                    CacheService.slotY(index / COLUMNS), Slot.Section.CONTAINER));
         }
     }
 
@@ -143,7 +143,7 @@ public class CacheMenu extends AbstractCraftingMenu {
         for (int index = 0; index < CacheService.SLOTS; index++) {
             addSlot(new Slot(cache, index,
                     side ? CacheService.sideSlotX(index % columns) : CacheService.slotX(index % columns),
-                    side ? CacheService.sideSlotY(index / columns) : CacheService.slotY(index / columns)));
+                    side ? CacheService.sideSlotY(index / columns) : CacheService.slotY(index / columns), Slot.Section.CONTAINER));
         }
     }
 

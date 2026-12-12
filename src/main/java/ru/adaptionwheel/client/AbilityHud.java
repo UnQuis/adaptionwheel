@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.ability.ActiveAbilities;
@@ -21,7 +21,7 @@ public final class AbilityHud {
     }
 
     @SubscribeEvent
-    public static void render(RenderGuiEvent.Post event) {
+    public static void render(RenderHudEvent.Post event) {
         if (!showsCard()) {
             return;
         }

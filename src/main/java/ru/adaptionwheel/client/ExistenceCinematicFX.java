@@ -30,7 +30,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
@@ -56,7 +56,7 @@ import java.util.Random;
  *       {@code MultiBufferSource}, so the sprites are submitted as baked model parts instead of
  *       being pushed as raw vertices. Same reason as before for being in world space: they
  *       depth-test against the world for free and no screen projection is needed anywhere.</li>
- *   <li><b>Cinematic bars and the dialogue</b> — screen space, via {@code RenderGuiEvent.Post}.
+ *   <li><b>Cinematic bars and the dialogue</b> — screen space, via {@code RenderHudEvent.Post}.
  *       Post, not Pre: the bars are meant to sit <i>over</i> the HUD, the way they covered the
  *       hotbar in the original.</li>
  *   <li><b>Camera punch</b> — {@code ViewportEvent.ComputeCameraAngles}.</li>
@@ -362,7 +362,7 @@ public final class ExistenceCinematicFX {
             poseStack.translate(sprite.offsetX, sprite.offsetY + bob, 0f);
             poseStack.rotate(Axis.ZP, sprite.rotation);
             poseStack.scale(s, s, s);
-            int argb = (int) (Mth.clamp(alpha, 0f, 1f) * 255f) << 24 | 0xFFFFFF;
+            int argb = (int) (Math.clamp(alpha, 0f, 1f) * 255f) << 24 | 0xFFFFFF;
             collector.submitModelPart(part, poseStack, RenderTypes.entityTranslucent(GAKON),
                     LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, argb);
             poseStack.popPose();
@@ -381,7 +381,7 @@ public final class ExistenceCinematicFX {
     }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
+    public static void onRenderGui(RenderHudEvent.Post event) {
         int elapsed = elapsedMs();
         if (elapsed < 0) {
             return;

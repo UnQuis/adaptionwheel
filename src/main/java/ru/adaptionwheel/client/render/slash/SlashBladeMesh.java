@@ -150,7 +150,7 @@ public final class SlashBladeMesh {
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Mth.clamp((x - edge0) / Math.max(edge1 - edge0, 1e-5f), 0f, 1f);
+        float t = Math.clamp((x - edge0) / Math.max(edge1 - edge0, 1e-5f), 0f, 1f);
         return t * t * (3f - 2f * t);
     }
 

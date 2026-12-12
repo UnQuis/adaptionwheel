@@ -4,7 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -59,7 +59,7 @@ public final class ModBlocks {
                                 AdaptionWheel.MODID, name)))
                 .mapColor(colour)
                 .strength(strength)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops()
                 .noOcclusion();
     }

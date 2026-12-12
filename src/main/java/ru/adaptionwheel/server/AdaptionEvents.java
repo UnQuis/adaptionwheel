@@ -1296,7 +1296,7 @@ public class AdaptionEvents {
         if (max <= 0f) {
             return;
         }
-        float target = Mth.clamp(max * fraction, 1f, max);
+        float target = Math.clamp(max * fraction, 1f, max);
         if (player.getHealth() < target - 0.01f) {
             player.setHealth(target);
         }
@@ -2185,7 +2185,7 @@ public class AdaptionEvents {
         if (Concepts.isOneTime(concept)) {
             d.adapted.add(concept);
         } else {
-            d.levels.put(concept, Mth.clamp(level, 0, PlayerAdaption.MAX_LEVEL));
+            d.levels.put(concept, Math.clamp(level, 0, PlayerAdaption.MAX_LEVEL));
         }
         d.addHistory(concept);
         d.invalidateAdaptCount();

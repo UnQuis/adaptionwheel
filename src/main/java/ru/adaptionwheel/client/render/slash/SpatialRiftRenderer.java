@@ -49,8 +49,8 @@ public class SpatialRiftRenderer extends EntityRenderer<SpatialRiftProjectile, S
                        CameraRenderState camera) {
         Vec3 motion = state.motion;
         float age = state.age;
-        float lifeRatio = Mth.clamp(age / SpatialRiftProjectile.LIFETIME_TICKS, 0f, 1f);
-        float fade = lifeRatio > 0.82f ? Mth.clamp((1f - lifeRatio) / 0.18f, 0f, 1f) : 1f;
+        float lifeRatio = Math.clamp(age / SpatialRiftProjectile.LIFETIME_TICKS, 0f, 1f);
+        float fade = lifeRatio > 0.82f ? Math.clamp((1f - lifeRatio) / 0.18f, 0f, 1f) : 1f;
 
         Vec3 dir = motion.lengthSqr() < 1.0e-8 ? new Vec3(0, 0, 1) : motion.normalize();
         for (int i = 2; i >= 1; i--) {

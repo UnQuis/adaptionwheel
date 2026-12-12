@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.Concepts;
 import ru.adaptionwheel.config.AdaptionConfig;
@@ -60,7 +60,7 @@ public class AdaptionHud {
     private static long lastFrameNanos;
 
     @SubscribeEvent
-    public static void render(RenderGuiEvent.Post event) {
+    public static void render(RenderHudEvent.Post event) {
         if (!ClientAdaption.wearingWheel) {
             return;
         }
@@ -326,7 +326,7 @@ public class AdaptionHud {
     }
 
     private static float smoothstep01(float t) {
-        float c = Mth.clamp(t, 0f, 1f);
+        float c = Math.clamp(t, 0f, 1f);
         return c * c * (3f - 2f * c);
     }
 

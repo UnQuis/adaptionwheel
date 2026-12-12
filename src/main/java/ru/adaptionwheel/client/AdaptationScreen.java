@@ -161,7 +161,10 @@ public class AdaptationScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = (int) graphics.mouseX();
+        int mouseY = (int) graphics.mouseY();
+        float partialTick = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         lastMouseX = mouseX;
         lastMouseY = mouseY;
 
@@ -325,8 +328,8 @@ public class AdaptationScreen extends Screen {
             scroll = 0;
             scrollTarget = 0;
         } else {
-            scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
-            scroll = Mth.clamp(scroll, 0, maxScroll());
+            scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
+            scroll = Math.clamp(scroll, 0, maxScroll());
         }
     }
 
@@ -502,10 +505,10 @@ public class AdaptationScreen extends Screen {
     // ---------------------------------------------------------------- layout
 
     private void layout() {
-        margin = Mth.clamp(width / 24, 24, 48);
+        margin = Math.clamp(width / 24, 24, 48);
         footerY = height - 22;
 
-        int searchW = Mth.clamp(width / 5, 120, 220);
+        int searchW = Math.clamp(width / 5, 120, 220);
         int searchX = width - margin - searchW;
         String fullTitle = WheelUi.upper(tr("adaptionwheel.gui.menu_title"));
         int halfLimit = Math.min(width / 2 - 18, searchX - 14 - width / 2);
@@ -543,11 +546,11 @@ public class AdaptationScreen extends Screen {
         searchRect = new Rect(searchX, titleY + titleSize / 2 - 10, searchW, 20);
         clearRect = Rect.EMPTY;
 
-        int tabWanted = Mth.clamp(width / 6, 72, 104);
+        int tabWanted = Math.clamp(width / 6, 72, 104);
         twoColumn = width >= 460 && height >= 245;
         compactLeft = false;
         if (twoColumn) {
-            leftW = Mth.clamp((int) (width * 0.29f), 140, 286);
+            leftW = Math.clamp((int) (width * 0.29f), 140, 286);
             leftH = Math.min(360, footerY - contentTop - 18);
             if (leftH < 140) {
                 twoColumn = false;
@@ -558,7 +561,7 @@ public class AdaptationScreen extends Screen {
             if (width >= 900) {
                 leftX = Math.max(margin, (int) (width * 0.08f));
                 leftY = contentTop + Math.max(0, (footerY - contentTop - leftH) / 2);
-                tabX = leftX + leftW + Mth.clamp(width / 40, 16, 28);
+                tabX = leftX + leftW + Math.clamp(width / 40, 16, 28);
                 tabW = tabWanted;
                 listX = tabX + tabW + 14;
                 listW = Math.min(480, width - margin - listX);
@@ -566,7 +569,7 @@ public class AdaptationScreen extends Screen {
                     twoColumn = false;
                 }
             } else {
-                int gap = Mth.clamp(width / 28, 14, 40);
+                int gap = Math.clamp(width / 28, 14, 40);
                 int available = width - 2 * margin;
                 listW = Math.min(480, available - leftW - gap - tabWanted - TAB_GAP);
                 if (listW < 250) {
@@ -606,7 +609,7 @@ public class AdaptationScreen extends Screen {
         listBottom = footerY - 12;
         tabY = contentTop;
         tabViewportH = Math.max(0, listBottom - tabY);
-        tabScroll = Mth.clamp(tabScroll, 0, maxTabScroll());
+        tabScroll = Math.clamp(tabScroll, 0, maxTabScroll());
 
         synergyStripH = activeSynergies.isEmpty() ? 0 : SYNERGY_HEIGHT + 6;
         synergyTop = listTop;
@@ -624,8 +627,8 @@ public class AdaptationScreen extends Screen {
         scrollViewportTop = adaptLabelY + 18;
         scrollViewportBottom = listBottom;
 
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
-        scroll = Mth.clamp(scroll, 0, maxScroll());
+        scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
+        scroll = Math.clamp(scroll, 0, maxScroll());
     }
 
     private int maxScroll() {
@@ -647,7 +650,7 @@ public class AdaptationScreen extends Screen {
     }
 
     private void updateScrollAnimation() {
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
+        scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
         double delta = scrollTarget - scroll;
         if (Math.abs(delta) < 0.4) {
             scroll = scrollTarget;
@@ -680,7 +683,7 @@ public class AdaptationScreen extends Screen {
 
     private void drawHeader(GuiGraphicsExtractor graphics) {
         long now = Util.getMillis();
-        float t = Mth.clamp((now - openedAt) / 400f, 0f, 1f);
+        float t = Math.clamp((now - openedAt) / 400f, 0f, 1f);
         float appear = 1f - (1f - t) * (1f - t) * (1f - t);
 
         int eyebrowY = titleY - 12;
@@ -742,7 +745,7 @@ public class AdaptationScreen extends Screen {
 
         int textX = x + 19;
         int maxW = w - 38;
-        int caret = Mth.clamp(searchCaret, 0, search.length());
+        int caret = Math.clamp(searchCaret, 0, search.length());
         if (search.isEmpty()) {
             WheelUi.text(graphics, font, WheelUi.MONO_8, tr("adaptionwheel.gui.menu_search"),
                     textX, y + 6, FAINT, false);
@@ -915,7 +918,7 @@ public class AdaptationScreen extends Screen {
             int barW = w - 40;
             graphics.fill(x + 20, toggleY + 13, x + 20 + barW, toggleY + 14, HAIRLINE);
             graphics.fill(x + 20, toggleY + 13,
-                    x + 20 + Math.round(barW * Mth.clamp(progress, 0f, 1f)), toggleY + 14,
+                    x + 20 + Math.round(barW * Math.clamp(progress, 0f, 1f)), toggleY + 14,
                     WheelUi.AMBER);
         }
     }
@@ -1033,7 +1036,7 @@ public class AdaptationScreen extends Screen {
             int barW = w - 24;
             graphics.fill(x + 12, toggleY + 13, x + 12 + barW, toggleY + 14, HAIRLINE);
             graphics.fill(x + 12, toggleY + 13,
-                    x + 12 + Math.round(barW * Mth.clamp(progress, 0f, 1f)), toggleY + 14,
+                    x + 12 + Math.round(barW * Math.clamp(progress, 0f, 1f)), toggleY + 14,
                     WheelUi.AMBER);
         }
     }
@@ -1155,7 +1158,7 @@ public class AdaptationScreen extends Screen {
             int barW = w - 20;
             graphics.fill(x + 10, toggleY + 13, x + 10 + barW, toggleY + 14, HAIRLINE);
             graphics.fill(x + 10, toggleY + 13,
-                    x + 10 + Math.round(barW * Mth.clamp(progress, 0f, 1f)), toggleY + 14,
+                    x + 10 + Math.round(barW * Math.clamp(progress, 0f, 1f)), toggleY + 14,
                     WheelUi.AMBER);
         }
     }
@@ -1193,7 +1196,7 @@ public class AdaptationScreen extends Screen {
             return;
         }
         int max = maxTabScroll();
-        tabScroll = Mth.clamp(tabScroll, 0, max);
+        tabScroll = Math.clamp(tabScroll, 0, max);
 
         graphics.enableScissor(tabX - 3, tabY - 2, tabX + tabW + 4, tabY + tabViewportH + 2);
         int y = tabY - (int) Math.round(tabScroll);
@@ -1541,11 +1544,11 @@ public class AdaptationScreen extends Screen {
         int progressY = y + 44;
         graphics.fill(progressX, progressY, progressX + progressW, progressY + 1, 0x24FFFFFF);
         float progress = task != null
-                ? Mth.clamp(ClientAdaption.taskProgress(task), 0f, 1f)
+                ? Math.clamp(ClientAdaption.taskProgress(task), 0f, 1f)
                 : (ClientAdaption.isAdapted(concept)
                         ? 1f
                         : ClientAdaption.level(concept) / (float) MAX_LEVEL);
-        int fill = Math.round(progressW * Mth.clamp(progress, 0f, 1f));
+        int fill = Math.round(progressW * Math.clamp(progress, 0f, 1f));
         if (fill > 0) {
             int barColor = task != null ? WheelUi.AMBER : (enabled ? effective : 0xFF5A5A62);
             graphics.fill(progressX, progressY, progressX + fill, progressY + 1, barColor);
@@ -1691,7 +1694,7 @@ public class AdaptationScreen extends Screen {
 
     private String stateText(String concept, AdaptionTask task) {
         if (task != null) {
-            int percent = Math.round(Mth.clamp(ClientAdaption.taskProgress(task), 0f, 1f) * 100f);
+            int percent = Math.round(Math.clamp(ClientAdaption.taskProgress(task), 0f, 1f) * 100f);
             return tr("adaptionwheel.gui.menu_analyzing") + " " + percent + "%";
         }
         if (!ClientAdaption.isEnabled(concept)) {
@@ -1801,12 +1804,12 @@ public class AdaptationScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mouseX >= tabX - 3 && mouseX < tabX + tabW + 4
                 && mouseY >= tabY && mouseY < tabY + tabViewportH) {
-            tabScroll = Mth.clamp(tabScroll - scrollY * 24.0, 0, maxTabScroll());
+            tabScroll = Math.clamp(tabScroll - scrollY * 24.0, 0, maxTabScroll());
             return true;
         }
         if (mouseX >= listX - 8 && mouseX < listX + listW + 18
                 && mouseY >= listTop && mouseY < listBottom) {
-            scrollTarget = Mth.clamp(scrollTarget - scrollY * 36.0, 0, maxScroll());
+            scrollTarget = Math.clamp(scrollTarget - scrollY * 36.0, 0, maxScroll());
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -1836,13 +1839,13 @@ public class AdaptationScreen extends Screen {
         int thumbHeight = Math.max(24, (int) (heightPx * (heightPx / (double) contentHeight())));
         thumbHeight = Math.min(heightPx, thumbHeight);
         double travel = Math.max(1, heightPx - thumbHeight);
-        double t = Mth.clamp((mouseY - top - scrollGrab) / travel, 0.0, 1.0);
+        double t = Math.clamp((mouseY - top - scrollGrab) / travel, 0.0, 1.0);
         scrollTarget = t * maxScroll();
         scroll = scrollTarget;
     }
 
     private void dragScrollBy(double amount) {
-        scrollTarget = Mth.clamp(scrollTarget + amount, 0, maxScroll());
+        scrollTarget = Math.clamp(scrollTarget + amount, 0, maxScroll());
     }
 
     @Override
@@ -1974,7 +1977,7 @@ public class AdaptationScreen extends Screen {
 
     private int caretAt(double mouseX) {
         int maxWidth = Math.max(1, searchRect.w - 38);
-        int start = Mth.clamp(searchStart, 0, search.length());
+        int start = Math.clamp(searchStart, 0, search.length());
         int rel = (int) Math.max(0, mouseX - (searchRect.x + 19));
         int best = start;
         for (int i = start + 1; i <= search.length(); i++) {
@@ -1995,7 +1998,7 @@ public class AdaptationScreen extends Screen {
             return;
         }
         int index = selected == null ? -1 : visible.indexOf(selected);
-        int next = index < 0 ? 0 : Mth.clamp(index + direction, 0, visible.size() - 1);
+        int next = index < 0 ? 0 : Math.clamp(index + direction, 0, visible.size() - 1);
         selected = visible.get(next);
         ensureVisible(selected);
     }
@@ -2014,7 +2017,7 @@ public class AdaptationScreen extends Screen {
         } else if (y + CARD_HEIGHT > scrollTarget + viewport) {
             scrollTarget = y + CARD_HEIGHT - viewport;
         }
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
+        scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
     }
 
     private void toggle(String concept) {

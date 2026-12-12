@@ -7,7 +7,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.cinematic.ImpactFrameTiming;
@@ -37,8 +37,8 @@ public final class DimensionImpactFX {
 
     /** Starts or restarts the client-side frame after the server confirms a rift volley. */
     public static void trigger(float cx, float cy) {
-        centreX = Mth.clamp(cx, 0f, 1f);
-        centreY = Mth.clamp(cy, 0f, 1f);
+        centreX = Math.clamp(cx, 0f, 1f);
+        centreY = Math.clamp(cy, 0f, 1f);
         age = 0f;
         lastFrameNanos = 0L;
     }
@@ -95,7 +95,7 @@ public final class DimensionImpactFX {
                 AdaptionConfig.DIMENSION_IMPACT_MODE_A.get(),
                 AdaptionConfig.DIMENSION_IMPACT_MODE_B.get());
 
-        // The visible flash is drawn by GuiGraphicsExtractor in RenderGuiEvent.Post. The shader
+        // The visible flash is drawn by GuiGraphicsExtractor in RenderHudEvent.Post. The shader
         // block's third ImpactParams component stays zero to preserve its std140 layout.
         return DimensionImpactUniforms.upload(screenWidth, screenHeight,
                 panelStrength,
@@ -144,7 +144,7 @@ public final class DimensionImpactFX {
 
     /** Draws the flash in the GUI overlay path, separate from the post-process pipeline. */
     @SubscribeEvent
-    public static void onGuiPost(RenderGuiEvent.Post event) {
+    public static void onGuiPost(RenderHudEvent.Post event) {
         if (!active()) {
             return;
         }
@@ -166,7 +166,7 @@ public final class DimensionImpactFX {
         float strength;
         int rgb;
         if (currentAge < DETONATION_SECONDS) {
-            float detonation = Mth.clamp(1f - currentAge / DETONATION_SECONDS, 0f, 1f);
+            float detonation = Math.clamp(1f - currentAge / DETONATION_SECONDS, 0f, 1f);
             strength = detonation * detonation;
             rgb = 0x00FFFFFF;
         } else {
@@ -177,7 +177,7 @@ public final class DimensionImpactFX {
                 return 0;
             }
 
-            strength = Mth.clamp(AdaptionConfig.DIMENSION_IMPACT_FLASH_STRENGTH.get().floatValue(), 0f, 1f);
+            strength = Math.clamp(AdaptionConfig.DIMENSION_IMPACT_FLASH_STRENGTH.get().floatValue(), 0f, 1f);
             int mode = ImpactFrameTiming.modeAt(currentAge,
                     AdaptionConfig.DIMENSION_IMPACT_MODE_A.get(),
                     AdaptionConfig.DIMENSION_IMPACT_MODE_B.get());
@@ -188,7 +188,7 @@ public final class DimensionImpactFX {
             rgb = paperFlash ? 0x00F7F5FA : 0x000B0513;
         }
 
-        int alpha = Math.round(Mth.clamp(strength, 0f, 1f) * 255f);
+        int alpha = Math.round(Math.clamp(strength, 0f, 1f) * 255f);
         return (alpha << 24) | rgb;
     }
 

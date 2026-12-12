@@ -87,14 +87,14 @@ public abstract class TradeMenu extends AbstractContainerMenu {
         this.playerInventory = playerInv;
 
         this.serverSide = playerInv.player instanceof ServerPlayer;
-        addSlot(new Slot(input, OFFER_SLOT, OFFER_X, OFFER_Y) {
+        addSlot(new Slot(input, OFFER_SLOT, OFFER_X, OFFER_Y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
 
                 return true;
             }
         });
-        addSlot(new Slot(input, WHEEL_SLOT, WHEEL_X, WHEEL_Y) {
+        addSlot(new Slot(input, WHEEL_SLOT, WHEEL_X, WHEEL_Y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isWheel(stack);
@@ -130,11 +130,11 @@ public abstract class TradeMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inventory, int x, int y) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, 9 + col + row * 9, x + col * 18, y + row * 18));
+                addSlot(new Slot(inventory, 9 + col + row * 9, x + col * 18, y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, x + col * 18, y + 58));
+            addSlot(new Slot(inventory, col, x + col * 18, y + 58, Slot.Section.HOTBAR));
         }
     }
 

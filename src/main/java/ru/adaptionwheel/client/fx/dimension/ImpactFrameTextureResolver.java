@@ -2,7 +2,7 @@ package ru.adaptionwheel.client.fx.dimension;
 
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import ru.adaptionwheel.AdaptionWheel;
 
@@ -45,11 +45,11 @@ public final class ImpactFrameTextureResolver {
             return null;
         }
 
-        AbstractTexture texture = minecraft.getTextureManager().getTexture(id);
-        GpuTextureView view = texture.getTextureView();
+        TextureHandle texture = minecraft.getTextureManager().getTexture(id);
+        GpuTextureView view = texture.textureView();
         return new Mask(view,
-                Math.max(1, texture.getTexture().getWidth(0)),
-                Math.max(1, texture.getTexture().getHeight(0)));
+                Math.max(1, view.getWidth(0)),
+                Math.max(1, view.getHeight(0)));
     }
 
     public record Mask(GpuTextureView view, int width, int height) {

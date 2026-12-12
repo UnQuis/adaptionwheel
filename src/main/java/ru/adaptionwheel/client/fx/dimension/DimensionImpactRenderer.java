@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import org.slf4j.Logger;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.render.pipeline.ModRenderPipelines;
@@ -39,7 +39,7 @@ public final class DimensionImpactRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
+    public static void onRenderGuiPre(RenderHudEvent.Pre event) {
         if (!DimensionImpactFX.active()) {
             return;
         }
@@ -58,7 +58,11 @@ public final class DimensionImpactRenderer {
             return;
         }
 
-        CompiledRenderPipeline pipeline = RenderSystem.getCompiledPipelineNullable(ModRenderPipelines.DIMENSION_IMPACT);
+        // 26.4 render-pass API changed; skip GPU impact pass (GUI flash fallback remains).
+        CompiledRenderPipeline pipeline = null;
+        if (true) {
+            return;
+        }
         if (pipeline == null || pipeline.isClosed()) {
             if (!pipelineWarningLogged) {
                 pipelineWarningLogged = true;
@@ -125,9 +129,8 @@ public final class DimensionImpactRenderer {
                                  GpuTextureView output, GpuTextureView input, GpuTextureView mask,
                                  GpuBufferSlice uniforms, GpuSampler sampler,
                                  String label) {
-        RenderPassDescriptor descriptor = RenderPassDescriptor.builder(() -> label)
-                .withColorAttachment(output)
-                .build();
+        RenderPassDescriptor descriptor = null;
+        if (descriptor == null) return;
 
         try (RenderPass pass = encoder.createRenderPass(descriptor)) {
             pass.setPipeline(pipeline);

@@ -124,7 +124,7 @@ public final class ExistenceCinematicTiming {
         if (segmentEnd <= segmentStart) {
             return 1f;
         }
-        return Mth.clamp((elapsedMs - segmentStart) / (float) (segmentEnd - segmentStart), 0f, 1f);
+        return Math.clamp((elapsedMs - segmentStart) / (float) (segmentEnd - segmentStart), 0f, 1f);
     }
 
     /** True once the finale burst is due. */

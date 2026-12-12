@@ -3,12 +3,13 @@ package ru.adaptionwheel.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import org.joml.Matrix3x2fStack;
 import ru.adaptionwheel.AdaptionWheel;
 
@@ -21,7 +22,7 @@ public final class AdversityOverlay {
     }
 
     @SubscribeEvent
-    public static void render(RenderGuiEvent.Post event) {
+    public static void render(RenderHudEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !ClientAdaption.wearingWheel || mc.player.isDeadOrDying()) {
             return;
@@ -34,7 +35,7 @@ public final class AdversityOverlay {
 
         GuiGraphicsExtractor graphics = event.getGuiGraphics();
         Font font = mc.font;
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float time = ClientAdaption.gameTime() + partialTick;
         float pulse = Mth.abs(Mth.sin(time * 0.2f));
         int screenW = graphics.guiWidth();
@@ -82,7 +83,7 @@ public final class AdversityOverlay {
         graphics.text(font, timeStr, -font.width(timeStr) / 2, -font.lineHeight / 2, themeColor, true);
         pose.popMatrix();
 
-        float progress = Mth.clamp(remainingTicks / (float) ADVERSITY_TOTAL_TICKS, 0f, 1f);
+        float progress = Math.clamp(remainingTicks / (float) ADVERSITY_TOTAL_TICKS, 0f, 1f);
         int barW = Math.min(240, screenW / 3);
         int barH2 = 4;
         int barX = cx - barW / 2;
@@ -121,7 +122,7 @@ public final class AdversityOverlay {
 
     private static void drawTexturedQuad(GuiGraphicsExtractor graphics, int x, int y, int size, int argb) {
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, AdaptionHud.WHEEL_TEXTURE,
+        graphics.blit(GuiPipeline.TEXTURED, AdaptionHud.WHEEL_TEXTURE,
                 x, y, 0f, 0f, size, size, size, size, size, size, argb);
     }
 

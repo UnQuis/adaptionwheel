@@ -1,6 +1,8 @@
 package ru.adaptionwheel.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -12,7 +14,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -69,11 +71,11 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
         this.widthTooNarrow = this.width < 379;
         // Ensure slot layout matches the chosen panel shape even if init is called multiple times.
         this.menu.relayoutCache(this.sideLayout);
-        this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow);
-        this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
+        this.recipeBookComponent.init(this.width, this.height, this.minecraft);
+        // 26.4: updateScreenPosition removed; keep leftPos as-is.
         initRecipeBookButton();
         initCuriosButton();
-        this.addWidget(this.recipeBookComponent);
+        this.addRenderableWidget(this.recipeBookComponent);
     }
 
     private void initCuriosButton() {
@@ -88,7 +90,6 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
         this.addRenderableWidget(new ImageButton(buttonPos.x(), buttonPos.y(), 20, 18,
                 RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
             this.recipeBookComponent.toggleVisibility();
-            this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
             ScreenPosition updatedButtonPos = getRecipeBookButtonPosition();
             button.setPosition(updatedButtonPos.x(), updatedButtonPos.y());
             repositionCuriosButton();
@@ -110,44 +111,44 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.effects.extractRenderState(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+        this.effects.extractRenderState(graphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.extractBackground(graphics, mouseX, mouseY, a);
+            this.extractBackground(graphics);
         } else {
-            super.extractContents(graphics, mouseX, mouseY, a);
+            super.extractContents(graphics);
         }
 
         graphics.nextStratum();
-        this.recipeBookComponent.extractRenderState(graphics, mouseX, mouseY, a);
+        this.recipeBookComponent.extractRenderState(graphics);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                new net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY, a));
+                new net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground(this, graphics));
         graphics.nextStratum();
-        this.extractCarriedItem(graphics, mouseX, mouseY);
-        this.extractTooltip(graphics, mouseX, mouseY);
-        this.recipeBookComponent.extractTooltip(graphics, mouseX, mouseY, this.hoveredSlot);
+        this.extractCarriedItem(graphics);
 
         this.xMouse = mouseX;
         this.yMouse = mouseY;
     }
 
     @Override
-    protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractSlots(graphics, mouseX, mouseY);
-        this.recipeBookComponent.extractGhostRecipe(graphics, false);
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        this.recipeBookComponent.extractGhostRecipe(graphics, this.leftPos, this.topPos, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int xo = this.leftPos;
         int yo = this.topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, xo, yo, 0.0F, 0.0F,
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY_LOCATION, xo, yo, 0.0F, 0.0F,
                 CacheService.PANEL_WIDTH, CacheService.VANILLA_HEIGHT, 256, 256);
         if (this.minecraft != null && this.minecraft.player != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(graphics,
-                    xo + 26, yo + 8, xo + 75, yo + 78, 30, 0.0625F,
-                    this.xMouse, this.yMouse, this.minecraft.player);
+            net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics,
+                    xo + 26, yo + 8, xo + 75, yo + 78, 30.0F, 0.0625F, this.minecraft.player);
         }
 
         // The cache extension is the same art as the inventory it hangs off.
@@ -162,7 +163,7 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
      * Labels are drawn inside the panel translation in 26.3 container screens.
      */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
         int labelX = sideLayout ? CacheService.SIDE_CACHE_X + 8 : 8;
         int labelY = sideLayout ? CacheService.SIDE_CACHE_Y + 4 : CacheService.CACHE_LABEL_Y;
@@ -207,7 +208,6 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
                 && super.isHovering(left, top, w, h, xm, ym);
     }
 
-    @Override
     protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
         boolean clickedOutside = mx < xo || my < yo || mx >= xo + this.imageWidth || my >= yo + this.imageHeight;
         return this.recipeBookComponent.hasClickedOutside(mx, my, this.leftPos, this.topPos,
@@ -215,9 +215,9 @@ public class CacheScreen extends AbstractContainerScreen<CacheMenu> implements R
     }
 
     @Override
-    protected void slotClicked(@Nullable Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
-        this.recipeBookComponent.slotClicked(slot);
+    protected void slotClicked(@Nullable net.minecraft.client.gui.components.inventory.SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
+        this.recipeBookComponent.slotClicked(slotWidget);
     }
 
     @Override

@@ -10,7 +10,7 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-// Имя jar'а несёт версию игры: adaptionwheel-0.1.5+mc26.3.jar. Один источник
+// Имя jar'а несёт версию игры: adaptionwheel-0.2.0+mc26.4.jar. Один источник
 // правды — minecraft_version из gradle.properties, тот же, что уходит в
 // neoforge.mods.toml, так что подставить руками расхождение нельзя.
 version = "${mod_version}+mc${minecraft_version}"
@@ -34,7 +34,7 @@ tasks.named('jar') {
     }
 }
 
-// Mojang ships Java 25 to end users in 26.3, so mods should target Java 25.
+// Mojang ships Java 25 to end users in 26.4, so mods should target Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 runs {
@@ -85,11 +85,11 @@ dependencies {
     // Curios build for Minecraft 26.3 yet, so it is bound reflectively and not a compile
     // dependency. Once a 26.3 artifact exists it can be added as `localRuntime` for testing.
 
-    // Mixin annotations + MixinExtras (both provided at runtime by NeoForge 26.3)
+    // Mixin annotations + MixinExtras (both provided at runtime by NeoForge 26.4)
     compileOnly "org.spongepowered:mixin:${mixin_version}"
     compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 
-    // 26.3 removed the whole gametest harness this branch's sibling used on 1.21.1 -- there is no
+    // 26.4 (like 26.3) has no gametest harness this branch's sibling used on 1.21.1 -- there is no
     // @GameTestHolder, no @PrefixGameTestTemplate, and no GameTestRegistry left to register with --
     // so the schedule and codec assertions are plain JUnit instead. They still run in `./gradlew test`.
     testImplementation "org.junit.jupiter:junit-jupiter-api:${junit_version}"

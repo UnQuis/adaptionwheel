@@ -45,7 +45,7 @@ public final class ClientCooldowns {
             return 0f;
         }
         long total = Math.max(1L, DURATION.getOrDefault(id, 1L));
-        return Mth.clamp(remaining / (float) total, 0f, 1f);
+        return Math.clamp(remaining / (float) total, 0f, 1f);
     }
 
     public static void clear() {

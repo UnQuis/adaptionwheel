@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -547,7 +548,7 @@ public final class AdaptionCommand {
                 RequiredArgumentBuilder<CommandSourceStack, ?> target =
                         Commands.argument("target", EntityArgument.player());
                 if (targetNeedsPermission) {
-                    target.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                    target.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
                 }
                 node.then(target.executes(ctx -> runner.run(ctx,
                         EntityArgument.getPlayer(ctx, "target"), extractor.extract(ctx), LEVEL_DEFAULT)));
@@ -588,7 +589,7 @@ public final class AdaptionCommand {
         root.then(Commands.literal("status")
                 .executes(ctx -> status(ctx, self(ctx)))
                 .then(Commands.argument("target", EntityArgument.player())
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(ctx -> status(ctx, EntityArgument.getPlayer(ctx, "target")))));
 
         root.then(Commands.literal("list")
@@ -596,7 +597,7 @@ public final class AdaptionCommand {
                 .then(domainArg("domain")
                         .executes(ctx -> list(ctx, self(ctx), domain(ctx)))
                         .then(Commands.argument("target", EntityArgument.player())
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                                 .executes(ctx -> list(ctx, EntityArgument.getPlayer(ctx, "target"),
                                         domain(ctx))))));
 
@@ -614,7 +615,7 @@ public final class AdaptionCommand {
         // legally be named anything an integer can also look like, so a bare integer argument and
         // a bare player argument must never compete for the same token. See the class javadoc.
         LiteralArgumentBuilder<CommandSourceStack> grantNode = Commands.literal("grant")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         grantNode.then(Commands.literal("all")
                 .executes(ctx -> grantAll(ctx, self(ctx), null))
                 .then(Commands.argument("target", EntityArgument.player())
@@ -630,7 +631,7 @@ public final class AdaptionCommand {
         root.then(grantNode);
 
         LiteralArgumentBuilder<CommandSourceStack> ungrantNode = Commands.literal("ungrant")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         addConceptSelectors(ungrantNode, Tail.TARGET, false,
                 (ctx, target, concept, lvl) -> ungrant(ctx, target, concept));
         root.then(ungrantNode);
@@ -641,23 +642,23 @@ public final class AdaptionCommand {
         root.then(shedNode);
 
         LiteralArgumentBuilder<CommandSourceStack> analyzeNode = Commands.literal("analyze")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         addConceptSelectors(analyzeNode, Tail.TARGET, false,
                 (ctx, target, concept, lvl) -> analyze(ctx, target, concept));
         root.then(analyzeNode);
 
         root.then(Commands.literal("reset")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(ctx -> reset(ctx, self(ctx)))
                 .then(Commands.argument("target", EntityArgument.player())
                         .executes(ctx -> reset(ctx, EntityArgument.getPlayer(ctx, "target")))));
 
         root.then(Commands.literal("registry")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(AdaptionCommand::registry));
 
         root.then(Commands.literal("debug")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("aggro")
                         .executes(ctx -> aggro(ctx, self(ctx))))
                 .then(Commands.literal("altar")

@@ -51,7 +51,7 @@ public class CursedSlashRenderer extends EntityRenderer<CursedSlashProjectile, S
                        CameraRenderState camera) {
         Vec3 motion = state.motion;
         float age = state.age;
-        float fade = age < FADE_START ? 1f : Mth.clamp(1f - (age - FADE_START) / (FADE_END - FADE_START), 0f, 1f);
+        float fade = age < FADE_START ? 1f : Math.clamp(1f - (age - FADE_START) / (FADE_END - FADE_START), 0f, 1f);
 
         // Motion echoes behind the live blade, matching the 1.21.1 SlashWorldRenderer pass so the
         // slash reads as a travelling cut rather than a single detached plate.

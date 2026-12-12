@@ -44,8 +44,8 @@ public final class FlyingSlashRenderer {
         }
         Vec3 dir = direction.lengthSqr() < 1.0e-8 ? new Vec3(0, 0, 1) : direction.normalize();
 
-        float fade = Mth.clamp(opacity, 0f, 1f);
-        float growth = Mth.clamp(age / GROWTH_TICKS, MIN_GROWTH, 1f);
+        float fade = Math.clamp(opacity, 0f, 1f);
+        float growth = Math.clamp(age / GROWTH_TICKS, MIN_GROWTH, 1f);
 
         // Ported 1.21.1 animation: a slow breathing pulse on the width, a gentle wobble about the
         // flight axis, and a small length pulse. A completely static crescent looked pasted on.
@@ -55,14 +55,14 @@ public final class FlyingSlashRenderer {
 
         float effectiveGlowHalf = glowHalf * growth * breathe;
         float effectiveCoreHalf = coreHalf * growth * breathe;
-        float coreRatio = Mth.clamp(effectiveCoreHalf / Math.max(effectiveGlowHalf, 1e-5f), 0f, 1f);
+        float coreRatio = Math.clamp(effectiveCoreHalf / Math.max(effectiveGlowHalf, 1e-5f), 0f, 1f);
         int effectiveTint = withOpacity(tintArgb, fade);
         int effectiveGlow = withOpacity(glowArgb, fade * 0.9f);
 
         double horizontal = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float yaw = (float) Mth.atan2(dir.x, dir.z);
         float pitch = (float) Mth.atan2(-dir.y, horizontal);
-        float clampedRoll = Mth.clamp(animatedRoll, -MAX_ROLL, MAX_ROLL);
+        float clampedRoll = Math.clamp(animatedRoll, -MAX_ROLL, MAX_ROLL);
 
         poseStack.pushPose();
         try {
@@ -83,7 +83,7 @@ public final class FlyingSlashRenderer {
     }
 
     private static int withOpacity(int argb, float opacity) {
-        int alpha = Math.round(((argb >>> 24) & 0xFF) * Mth.clamp(opacity, 0f, 1f));
+        int alpha = Math.round(((argb >>> 24) & 0xFF) * Math.clamp(opacity, 0f, 1f));
         return (alpha << 24) | (argb & 0x00FFFFFF);
     }
 }

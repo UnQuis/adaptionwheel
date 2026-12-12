@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
@@ -177,14 +178,8 @@ public final class SwordOfExterminationSpecialRenderer implements NoDataSpecialM
         }
 
         static RenderType entityCutoutNoCull(Identifier texture) {
-            // 26.3: build from ENTITY_CUTOUT pipeline (no cull) with texture + lightmap + overlay.
-            return RenderType.create("adaptionwheel_entity_cutout_no_cull",
-                    RenderSetup.builder(net.minecraft.client.renderer.RenderPipelines.ENTITY_CUTOUT)
-                            .withTexture("Sampler0", texture)
-                            .useLightmap()
-                            .useOverlay()
-                            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-                            .createRenderSetup());
+            // 26.4: use vanilla entity cutout (pipeline names changed; no-cull variant not exposed).
+            return net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
         }
     }
 

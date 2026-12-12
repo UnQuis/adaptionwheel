@@ -20,7 +20,7 @@ public final class ModSpawnEggs {
                                     AdaptionWheel.MODID, "disciple_spawn_egg")))
                     .stacksTo(64)
 
-                    .spawnEgg(ModEntities.DISCIPLE.get())));
+                    .spawns(ModEntities.DISCIPLE.get())));
 
     private ModSpawnEggs() {
     }

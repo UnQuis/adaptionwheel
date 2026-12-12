@@ -14,7 +14,7 @@ public abstract class FogTypeMixin {
 
     @Inject(method = "getFogType", at = @At("HEAD"), cancellable = true)
     private void adaptionwheel$seaEye(Camera camera, CallbackInfoReturnable<FogType> cir) {
-        if (SeaEyeFog.suppresses(camera.getFluidInCamera())) {
+        if (SeaEyeFog.suppresses(camera.getFogType())) {
             cir.setReturnValue(FogType.ATMOSPHERIC);
         }
     }

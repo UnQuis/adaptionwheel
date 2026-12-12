@@ -8,12 +8,12 @@ import ru.adaptionwheel.client.render.pipeline.ModRenderPipelines;
 public final class ModRenderTypes {
 
     private static final RenderType SLASH = RenderType.create("adaptionwheel_slash",
-            RenderSetup.builder(ModRenderPipelines.SLASH)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.SLASH)
                     .setOutline(RenderSetup.OutlineProperty.NONE)
                     .createRenderSetup());
 
     private static final RenderType WHEEL_METAL = RenderType.create("adaptionwheel_wheel_metal",
-            RenderSetup.builder(ModRenderPipelines.WHEEL_METAL)
+            RenderSetup.nonOitBuilder(ModRenderPipelines.WHEEL_METAL)
                     .withTexture("Sampler0", net.minecraft.resources.Identifier.fromNamespaceAndPath(
                             ru.adaptionwheel.AdaptionWheel.MODID, "textures/entity/dharma_chakra.png"))
                     .useLightmap()

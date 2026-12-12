@@ -1,9 +1,8 @@
 package ru.adaptionwheel.client.render;
 
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -23,14 +22,15 @@ public final class SilhouetteRenderType {
     }
 
     private static RenderType build(String shaderName, Identifier texture) {
+        // 26.4: simplified; silhouette uses entity cutout setup with mod shader.
         return RenderType.create("adaptionwheel_" + shaderName,
-                RenderSetup.builder(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-                                .withLocation("adaptionwheel:misc/" + shaderName)
-                                .withShaderDefine("ALPHA_CUTOUT", 0.1f)
+                RenderSetup.nonOitBuilder(com.mojang.blaze3d.pipeline.RenderPipeline.builder()
+                                .withLocation(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "pipeline/" + shaderName))
+                                .withVertexShader(Identifier.fromNamespaceAndPath("minecraft", "core/entity"))
+                                .withFragmentShader(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "core/" + shaderName))
+                                .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                                 .withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(BlendFunction.TRANSLUCENT))
                                 .withCull(false)
-                                .withFragmentShader(Identifier.fromNamespaceAndPath(AdaptionWheel.MODID,
-                                        "core/" + shaderName))
                                 .build())
                         .setOutline(RenderSetup.OutlineProperty.NONE)
                         .withTexture("Sampler0", texture)

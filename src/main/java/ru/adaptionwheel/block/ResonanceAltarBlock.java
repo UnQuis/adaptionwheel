@@ -43,7 +43,7 @@ public class ResonanceAltarBlock extends Block {
             return InteractionResult.PASS;
         }
 
-        server.openMenu(new Provider(pos), buf -> buf.writeBlockPos(pos));
+        server.openMenu(new Provider(pos));
         return InteractionResult.CONSUME;
     }
 
@@ -57,6 +57,11 @@ public class ResonanceAltarBlock extends Block {
         @Override
         public AbstractContainerMenu createMenu(int windowId, Inventory inventory, Player player) {
             return new ResonanceAltarMenu(windowId, inventory, pos);
+        }
+
+        @Override
+        public void writeClientSideData(AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buf) {
+            buf.writeBlockPos(pos);
         }
     }
 }
