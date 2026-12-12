@@ -103,6 +103,15 @@ public final class TimeWarpClient {
         return active && player != null && owner != null && owner.equals(player.getUUID());
     }
 
+    /** True when {@code player} stands inside the running zone, the owner included. */
+    public static boolean dentro(Player player) {
+        if (!active || centre == null || player == null) {
+            return false;
+        }
+        return player.position().distanceToSqr(Vec3.atCenterOf(centre)) <= (double) radius * radius;
+    }
+
+
     /** True when the entity is inside an active zone but is not the owner or a player. */
     public static boolean afeta(Entity entity) {
         if (!active || entity == null || centre == null) {
