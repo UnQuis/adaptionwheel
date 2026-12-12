@@ -100,7 +100,9 @@ public final class TimeWarpFilter {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         previousIntensity = intensity;
-        float target = TimeWarpClient.isOwner(Minecraft.getInstance().player) ? 1f : 0f;
+        // The grade belongs to the slowed world, not to the caster: it comes on when the player
+        // steps into the zone and leaves with them.
+        float target = TimeWarpClient.dentro(Minecraft.getInstance().player) ? 1f : 0f;
         intensity += (target - intensity) * (target > intensity ? RISE : FALL);
         if (intensity < 0.002f) {
             intensity = 0f;

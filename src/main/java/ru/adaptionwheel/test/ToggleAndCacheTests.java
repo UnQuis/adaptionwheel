@@ -2,6 +2,7 @@ package ru.adaptionwheel.test;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -83,6 +84,33 @@ public class ToggleAndCacheTests {
         helper.assertTrue(data.cache.get(0).is(Items.NETHERITE_INGOT), "the first stack survives");
         helper.assertTrue(data.cache.get(1).is(Items.GOLD_INGOT) && data.cache.get(1).getCount() == 64,
                 "a full stack keeps its count");
+        helper.succeed();
+    }
+    /**
+     * The save file is written through NBT, and air in a padded cache is most of it: 54 slots where
+     * the player filled two. The strict stack codec validates count as 1..99, an empty stack is 0,
+     * and one unencodable field drops the WHOLE attachment — reported as "everything was fine until
+     * i loaded into a world the second time, and lost all my adaptions and burnt to death".
+     */
+    @GameTest(template = "aw_empty5x5x5", templateNamespace = "adaptionwheel")
+    public static void aPaddedCacheCanBeWrittenToTheSaveFile(GameTestHelper helper) {
+
+        PlayerAdaption data = empty();
+        data.adapted.add(Concepts.ENV_FIRE);
+        data.cache.add(new ItemStack(Items.GOLD_INGOT, 12));
+        CacheService.pad(data);
+
+        var encoded = PlayerAdaption.CODEC.encodeStart(NbtOps.INSTANCE, data);
+        helper.assertTrue(encoded.result().isPresent(),
+                "the attachment could not be written at all - air in a cache slot must never cost "
+                        + "a player every adaptation");
+
+        PlayerAdaption reloaded = PlayerAdaption.CODEC
+                .parse(NbtOps.INSTANCE, encoded.result().orElseThrow()).result().orElseThrow();
+        helper.assertTrue(reloaded.isAdapted(Concepts.ENV_FIRE), "the adaptation came back");
+        helper.assertTrue(reloaded.cache.size() == CacheService.SLOTS, "the cache came back the full width");
+        helper.assertTrue(reloaded.cache.get(0).is(Items.GOLD_INGOT) && reloaded.cache.get(0).getCount() == 12,
+                "the stored stack came back");
         helper.succeed();
     }
 }
