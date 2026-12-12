@@ -393,5 +393,9 @@
   "adaptionwheel.desc_fallback.debuff": "The %s effect can no longer take hold.",
   "adaptionwheel.desc_fallback.fist": "Your bare hand mines as a tool of this tier.",
   "adaptionwheel.desc_fallback.combat_fist": "Bare-handed kills sharpen your punch.",
-  "adaptionwheel.desc_fallback.default": "An adaptation recorded by the wheel."
+  "adaptionwheel.desc_fallback.default": "An adaptation recorded by the wheel.",
+  "adaptionwheel.ability.time_warp.name": "Time Warp",
+  "adaptionwheel.ability.time_warp.desc": "Slow everything around you while you move normally.",
+  "adaptionwheel.time_warp.start": "TIME WARP",
+  "adaptionwheel.time_warp.stop": "TIME WARP ENDS"
 }

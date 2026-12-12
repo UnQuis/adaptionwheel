@@ -97,6 +97,8 @@ public class AdaptionWheel {
 
             ru.adaptionwheel.ability.ActiveAbilities.register(
                     ru.adaptionwheel.server.DiveAbility.definition());
+            ru.adaptionwheel.ability.ActiveAbilities.register(
+                    ru.adaptionwheel.server.TimeWarpAbility.definition());
         });
     }
 

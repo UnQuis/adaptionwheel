@@ -33,6 +33,11 @@ public class AdaptionNetworking {
                 (payload, context) -> context.enqueueWork(() -> DiveImpactPayload.apply(payload)));
         registrar.playToClient(AbilityCooldownPayload.TYPE, AbilityCooldownPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> AbilityCooldownPayload.apply(payload)));
+
+        registrar.playToClient(TimeWarpStatePayload.TYPE, TimeWarpStatePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ru.adaptionwheel.client.TimeWarpClient.onState(payload)));
+        registrar.playToClient(TimeWarpHitPayload.TYPE, TimeWarpHitPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> TimeWarpHitPayload.apply(payload)));
         registrar.playToClient(CacheSyncPayload.TYPE, CacheSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> CacheSyncPayload.apply(payload)));
         registrar.playToServer(TradeActionPayload.TYPE, TradeActionPayload.STREAM_CODEC,
@@ -53,6 +58,9 @@ public class AdaptionNetworking {
         registrar.playToServer(DivePayload.TYPE, DivePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         DivePayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
+        registrar.playToServer(TimeWarpPayload.TYPE, TimeWarpPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        TimeWarpPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));
         registrar.playToServer(CacheClickPayload.TYPE, CacheClickPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         CacheClickPayload.handle(payload, (net.minecraft.server.level.ServerPlayer) context.player())));

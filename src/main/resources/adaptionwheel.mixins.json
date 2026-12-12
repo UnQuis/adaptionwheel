@@ -17,14 +17,22 @@
     "ShieldDisableMixin",
     "AttackCooldownMixin",
     "LivingEntityTickerAccessor",
-    "GuardianLaserMixin"
+    "GuardianLaserMixin",
+    "TimeWarpServerEntityMixin",
+    "TimeWarpServerLevelMixin"
   ],
   "client": [
     "HurtCamMixin",
     "LightmapRenderStateExtractorMixin",
     "FogTypeMixin",
     "AbstractContainerScreenAccess",
-    "CachePanelClickMixin"
+    "CachePanelClickMixin",
+    "TimeWarpClientLevelMixin",
+    "TimeWarpEntityLerpMixin",
+    "TimeWarpPartialTickMixin",
+    "TimeWarpParticleMixin",
+    "TimeWarpSoundMixin",
+    "TimeWarpGhostRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -2430,6 +2430,9 @@ public class AdaptionEvents {
         if (DiveAbility.unlocked(data)) {
             abilities.add(DiveAbility.ID);
         }
+        if (TimeWarpAbility.unlocked(data)) {
+            abilities.add(TimeWarpAbility.ID);
+        }
         return abilities;
     }
 

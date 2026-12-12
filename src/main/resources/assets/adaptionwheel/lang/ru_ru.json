@@ -393,5 +393,9 @@
   "adaptionwheel.desc_fallback.debuff": "Эффект «%s» больше не может закрепиться.",
   "adaptionwheel.desc_fallback.fist": "Голая рука добывает как инструмент этой ступени.",
   "adaptionwheel.desc_fallback.combat_fist": "Убийства голыми руками оттачивают удар.",
-  "adaptionwheel.desc_fallback.default": "Адаптация, записанная колесом."
+  "adaptionwheel.desc_fallback.default": "Адаптация, записанная колесом.",
+  "adaptionwheel.ability.time_warp.name": "Искажение времени",
+  "adaptionwheel.ability.time_warp.desc": "Замедли всё вокруг, двигаясь как обычно.",
+  "adaptionwheel.time_warp.start": "ИСКАЖЕНИЕ ВРЕМЕНИ",
+  "adaptionwheel.time_warp.stop": "ИСКАЖЕНИЕ ВРЕМЕНИ СПАЛО"
 }
