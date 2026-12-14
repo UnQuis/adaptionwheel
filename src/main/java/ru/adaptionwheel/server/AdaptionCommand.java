@@ -1,20 +1,22 @@
 package ru.adaptionwheel.server;
 
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -115,8 +117,8 @@ public final class AdaptionCommand {
     /** Selector keyword to concept key, for the one-time environments. */
     private static final Map<String, String> ENV_CHOICES = createEnvChoices();
 
-    private static final SuggestionProvider<CommandSourceStack> CONCEPT_SUGGESTIONS =
-            (ctx, builder) -> {
+    private static final ServerOnlyCustomSuggestion CONCEPT_SUGGESTIONS =
+            (server, ctx, builder) -> {
                 String remaining = builder.getRemainingLowerCase();
                 // The raw concept argument carries a leading quote when the player has already
                 // started a quoted key, and the pool is matched against the key itself.
@@ -133,24 +135,24 @@ public final class AdaptionCommand {
                 return builder.buildFuture();
             };
 
-    private static final SuggestionProvider<CommandSourceStack> MOB_SUGGESTIONS =
-            (ctx, builder) -> {
+    private static final ServerOnlyCustomSuggestion MOB_SUGGESTIONS =
+            (server, ctx, builder) -> {
                 for (String id : entitySuggestionIds(builder.getRemainingLowerCase())) {
                     builder.suggest(id);
                 }
                 return builder.buildFuture();
             };
 
-    private static final SuggestionProvider<CommandSourceStack> EFFECT_SUGGESTIONS =
-            (ctx, builder) -> {
+    private static final ServerOnlyCustomSuggestion EFFECT_SUGGESTIONS =
+            (server, ctx, builder) -> {
                 for (String id : effectSuggestionIds(builder.getRemainingLowerCase())) {
                     builder.suggest(id);
                 }
                 return builder.buildFuture();
             };
 
-    private static final SuggestionProvider<CommandSourceStack> DOMAIN_SUGGESTIONS =
-            (ctx, builder) -> {
+    private static final ServerOnlyCustomSuggestion DOMAIN_SUGGESTIONS =
+            (server, ctx, builder) -> {
                 for (AdaptationDomain domain : AdaptationDomain.values()) {
                     builder.suggest(domain.getKey());
                 }
@@ -169,8 +171,8 @@ public final class AdaptionCommand {
 
     private static final int LEVEL_DEFAULT = -1;
 
-    private static final IntegerArgumentType LEVEL_ARG =
-            IntegerArgumentType.integer(0, PlayerAdaption.MAX_LEVEL);
+    private static final ArgumentType<Integer> LEVEL_ARG =
+            IntegerArgument.integer(0, PlayerAdaption.MAX_LEVEL);
 
     private static final SimpleCommandExceptionType NO_PLAYER_ERROR =
             new SimpleCommandExceptionType(Component.translatable("adaptionwheel.cmd.no_player"));
@@ -375,7 +377,7 @@ public final class AdaptionCommand {
         return list.size() > SUGGESTION_CAP ? new ArrayList<>(list.subList(0, SUGGESTION_CAP)) : list;
     }
 
-    /** Whether a suggested key has to be quoted to survive {@link StringArgumentType#string()}. */
+    /** Whether a suggested key has to be quoted to survive {@link StringArgument#string()}. */
     private static boolean needsQuotes(String id) {
         for (int i = 0; i < id.length(); i++) {
             if (!StringReader.isAllowedInUnquotedString(id.charAt(i))) {
@@ -477,15 +479,15 @@ public final class AdaptionCommand {
     }
 
     private static int level(CommandContext<CommandSourceStack> ctx) {
-        return IntegerArgumentType.getInteger(ctx, "level");
+        return IntegerArgument.getInteger(ctx, "level");
     }
 
     private static String domain(CommandContext<CommandSourceStack> ctx) {
-        return StringArgumentType.getString(ctx, "domain");
+        return StringArgument.getString(ctx, "domain");
     }
 
     private static String concept(CommandContext<CommandSourceStack> ctx) {
-        return StringArgumentType.getString(ctx, "concept");
+        return StringArgument.getString(ctx, "concept");
     }
 
     /**
@@ -521,13 +523,13 @@ public final class AdaptionCommand {
         for (Map.Entry<String, String> family : ENTITY_FAMILIES.entrySet()) {
             String prefix = family.getValue();
             parent.then(Commands.literal(family.getKey()).then(withTail(
-                    Commands.argument("mob", IdentifierArgument.id()).suggests(MOB_SUGGESTIONS),
+                    Commands.argument("mob", IdentifierArgument.id()).suggests(SuggestionProviders.serverOnly(MOB_SUGGESTIONS)),
                     tail, targetNeedsPermission, runner,
                     ctx -> prefix + requireEntity(IdentifierArgument.getId(ctx, "mob")))));
         }
 
         parent.then(Commands.literal("debuff").then(withTail(
-                Commands.argument("effect", IdentifierArgument.id()).suggests(EFFECT_SUGGESTIONS),
+                Commands.argument("effect", IdentifierArgument.id()).suggests(SuggestionProviders.serverOnly(EFFECT_SUGGESTIONS)),
                 tail, targetNeedsPermission, runner,
                 ctx -> Concepts.debuff(requireEffect(IdentifierArgument.getId(ctx, "effect")).toString()))));
     }
@@ -663,9 +665,9 @@ public final class AdaptionCommand {
                         .executes(ctx -> aggro(ctx, self(ctx))))
                 .then(Commands.literal("altar")
                         .executes(ctx -> altarLookup(ctx, null))
-                        .then(Commands.argument("item", StringArgumentType.greedyString())
+                        .then(Commands.argument("item", StringArgument.greedyString())
                                 .executes(ctx -> altarLookup(ctx,
-                                        StringArgumentType.getString(ctx, "item")))))
+                                        StringArgument.getString(ctx, "item")))))
                 .then(Commands.literal("flight")
                         .executes(ctx -> flight(ctx, self(ctx)))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -679,13 +681,13 @@ public final class AdaptionCommand {
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> conceptArg(String name) {
-        return Commands.argument(name, StringArgumentType.string())
-                .suggests(CONCEPT_SUGGESTIONS);
+        return Commands.argument(name, StringArgument.string())
+                .suggests(SuggestionProviders.serverOnly(CONCEPT_SUGGESTIONS));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> domainArg(String name) {
-        return Commands.argument(name, StringArgumentType.word())
-                .suggests(DOMAIN_SUGGESTIONS);
+        return Commands.argument(name, StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly(DOMAIN_SUGGESTIONS));
     }
 
     private static ServerPlayer self(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

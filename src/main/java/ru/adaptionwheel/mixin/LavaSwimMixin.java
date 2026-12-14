@@ -47,9 +47,11 @@ public abstract class LavaSwimMixin {
 
     @ModifyExpressionValue(
             method = "travelInFluid",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInLava()Z"))
     private boolean adaptionwheel$lavaCountsAsWater(boolean original) {
-        return original || LavaSwimming.active((LivingEntity) (Object) this);
+        // 26.4 split travelInFluid into travelInWater/travelInLava and picks the water branch
+        // with !isInLava(); answering "not lava" is the same trick the isInWater() rewrite was.
+        return original && !LavaSwimming.active((LivingEntity) (Object) this);
     }
 
     @Inject(method = "travelInFluid", at = @At("HEAD"))

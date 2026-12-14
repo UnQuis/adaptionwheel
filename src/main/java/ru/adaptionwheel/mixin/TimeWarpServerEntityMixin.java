@@ -2,6 +2,7 @@ package ru.adaptionwheel.mixin;
 
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.UpdateInterval;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +18,7 @@ public abstract class TimeWarpServerEntityMixin {
     abstract Entity adaptionwheel$entity();
 
     @Accessor("updateInterval")
-    abstract int adaptionwheel$updateInterval();
+    abstract UpdateInterval adaptionwheel$updateInterval();
 
     @Accessor("tickCount")
     abstract int adaptionwheel$tickCount();
@@ -33,8 +34,12 @@ public abstract class TimeWarpServerEntityMixin {
         if (status == 2 && !entity.isPassenger()) {
             ci.cancel();
         } else if (status == 1) {
-            int interval = Math.max(1, self.adaptionwheel$updateInterval());
-            self.adaptionwheel$tickCount((self.adaptionwheel$tickCount() / interval + 1) * interval);
+            // 26.3 moved the interval from an int field onto UpdateInterval; nextInterval is the
+            // same arithmetic vanilla itself uses when an entity asks to re-sync immediately.
+            int next = self.adaptionwheel$updateInterval().nextInterval(self.adaptionwheel$tickCount());
+            if (next > self.adaptionwheel$tickCount()) {
+                self.adaptionwheel$tickCount(next);
+            }
         }
     }
 }
