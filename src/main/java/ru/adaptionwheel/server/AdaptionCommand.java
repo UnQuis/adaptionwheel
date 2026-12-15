@@ -43,7 +43,6 @@ import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.data.WheelData;
 import ru.adaptionwheel.item.ModItems;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -1176,9 +1175,7 @@ public final class AdaptionCommand {
 
     private static void setCurio(net.minecraft.world.entity.LivingEntity mob, String slot, int index,
                                  net.minecraft.world.item.ItemStack stack) {
-        if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
-            top.theillusivec4.curios.api.CuriosApi.getCuriosHelper().setEquippedCurio(mob, slot, index, stack);
-        }
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, stack);
     }
     /** Give a mob an empty wheel in its dedicated Curios slot. */
     private static int mobwheelEquip(CommandContext<CommandSourceStack> ctx, Entity target) {

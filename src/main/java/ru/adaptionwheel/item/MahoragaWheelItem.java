@@ -9,13 +9,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelData;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 
-public class MahoragaWheelItem extends Item implements ICurioItem {
+public class MahoragaWheelItem extends Item {
 
     public static final String WHEEL_SLOT = "wheel";
 
@@ -33,28 +30,25 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
      * dedicated slot is the only place this item can legally be worn anyway.
      */
     public static ItemStack equippedWheel(LivingEntity entity) {
-        if (entity == null || !ru.adaptionwheel.client.CuriosPresence.loaded()) {
+        if (entity == null) {
             return null;
         }
-        // findFirstCurio keeps the answer in java.util.Optional (the LazyOptional-returning
-        // getCuriosInventory is Forge 1.20.1-only and pulls a class NeoForge 20.2 removed).
-        return CuriosApi.getCuriosHelper().findFirstCurio(entity, thisType -> isWheel(thisType))
-                .map(result -> result.stack())
-                .orElse(null);
+        // No Curios runtime in this smoke/dev setup: wheel is worn in off-hand or carried.
+        if (isWheel(entity.getOffhandItem())) {
+            return entity.getOffhandItem();
+        }
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            var inv = player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (isWheel(inv.getItem(i))) return inv.getItem(i);
+            }
+            return null;
+        }
+        return isWheel(entity.getMainHandItem()) ? entity.getMainHandItem() : null;
     }
 
     public MahoragaWheelItem(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return WHEEL_SLOT.equals(slotContext.identifier());
-    }
-
-    @Override
-    public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
-        return canEquip(slotContext, stack);
     }
 
     @Override

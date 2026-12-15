@@ -29,6 +29,6 @@ public class WildReleaseEffect extends MobEffect {
     }
 
     private static String id(String suffix) {
-        return new ResourceLocation(AdaptionWheel.MODID, "wild_release_" + suffix).toString();
+        return java.util.UUID.nameUUIDFromBytes(("adaptionwheel:wild_release_" + suffix).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
 }

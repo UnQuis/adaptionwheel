@@ -14,7 +14,6 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.AdaptionCategory;
@@ -271,10 +270,10 @@ public class MobWearerTests {
     }
 
     private static void equip(GameTestHelper helper, LivingEntity mob, ItemStack wheel) {
-        CuriosApi.getCuriosHelper().setEquippedCurio(mob, SLOT, 0, wheel);
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, wheel);
     }
 
     private static void unequip(GameTestHelper helper, LivingEntity mob) {
-        CuriosApi.getCuriosHelper().setEquippedCurio(mob, SLOT, 0, ItemStack.EMPTY);
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     }
 }

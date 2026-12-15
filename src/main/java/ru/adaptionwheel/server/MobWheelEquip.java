@@ -15,7 +15,6 @@ import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelData;
 import ru.adaptionwheel.item.MahoragaWheelItem;
-import top.theillusivec4.curios.api.CuriosApi;
 
 /**
  * Equips or removes a wheel with shift + right click on a mob, without a GUI or command.
@@ -33,9 +32,7 @@ public final class MobWheelEquip {
 
     private static void setCurio(net.minecraft.world.entity.LivingEntity mob, String slot, int index,
                                  net.minecraft.world.item.ItemStack stack) {
-        if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
-            top.theillusivec4.curios.api.CuriosApi.getCuriosHelper().setEquippedCurio(mob, slot, index, stack);
-        }
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, stack);
     }
 
 

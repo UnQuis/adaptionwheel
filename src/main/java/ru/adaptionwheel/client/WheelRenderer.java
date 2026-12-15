@@ -49,7 +49,6 @@ import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelSkins;
 import ru.adaptionwheel.item.MahoragaWheelItem;
 import ru.adaptionwheel.item.ModItems;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import java.io.IOException;
 import java.io.InputStream;

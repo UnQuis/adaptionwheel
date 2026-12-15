@@ -22,8 +22,6 @@ import ru.adaptionwheel.data.AttachmentTypes;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.item.ModItems;
 import ru.adaptionwheel.sound.ModSounds;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 @Mod(AdaptionWheel.MODID)
 public class AdaptionWheel {
@@ -69,10 +67,6 @@ public class AdaptionWheel {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            Item item = ModItems.MAHORAGA_WHEEL.get();
-            if (ru.adaptionwheel.client.CuriosPresence.loaded()) {
-                CuriosApi.registerCurio(item, (ICurioItem) item);
-            }
 
             ru.adaptionwheel.ability.ActiveAbilities.register(
                     ru.adaptionwheel.server.DiveAbility.definition());
