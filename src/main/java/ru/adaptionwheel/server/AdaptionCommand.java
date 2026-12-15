@@ -44,7 +44,6 @@ import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.PlayerAdaption;
 import ru.adaptionwheel.data.WheelData;
 import ru.adaptionwheel.item.ModItems;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -1183,15 +1182,9 @@ public final class AdaptionCommand {
             source.sendFailure(Component.literal("mobwheel equip: target must be a living entity"));
             return 0;
         }
-        var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
-            source.sendFailure(Component.literal("mobwheel equip: " + mob.getName().getString()
-                    + " has no 'wheel' Curios slot"));
-            return 0;
-        }
         ItemStack stack = new ItemStack(ModItems.MAHORAGA_WHEEL.get());
         stack.set(ModDataComponents.WHEEL_DATA, WheelData.EMPTY);
-        inv.get().setEquippedCurio("wheel", 0, stack);
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, stack);
         source.sendSuccess(() -> Component.literal("Equipped an empty Mahoraga Wheel on "
                 + mob.getName().getString()), false);
         return 1;
@@ -1204,13 +1197,8 @@ public final class AdaptionCommand {
             source.sendFailure(Component.literal("mobwheel unequip: target must be a living entity"));
             return 0;
         }
-        var inv = CuriosApi.getCuriosInventory(mob);
-        if (inv.isEmpty() || inv.get().getStacksHandler("wheel").isEmpty()) {
-            source.sendFailure(Component.literal("mobwheel unequip: " + mob.getName().getString()
-                    + " has no 'wheel' Curios slot"));
-            return 0;
-        }
-        inv.get().setEquippedCurio("wheel", 0, ItemStack.EMPTY);
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         source.sendSuccess(() -> Component.literal("Removed the Mahoraga Wheel from "
                 + mob.getName().getString()), false);
         return 1;

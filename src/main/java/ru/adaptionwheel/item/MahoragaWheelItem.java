@@ -2,20 +2,21 @@ package ru.adaptionwheel.item;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.Nullable;
 import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelData;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 
-public class MahoragaWheelItem extends Item implements ICurioItem {
+public class MahoragaWheelItem extends Item {
 
     public static final String WHEEL_SLOT = "wheel";
 
@@ -37,28 +38,25 @@ public class MahoragaWheelItem extends Item implements ICurioItem {
         if (entity == null) {
             return null;
         }
-        var handler = CuriosApi.getCuriosInventory(entity)
-                .flatMap(inv -> inv.getStacksHandler(WHEEL_SLOT))
-                .orElse(null);
-        if (handler == null) {
+        // Curios has no build for Minecraft 1.21, so the wheel is worn in the off-hand or carried
+        // in the inventory; a mob wears it in either hand.
+        if (isWheel(entity.getOffhandItem())) {
+            return entity.getOffhandItem();
+        }
+        if (entity instanceof Player player) {
+            var inventory = player.getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                if (isWheel(inventory.getItem(i))) {
+                    return inventory.getItem(i);
+                }
+            }
             return null;
         }
-        ItemStack stack = handler.getStacks().getStackInSlot(0);
-        return isWheel(stack) ? stack : null;
+        return isWheel(entity.getMainHandItem()) ? entity.getMainHandItem() : null;
     }
 
     public MahoragaWheelItem(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return WHEEL_SLOT.equals(slotContext.identifier());
-    }
-
-    @Override
-    public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
-        return canEquip(slotContext, stack);
     }
 
     @Override

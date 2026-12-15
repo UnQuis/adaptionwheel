@@ -49,7 +49,6 @@ import ru.adaptionwheel.data.ModDataComponents;
 import ru.adaptionwheel.data.WheelSkins;
 import ru.adaptionwheel.item.MahoragaWheelItem;
 import ru.adaptionwheel.item.ModItems;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -794,14 +793,7 @@ public class WheelRenderer {
      * everyone else on screen — no client-only mirror that could disagree with a trade or the anvil.
      */
     private static ItemStack equippedWheel(LivingEntity entity) {
-        var handler = CuriosApi.getCuriosInventory(entity)
-                .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
-                .orElse(null);
-        if (handler == null) {
-            return null;
-        }
-        ItemStack stack = handler.getStacks().getStackInSlot(0);
-        return MahoragaWheelItem.isWheel(stack) ? stack : null;
+        return MahoragaWheelItem.equippedWheel(entity);
     }
 
     private static String skinFor(LivingEntity entity) {

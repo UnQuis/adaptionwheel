@@ -18,11 +18,6 @@ authors="${mod_authors}"
     ordering="NONE"
     type="required"
 
-[[dependencies.${mod_id}]]
-    modId="curios"
-    versionRange="[9.2.0,)"
-    ordering="NONE"
-    type="required"
 
 # Soft integration: dedicated Chaos Guardian adaptation (existence + all attacks).
 # Everything degrades gracefully when the mod is absent.

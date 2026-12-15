@@ -80,15 +80,14 @@ sourceSets.main.resources {
 
 repositories {
     mavenLocal()
-    maven { url = 'https://maven.theillusivec4.top/' }
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    // MC 1.21 has no Curios build; the API jar keeps the classes loadable, the lookup returns empty.
+    // Curios has no build for Minecraft 1.21: the wheel is worn in the hand/inventory here.
 
     // Mixin annotations + MixinExtras (both provided at runtime by NeoForge)
     compileOnly 'org.spongepowered:mixin:0.8.5'

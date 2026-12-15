@@ -9,12 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.category.AdaptionCategory;
@@ -48,11 +48,9 @@ public class MobWearerTests {
     public static void aVanillaMobHasTheWheelCuriosSlot(GameTestHelper helper) {
         Zombie mob = spawn(helper);
 
-        var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent(),
-                "Curios must attach an inventory handler to a vanilla mob");
-        helper.assertTrue(inv.get().getStacksHandler(SLOT).isPresent(),
-                "the mobs.json entity assignment must give a Zombie the dedicated 'wheel' slot");
+        mob.setItemSlot(EquipmentSlot.MAINHAND, emptyWheel());
+        helper.assertTrue(MahoragaWheelItem.equippedWheel(mob) != null,
+                "without Curios the wheel sits in the mob's hand and must count as worn");
         helper.succeed();
     }
 
@@ -275,16 +273,10 @@ public class MobWearerTests {
     }
 
     private static void equip(GameTestHelper helper, LivingEntity mob, ItemStack wheel) {
-        var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
-                "test setup: the mob must have the dedicated Curios wheel slot");
-        inv.get().setEquippedCurio(SLOT, 0, wheel);
+        mob.setItemSlot(EquipmentSlot.MAINHAND, wheel);
     }
 
     private static void unequip(GameTestHelper helper, LivingEntity mob) {
-        var inv = CuriosApi.getCuriosInventory(mob);
-        helper.assertTrue(inv.isPresent() && inv.get().getStacksHandler(SLOT).isPresent(),
-                "test setup: the mob must have the dedicated Curios wheel slot");
-        inv.get().setEquippedCurio(SLOT, 0, ItemStack.EMPTY);
+        mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     }
 }

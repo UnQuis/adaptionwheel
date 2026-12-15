@@ -15,7 +15,6 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import org.lwjgl.glfw.GLFW;
-import top.theillusivec4.curios.api.CuriosApi;
 import ru.adaptionwheel.ability.ActiveAbility;
 import ru.adaptionwheel.ability.ActiveAbilities;
 import ru.adaptionwheel.adapt.AdaptationDomain;
@@ -1340,17 +1339,8 @@ public final class AdaptationWheelScreen extends Screen {
      * the synced wearing mirror by a tick. The slot is the only legal place to wear one anyway.
      */
     private static ItemStack equippedWheel() {
-        if (Minecraft.getInstance().player == null) {
-            return null;
-        }
-        var handler = CuriosApi.getCuriosInventory(Minecraft.getInstance().player)
-                .flatMap(inv -> inv.getStacksHandler(MahoragaWheelItem.WHEEL_SLOT))
-                .orElse(null);
-        if (handler == null) {
-            return null;
-        }
-        ItemStack stack = handler.getStacks().getStackInSlot(0);
-        return MahoragaWheelItem.isWheel(stack) ? stack : null;
+        var player = Minecraft.getInstance().player;
+        return player == null ? null : MahoragaWheelItem.equippedWheel(player);
     }
 
     private void drawLeftCard(GuiGraphics graphics) {
