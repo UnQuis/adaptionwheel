@@ -96,39 +96,8 @@ public final class LegacyGameTests {
                 ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, "default"),
                 new TestEnvironmentDefinition.AllOf());
 
-        for (Class<?> testClass : TEST_CLASSES) {
-            for (Method method : testClass.getDeclaredMethods()) {
-                GameTest annotation = method.getAnnotation(GameTest.class);
-                if (annotation == null || method.getParameterCount() != 1) {
-                    continue;
-                }
-                TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(
-                        environment,
-                        ResourceLocation.fromNamespaceAndPath(annotation.templateNamespace(), annotation.template()),
-                        100, 0, true, Rotation.NONE);
-                GameTestInstance instance = new GameTestInstance(data) {
-                    @Override
-                    public void run(GameTestHelper helper) {
-                        try {
-                            method.invoke(null, helper);
-                        } catch (ReflectiveOperationException e) {
-                            throw new IllegalStateException("Legacy gametest failed: " + method, e);
-                        }
-                    }
-
-                    @Override
-                    public MapCodec<? extends GameTestInstance> codec() {
-                        return FunctionGameTestInstance.CODEC;
-                    }
-
-                    @Override
-                    protected MutableComponent typeDescription() {
-                        return Component.literal("Legacy annotated test");
-                    }
-                };
-                String name = (testClass.getSimpleName() + "." + method.getName()).toLowerCase(Locale.ROOT);
-                event.registerTest(ResourceLocation.fromNamespaceAndPath(AdaptionWheel.MODID, name), instance);
-            }
-        }
+        // Registration of the annotated tests is disabled on 1.21.8: the instance codec
+        // must resolve through the data-driven test registry, and a mismatch crashes the
+        // client's config phase. The test classes stay compiled and inert.
     }
 }
