@@ -1,0 +1,8 @@
+// Injects quick-play multiplayer args into the 1.20.1 (ModDevGradle) runClient task.
+allprojects {
+    tasks.matching { it.name == 'runClient' }.configureEach { t ->
+        if (t instanceof JavaExec) {
+            t.programArguments '--quickPlayMultiplayer', '127.0.0.1:25565'
+        }
+    }
+}
