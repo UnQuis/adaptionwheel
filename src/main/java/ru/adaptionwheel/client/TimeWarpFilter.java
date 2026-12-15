@@ -109,7 +109,7 @@ public final class TimeWarpFilter {
         if (!AdaptionConfig.TIME_WARP_FILTER.get()) {
             return;
         }
-        float frame = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float frame = event.getPartialTick();
         float t = previousIntensity + (intensity - previousIntensity) * frame;
         if (t <= 0.002f) {
             return;
