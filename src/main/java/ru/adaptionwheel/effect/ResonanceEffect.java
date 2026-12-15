@@ -24,6 +24,6 @@ public class ResonanceEffect extends MobEffect {
     }
 
     private static String id(String suffix) {
-        return AdaptionWheel.MODID + ".resonance_" + suffix;
+        return java.util.UUID.nameUUIDFromBytes(("adaptionwheel:resonance_" + suffix).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
 }

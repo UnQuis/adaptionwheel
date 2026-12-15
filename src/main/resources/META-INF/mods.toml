@@ -16,13 +16,13 @@ authors="${mod_authors}"
     modId="neoforge"
     versionRange="${neo_version_range}"
     ordering="NONE"
-    type="required"
+    mandatory=true
 
 [[dependencies.${mod_id}]]
     modId="curios"
     versionRange="[6.0.0,)"
     ordering="NONE"
-    type="required"
+    mandatory=true
 
 # Soft integration: dedicated Chaos Guardian adaptation (existence + all attacks).
 # Everything degrades gracefully when the mod is absent.
@@ -33,4 +33,4 @@ authors="${mod_authors}"
     modId="draconicevolution"
     versionRange="*"
     ordering="AFTER"
-    type="optional"
+    mandatory=false
