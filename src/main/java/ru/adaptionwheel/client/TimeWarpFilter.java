@@ -6,7 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -47,7 +47,7 @@ public final class TimeWarpFilter {
     /** Multiply the frame by the vertex colour. */
     private static final RenderType MULTIPLY = new Tint("adaptionwheel_time_warp_multiply",
             () -> {
-                RenderSystem.setShader(GameRenderer::getPositionColorShader);
+                RenderSystem.setShader(CoreShaders.POSITION_COLOR);
                 RenderSystem.enableBlend();
                 RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.DST_COLOR,
                         GlStateManager.DestFactor.ZERO, GlStateManager.SourceFactor.ONE,
@@ -67,7 +67,7 @@ public final class TimeWarpFilter {
     /** Add the vertex colour to the frame. */
     private static final RenderType GLOW = new Tint("adaptionwheel_time_warp_glow",
             () -> {
-                RenderSystem.setShader(GameRenderer::getPositionColorShader);
+                RenderSystem.setShader(CoreShaders.POSITION_COLOR);
                 RenderSystem.enableBlend();
                 RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                         GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE,
