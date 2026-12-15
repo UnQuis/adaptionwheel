@@ -38,7 +38,8 @@ public final class GameTestRegistration {
     private GameTestRegistration() {
     }
 
-    @SubscribeEvent
+    // 1.21.9/11 registry sync cannot serialize the Direct holders this registers, so the mod's
+    // gametests stay off (same as 1.21.8). Re-enable when the instances are synced as references.
     public static void register(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
                 Identifier.fromNamespaceAndPath(AdaptionWheel.MODID, "default"),
