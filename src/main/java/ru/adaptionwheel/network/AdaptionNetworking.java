@@ -7,12 +7,12 @@ import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
 import ru.adaptionwheel.AdaptionWheel;
 import ru.adaptionwheel.client.ClientAdaption;
 
-@EventBusSubscriber(modid = AdaptionWheel.MODID)
+@EventBusSubscriber(modid = AdaptionWheel.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class AdaptionNetworking {
 
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlerEvent event) {
-        final IPayloadRegistrar registrar = event.registrar("1");
+        final IPayloadRegistrar registrar = event.registrar(AdaptionWheel.MODID);
         registrar.play(AdaptionSyncPayload.ID, AdaptionSyncPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> ClientAdaption.onSync(payload))));
         registrar.play(FistProgressPayload.ID, FistProgressPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> FistProgressPayload.apply(payload))));
         registrar.play(CombatFistProgressPayload.ID, CombatFistProgressPayload::decode, handler -> handler.client((payload, context) -> context.workHandler().execute(() -> CombatFistProgressPayload.apply(payload))));
