@@ -136,6 +136,8 @@ def build_stage(wd, tag, display, timeout=2400):
 
 
 def game_dir(wd, kind):
+    # NeoGradle launches from runs/<kind>; create it so a checked-in legacy run/ cannot win the probe.
+    (Path(wd) / "runs" / kind).mkdir(parents=True, exist_ok=True)
     for cand in (Path(wd) / "runs" / kind, Path(wd) / "run" / kind,
                  Path(wd) / "run", Path(wd)):
         if (cand / "server.properties").is_file() or (cand / "options.txt").is_file():
@@ -177,14 +179,18 @@ def install_mods(wd, *dirs):
                 shutil.copy2(j, dst)
 
 
+def tracked(wd, path):
+    r = subprocess.run(["git", "-C", str(wd), "ls-files", "--", str(path)], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
 def prepare_server(wd):
     srv = game_dir(wd, "server")
     srv.mkdir(parents=True, exist_ok=True)
     (srv / "eula.txt").write_text("eula=true\n")
     # A world saved by a different mod version cannot be read back: the attachment codec changes
     # between branches, so the player is kicked with "Invalid player data".
-    for w in (srv / "world", Path(wd) / "run" / "server" / "world", Path(wd) / "runs" / "server" / "world"):
-        shutil.rmtree(w, ignore_errors=True)
+    shutil.rmtree(srv / "world", ignore_errors=True)
     sp = srv / "server.properties"
     kv = {}
     for line in read(sp).splitlines():
@@ -199,10 +205,19 @@ def prepare_server(wd):
     sp.write_text(content)
     # legacy MDG launches the server with --gameDir . from its own working dir,
     # which has been both the worktree root and run/ across versions.
-    for extra in (Path(wd), Path(wd) / "run", Path(wd) / "runs" / "server", Path(wd) / "run" / "server"):
+    for extra in (Path(wd), Path(wd) / "run", Path(wd) / "runs" / "server"):
         extra.mkdir(parents=True, exist_ok=True)
         (extra / "eula.txt").write_text("eula=true\n")
         (extra / "server.properties").write_text(content)
+    # 26.x runs the server from run/<kind>; runs/<kind> is ignored there, so the properties above
+    # land in a directory the game never reads and it boots with white-list on (join refused).
+    # Never write into a git-tracked run/ (1.21.1 ships one, dev world included).
+    for kind in ("server", "client"):
+        d = Path(wd) / "run" / kind
+        if d.is_dir() and not tracked(wd, d):
+            (d / "eula.txt").write_text("eula=true\n")
+            (d / "server.properties").write_text(content)
+            shutil.rmtree(d / "world", ignore_errors=True)
     install_mods(wd, srv, Path(wd), Path(wd) / "run", Path(wd) / "runs" / "server")
     for f in ("ops.json", "whitelist.json", "banned-players.json", "banned-ips.json"):
         p = srv / f
