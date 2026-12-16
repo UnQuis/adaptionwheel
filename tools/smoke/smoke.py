@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Headless smoke test for one mod worktree: build, dedicated server, client join, screenshot."""
-import argparse, json, os, re, signal, socket, subprocess, sys, time
+import argparse, json, os, re, shutil, signal, socket, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -181,6 +181,10 @@ def prepare_server(wd):
     srv = game_dir(wd, "server")
     srv.mkdir(parents=True, exist_ok=True)
     (srv / "eula.txt").write_text("eula=true\n")
+    # A world saved by a different mod version cannot be read back: the attachment codec changes
+    # between branches, so the player is kicked with "Invalid player data".
+    for w in (srv / "world", Path(wd) / "run" / "server" / "world", Path(wd) / "runs" / "server" / "world"):
+        shutil.rmtree(w, ignore_errors=True)
     sp = srv / "server.properties"
     kv = {}
     for line in read(sp).splitlines():
