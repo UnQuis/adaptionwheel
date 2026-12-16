@@ -24,17 +24,19 @@ base {
 def curiosApi = configurations.detachedConfiguration(
         dependencies.create("top.theillusivec4.curios:curios-neoforge:${curios_version}:api"))
 
-def curiosApiOut = layout.buildDirectory.dir('curios-api')
+// Its own build dir: build/classes/java/main is read by every branch checked out in this
+// repository, and Curios classes left there make the branches that load the real Curios mod die
+// with "Modules curios and adaptionwheel export package top.theillusivec4.curios.api...".
+buildDir = file('build-21.2')
+def embeddedClasses = layout.buildDirectory.dir('classes/java/main')
 
 tasks.register('unpackCuriosApi', Copy) {
+    dependsOn 'compileJava'
     from { curiosApi.files.collect { zipTree(it) } }
     exclude 'META-INF/**'
-    into curiosApiOut
+    into embeddedClasses
 }
-// Never unpack into build/classes/java/main: that directory is shared by every checkout of this
-// repository, so Curios classes left there make branches that load the real Curios mod die with
-// "Modules curios and adaptionwheel export package top.theillusivec4.curios.api...".
-sourceSets.main.output.dir([builtBy: 'unpackCuriosApi'], curiosApiOut)
+tasks.named('classes') { dependsOn 'unpackCuriosApi' }
 
 tasks.named('jar') {
     // То же самое машинно-читаемо, без распаковки: unzip -p <jar> META-INF/MANIFEST.MF
